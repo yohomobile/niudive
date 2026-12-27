@@ -94,7 +94,7 @@ enum FlightReport {
         return "\(info["CFBundleShortVersionString"] as? String ?? "?") (\(info["CFBundleVersion"] as? String ?? "?"))"
     }
     static func heading(_ fault:FlightFault?)->String {
-        "Mobile Dive \(version)"+(fault.map{" · \($0.label) \($0.title)"} ?? "")
+        "NiuDive \(version)"+(fault.map{" · \($0.label) \($0.title)"} ?? "")
     }
     static var device:String {
         let v=ProcessInfo.processInfo.operatingSystemVersion

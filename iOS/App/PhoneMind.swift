@@ -529,7 +529,7 @@ import DiveMind
         watchers.forEach(NotificationCenter.default.removeObserver)
         PhoneMind.shared.held = false
         guard let task else { BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.identifier); return }
-        task.updateTitle(ok ? "The AI is ready" : "That didn’t work", subtitle: "Open Mobile Dive")
+        task.updateTitle(ok ? "The AI is ready" : "That didn’t work", subtitle: "Open NiuDive")
         task.progress.completedUnitCount = task.progress.totalUnitCount
         task.setTaskCompleted(success: ok)
         self.task = nil

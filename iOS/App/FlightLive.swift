@@ -51,7 +51,7 @@ import AVFAudio
     private var askedAt=0.0, renewedAt=0.0
     /// Since when this call has been up. Never, while it is dialled again.
     private var lineUp=0.0
-    /// When Mobile Dive itself was last open. Skydive hears nothing new then.
+    /// When NiuDive itself was last open. Skydive hears nothing new then.
     private var inFront=0.0
     private var stuck=false
     private let microphone=MicRoute()
@@ -179,7 +179,7 @@ import AVFAudio
     /// Without notifications there is no other way to show a question.
     private func comeForward() async {
         guard phase == .live,app.applicationState != .active,let driver,let own=Bundle.main.bundleIdentifier else {return}
-        _=await driver.issue(.open("Mobile Dive"),app:own,before:now+3)
+        _=await driver.issue(.open("NiuDive"),app:own,before:now+3)
     }
     func dismissError(){fault=nil;status="";checked=false}
     func clear(){guard phase == .idle else {return};dismissError();lastAnswer=nil}
@@ -395,7 +395,7 @@ import AVFAudio
     }
     /// iOS closes its pairing service while cellular is the only network. It
     /// opens again on Wi-Fi or offline, and a link made then keeps working after
-    /// cellular returns. The owner changes the setting, never Mobile Dive.
+    /// cellular returns. The owner changes the setting, never NiuDive.
     private func leaveCellular(_ id:UUID,path:FlightPath) async throws {
         path.mark("waiting-off")
         restoreData=true
@@ -663,7 +663,7 @@ import AVFAudio
                         try await self.verifyFront(id,control:control,path:path)
                         await self.followFold(id,driver:control)
                         guard self.app.applicationState == .active else {throw CancellationError()}
-                        self.todo=[];self.status="Keep Mobile Dive open."
+                        self.todo=[];self.status="Keep NiuDive open."
                         // Its steps take seconds. iOS only lets an open app show this,
                         // and a call works without it.
                         if self.brain == .phone {
@@ -961,7 +961,7 @@ import AVFAudio
         activeSeconds=Int(now-started)
         if forgotten() {finish(nil,code:"quiet");return}
         if let capture,now-capture.lastAudioAt>MicWatch.limit+2 {finish(.noMedia,code:"audio-stopped");return}
-        // Dialled again while Mobile Dive was open, so it couldn't listen yet.
+        // Dialled again while NiuDive was open, so it couldn't listen yet.
         if session?.voice.deliveredFrames==0 {session?.arm()}
         if app.applicationState == .active {inFront=now}
         if now-max(lineUp,inFront)>8 && (frames==0 || session?.voice.deliveredFrames==0) {
@@ -1145,13 +1145,13 @@ import AVFAudio
         }
         guard live.phase == .idle,!live.signingIn,!setup.busy,!setup.pairing else {return}
         guard UIApplication.shared.applicationState == .background else {
-            // Mobile Dive itself was underneath Control Center.
+            // NiuDive itself was underneath Control Center.
             CallRequest.shared.ask(.start)
             return
         }
         if let fault=missing {
             // Control Center doesn't open the app or show why nothing happened.
-            live.tell(fault == .microphone ? fault.message:"Open Mobile Dive and finish setup first.")
+            live.tell(fault == .microphone ? fault.message:"Open NiuDive and finish setup first.")
             throw fault
         }
         try await live.startFromControl(received:received)
@@ -1263,7 +1263,7 @@ extension FlightLive {
         try checkControl(id)
         path.mark(state.stage)
         guard state == .ready else {
-            throw state.fault(afterInstall:false) ?? FlightFault.session("Open Mobile Dive to set up iPhone controls.")
+            throw state.fault(afterInstall:false) ?? FlightFault.session("Open NiuDive to set up iPhone controls.")
         }
         Task {await control.prepare()}
         if let pose=await pose,pose.folds {
@@ -1331,7 +1331,7 @@ final class MicRoute:@unchecked Sendable {
     /// Mean square levels: the room before the voice, and while it speaks.
     private var room=0.0,heard=0.0,count=0.0
     func use(_ next:any VoiceInput){lock.withLock{input=next}}
-    /// Mobile Dive is about to speak. Muted, the call gets silence, not a gap.
+    /// NiuDive is about to speak. Muted, the call gets silence, not a gap.
     func speaking(muted:Bool){lock.withLock{
         if !speaking {heard=0;count=0}
         speaking=true;self.muted=muted

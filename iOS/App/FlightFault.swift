@@ -34,7 +34,7 @@ extension FlightFault: LocalizedError { var errorDescription: String? { message 
 extension FlightFault {
     // MARK: 10–19 Pairing
     static let localNetwork = Self(code: 10, title: "Allow Local Network",
-        message: "iOS blocked Mobile Dive from finding this iPhone.",
+        message: "iOS blocked NiuDive from finding this iPhone.",
         steps: ["Tap **Open Settings** and turn on **Local Network**.",
                 "Not there? Open **Settings › Privacy & Security › Local Network**.",
                 "Come back and try again."], fix: .appSettings)
@@ -48,25 +48,25 @@ extension FlightFault {
         steps: ["Tap **Pair again**, then open **Settings › Privacy & Security › Developer Mode**.",
                 "Not there? Wait 10 seconds, close Settings from the app switcher and open it again.",
                 "If it’s off, turn it on. Restart, unlock, tap **Turn On** and pair again.",
-                "Choose **Mobile Dive** and approve."], fix: .pair)
+                "Choose **NiuDive** and approve."], fix: .pair)
     static let pairDeclined = Self(code: 13, title: "Pairing didn’t finish",
         message: "iOS connected but didn’t confirm the pairing.",
-        steps: ["Tap **Pair again** and choose **Mobile Dive** in Developer Mode.",
+        steps: ["Tap **Pair again** and choose **NiuDive** in Developer Mode.",
                 "If it fails twice, restart your iPhone."], fix: .pair)
     static let pairLocked = Self(code: 14, title: "Keep your iPhone unlocked",
         message: "Your iPhone locked before pairing finished.",
         steps: ["Unlock it and tap **Pair again**."], fix: .pair)
     static let pairSaved = Self(code: 15, title: "Pair this iPhone again",
-        message: "Mobile Dive couldn’t read its saved pairing.",
+        message: "NiuDive couldn’t read its saved pairing.",
         steps: ["Unlock your iPhone and tap **Pair again**."], fix: .pair)
     static let pairSetup = Self(code: 16, title: "Couldn’t start pairing",
-        message: "Mobile Dive couldn’t open its pairing service.",
-        steps: ["Close Mobile Dive from the app switcher and open it again.",
+        message: "NiuDive couldn’t open its pairing service.",
+        steps: ["Close NiuDive from the app switcher and open it again.",
                 "Tap **Pair again**. If it still fails, restart your iPhone."], fix: .pair)
 
     // MARK: 20–29 Local VPN
     static let vpnPermission = Self(code: 20, title: "Allow the local VPN",
-        message: "Mobile Dive Local only connects this iPhone to itself. iOS needs your OK to add it.",
+        message: "NiuDive Local only connects this iPhone to itself. iOS needs your OK to add it.",
         steps: ["Tap **Try again**, then **Allow**, and enter your passcode.",
                 "On a work or school iPhone, an administrator may block VPNs."])
     static let vpnStart = Self(code: 21, title: "The local VPN didn’t start",
@@ -84,61 +84,61 @@ extension FlightFault {
         steps: ["Disconnect your other VPN, or turn off its **Connect On Demand**.",
                 "Tap **Try again**."])
     static let vpnStop = Self(code: 23, title: "Turn off the local VPN",
-        message: "Mobile Dive couldn’t confirm that its local VPN is off.",
+        message: "NiuDive couldn’t confirm that its local VPN is off.",
         steps: ["Open **Settings › General › VPN & Device Management › VPN**.",
-                "Turn off **Mobile Dive Local**.",
+                "Turn off **NiuDive Local**.",
                 "Come back and try again."])
 
     // MARK: 30–39 Opening controls
     static let cellular = Self(code: 30, title: "Start once without cellular",
         message: "iOS won’t open its controls while cellular is the only network.",
         steps: ["Join Wi-Fi, or turn on **Airplane Mode** in Control Center.",
-                "Tap **Try again** and wait for Mobile Dive to connect.",
+                "Tap **Try again** and wait for NiuDive to connect.",
                 "Turn cellular back on when asked. The call keeps working."])
     static let notFound = Self(code: 31, title: "Restart to bring back controls",
-        message: "iOS isn’t running the service that lets Mobile Dive tap and type. A restart usually fixes that.",
+        message: "iOS isn’t running the service that lets NiuDive tap and type. A restart usually fixes that.",
         steps: ["Restart your iPhone and unlock it.",
-                "Join Wi-Fi, then try again in Mobile Dive.",
+                "Join Wi-Fi, then try again in NiuDive.",
                 "Still stuck? Turn **Developer Mode** off and on in **Settings › Privacy & Security**."])
     /// The same with a likelier way out, going by what this phone reports.
     static let notFoundOffline = Self(code: 31, title: "Join Wi-Fi and try again",
-        message: "Without Wi-Fi, iOS may not run the service that lets Mobile Dive tap and type.",
+        message: "Without Wi-Fi, iOS may not run the service that lets NiuDive tap and type.",
         steps: ["Join a Wi-Fi network. It doesn’t need internet access, and another phone’s hotspot works.",
                 "Tap **Try again**.",
                 "Still stuck? Restart your iPhone, unlock it and try again."])
     static let notFoundThroughVPN = Self(code: 31, title: "Turn off your other VPN",
-        message: "Mobile Dive went through your VPN and didn’t find iOS’s control service there.",
+        message: "NiuDive went through your VPN and didn’t find iOS’s control service there.",
         steps: ["Turn it off in its own app, and **Connect On Demand** too.",
-                "Tap **Try again**. Mobile Dive then uses its own local VPN.",
+                "Tap **Try again**. NiuDive then uses its own local VPN.",
                 "Still stuck? Restart your iPhone, unlock it and try again."])
     static let notFoundAfterRestart = Self(code: 31, title: "Reset Developer Mode",
-        message: "The restart didn’t bring back the iOS service that lets Mobile Dive tap and type.",
+        message: "The restart didn’t bring back the iOS service that lets NiuDive tap and type.",
         steps: ["Turn it off in **Settings › Privacy & Security › Developer Mode**. Your iPhone restarts.",
                 "Turn it on there again. After the second restart, unlock and tap **Turn On**.",
                 "Turn off other VPNs and ad blockers, then try again.",
                 "Still stuck? Tap **Details** and send the report."])
     static let occupied = Self(code: 32, title: "Another VPN is answering",
-        message: "Something else replied at the address Mobile Dive uses to reach this iPhone.",
+        message: "Something else replied at the address NiuDive uses to reach this iPhone.",
         steps: ["Turn off other VPN, proxy and ad-blocking apps.",
                 "Tap **Try again**. If it still happens, restart your iPhone."])
     static let pairingRejected = Self(code: 33, title: "Pair this iPhone again",
         message: "iOS no longer knows this pairing. That can follow a passcode change or a reset.",
         steps: ["Join Wi-Fi and tap **Pair again**.",
-                "Choose **Mobile Dive** in **Settings › Privacy & Security › Developer Mode**."], fix: .pair)
+                "Choose **NiuDive** in **Settings › Privacy & Security › Developer Mode**."], fix: .pair)
     static let identity = Self(code: 34, title: "That wasn’t this iPhone",
-        message: "Something else answered in this iPhone’s place, so Mobile Dive stopped before sending anything.",
+        message: "Something else answered in this iPhone’s place, so NiuDive stopped before sending anything.",
         steps: ["Disconnect other VPNs and try again.",
                 "Restored or replaced this iPhone? Pair it again."], fix: .pair)
     static let verification = Self(code: 35, title: "The pairing check stalled",
         message: "iOS answered, then stopped before confirming the pairing.",
         steps: ["Keep your iPhone unlocked and tap **Try again**.",
                 "If it fails twice, restart your iPhone.",
-                "Still stuck? In Mobile Dive’s settings, open **Connection** and tap **Pair again**."])
+                "Still stuck? In NiuDive’s settings, open **Connection** and tap **Pair again**."])
     static let tunnel = Self(code: 36, title: "The control connection stalled",
         message: "iOS knows this iPhone but didn’t open its secure control connection.",
         steps: ["Restart your iPhone, unlock it and try again.",
                 "Disconnect other VPNs.",
-                "Still stuck? In Mobile Dive’s settings, open **Connection** and tap **Pair again**."])
+                "Still stuck? In NiuDive’s settings, open **Connection** and tap **Pair again**."])
     static let services = Self(code: 37, title: "iOS controls didn’t respond",
         message: "The secure connection opened, but iOS didn’t list its control services.",
         steps: ["Wait a few seconds and tap **Try again**.",
@@ -146,9 +146,9 @@ extension FlightFault {
     static let locked = Self(code: 38, title: "Unlock your iPhone",
         message: "iOS only opens its controls while your iPhone is unlocked.",
         steps: ["Unlock it and tap **Try again**."])
-    static let internalProblem = Self(code: 39, title: "Something went wrong in Mobile Dive",
+    static let internalProblem = Self(code: 39, title: "Something went wrong in NiuDive",
         message: "The connection couldn’t start inside the app.",
-        steps: ["Close Mobile Dive from the app switcher and open it again.",
+        steps: ["Close NiuDive from the app switcher and open it again.",
                 "If it keeps happening, tap **Details** and send the report."])
 
     // MARK: 40–59 Developer support
@@ -175,7 +175,7 @@ extension FlightFault {
         steps: ["Tap **Try again** for a fresh copy.",
                 "If it repeats, use another network. Some replace downloads."], fix: .prepare)
     static let request = Self(code: 45, title: "iOS didn’t give a signing request",
-        message: "iOS stopped before Mobile Dive could ask Apple to approve the files.",
+        message: "iOS stopped before NiuDive could ask Apple to approve the files.",
         steps: ["Keep your iPhone unlocked and tap **Try again**.",
                 "If it fails twice, restart your iPhone."], fix: .prepare)
     static let apple = Self(code: 46, title: "Couldn’t reach Apple",
@@ -185,11 +185,11 @@ extension FlightFault {
                 "Tap **Try again**."], fix: .prepare)
     static let denied = Self(code: 47, title: "Apple didn’t approve this version",
         message: "Apple’s server declined these control files for this iPhone.",
-        steps: ["Look for a newer Mobile Dive in TestFlight.",
+        steps: ["Look for a newer NiuDive in TestFlight.",
                 "On an iOS beta, support may arrive after Apple’s next release."], fix: .prepare)
     static let install = Self(code: 48, title: "iOS didn’t install the controls",
         message: "Apple approved the files, but iOS didn’t confirm the installation.",
-        steps: ["Tap **Try again**. Mobile Dive checks what’s installed first.",
+        steps: ["Tap **Try again**. NiuDive checks what’s installed first.",
                 "If it still isn’t ready, restart your iPhone and check once more."])
     static let settling = Self(code: 49, title: "iOS is still getting ready",
         message: "The controls are installed. iOS hasn’t started them yet.",
@@ -201,35 +201,35 @@ extension FlightFault {
                 "Tap **Try again**.",
                 "Use Xcode? Connecting this iPhone to it once also updates the files."])
     static let inventory = Self(code: 51, title: "Couldn’t check what’s installed",
-        message: "iOS didn’t say whether the control files are there, so Mobile Dive changed nothing.",
+        message: "iOS didn’t say whether the control files are there, so NiuDive changed nothing.",
         steps: ["Keep your iPhone unlocked and on Wi-Fi, then tap **Try again**.",
                 "If it fails twice, restart your iPhone."])
     static let paused = Self(code: 52, title: "Setup paused",
-        message: "Mobile Dive left the screen before setup finished.",
-        steps: ["Tap **Try again** and keep Mobile Dive open. Finished downloads are kept."], fix: .prepare)
+        message: "NiuDive left the screen before setup finished.",
+        steps: ["Tap **Try again** and keep NiuDive open. Finished downloads are kept."], fix: .prepare)
 
     // MARK: 60–69 Screen and input
     static let foreground = Self(code: 60, title: "Your iPhone needs a restart",
-        message: "A part of iOS stopped answering, so Mobile Dive can’t see which app is in front.",
+        message: "A part of iOS stopped answering, so NiuDive can’t see which app is in front.",
         steps: ["Restart your iPhone, unlock it and tap **Try again**.",
                 "Still there? Close Xcode and Accessibility Inspector on your Mac, and other apps that control this iPhone."])
-    static let panelOpen = Self(code: 61, title: "Come back to Mobile Dive",
+    static let panelOpen = Self(code: 61, title: "Come back to NiuDive",
         message: "A system panel stayed open, so setup stopped.",
-        steps: ["Close the panel, stay in Mobile Dive and tap **Try again**."])
+        steps: ["Close the panel, stay in NiuDive and tap **Try again**."])
     static let networkChange = Self(code: 62, title: "The network didn’t change in time",
-        message: "Mobile Dive was waiting for you to change Airplane Mode or Cellular Data.",
+        message: "NiuDive was waiting for you to change Airplane Mode or Cellular Data.",
         steps: ["Turn cellular back on if you still need it.",
                 "Tap **Try again** when you’re ready."])
     static let home = Self(code: 63, title: "The Home Screen didn’t open",
-        message: "Mobile Dive couldn’t confirm a safe place to start.",
+        message: "NiuDive couldn’t confirm a safe place to start.",
         steps: ["Keep your iPhone unlocked and upright, then start again."])
     static let setupTimeout = Self(code: 64, title: "Setup took too long",
-        message: "Mobile Dive stopped, so its local VPN wouldn’t stay on.",
+        message: "NiuDive stopped, so its local VPN wouldn’t stay on.",
         steps: ["Tap **Try again**.",
                 "If it repeats, restart your iPhone."])
 
     static let restoreCellular = Self(code: 65, title: "Turn cellular back on",
-        message: "Mobile Dive stopped while this iPhone was offline.",
+        message: "NiuDive stopped while this iPhone was offline.",
         steps: [restoreStep], fix: .retry)
     static let restoreStep = "Turn off **Airplane Mode**, or turn **Cellular Data** back on in Control Center."
 
@@ -260,13 +260,13 @@ extension FlightFault {
             steps = ["See when it resets in **ChatGPT**.", "Start again after that."]
         case .access:
             return Self(code: 76, title: "This account can’t use Skydive",
-                message: "OpenAI turned it down. Mobile Dive is free and has no plan of its own.",
+                message: "OpenAI turned it down. NiuDive is free and has no plan of its own.",
                 steps: ["Check your ChatGPT plan. **Pro** and **Business Premium** include Skydive. Plus has a limited trial.",
                         "In the EEA, the UK and Switzerland, only **Business Premium** does.",
-                        "Other account? Sign out in Mobile Dive’s settings and connect again."], trace: trouble.note, trouble: trouble)
+                        "Other account? Sign out in NiuDive’s settings and connect again."], trace: trouble.note, trouble: trouble)
         case .setup:
-            message = "Skydive didn’t accept how Mobile Dive started the call."
-            steps = ["Update Mobile Dive in **TestFlight**, then try again.",
+            message = "Skydive didn’t accept how NiuDive started the call."
+            steps = ["Update NiuDive in **TestFlight**, then try again.",
                      "Up to date already? Tap **Details** and send the report."]
         case .expired:
             message = "The call reached the longest time Skydive allows."
@@ -288,7 +288,7 @@ extension FlightFault {
         return Self.refused(trouble).traced("HTTP \(status) \(trouble.note)")
     }
 
-    static let guide = URL(string: "https://github.com/PallavAg/mobile-dive/blob/main/Docs/Troubleshooting.md")!
+    static let guide = URL(string: "https://github.com/yohomobile/niudive/blob/main/Docs/Troubleshooting.md")!
     var link: URL { URL(string: Self.guide.absoluteString + "#" + label.lowercased()) ?? Self.guide }
 
     /// Every fixed entry, for tests and for checking the guide.

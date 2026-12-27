@@ -41,8 +41,8 @@ struct MindSections: View {
     }
     private var footer: LocalizedStringKey? {
         switch mind.state {
-        case .preparing, .downloading: return mind.held ? "You can use other apps meanwhile. iOS shows the progress." : "Keep Mobile Dive open until it’s done."
-        case .ready where mind.again != nil: return mind.held ? "You can use other apps meanwhile. Don’t restart this iPhone, or it starts over." : "Keep Mobile Dive open. Don’t restart this iPhone, or it starts over."
+        case .preparing, .downloading: return mind.held ? "You can use other apps meanwhile. iOS shows the progress." : "Keep NiuDive open until it’s done."
+        case .ready where mind.again != nil: return mind.held ? "You can use other apps meanwhile. Don’t restart this iPhone, or it starts over." : "Keep NiuDive open. Don’t restart this iPhone, or it starts over."
         default: break
         }
         return mind.state == .ready ? "Quick when you name what’s on screen. Slower than Skydive on bigger tasks, with more mistakes." : nil

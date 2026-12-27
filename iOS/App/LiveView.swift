@@ -218,7 +218,7 @@ struct LiveView: View {
         HStack(spacing: 0) {
             HStack(spacing: 6) {
                 FlightPointer().fill(FlightPalette.ink).frame(width: 17, height: 17).accessibilityHidden(true)
-                Text("Mobile Dive").font(.headline).tracking(-0.3)
+                Text("NiuDive").font(.headline).tracking(-0.3)
                     .lineLimit(1).minimumScaleFactor(0.72).accessibilityAddTraits(.isHeader)
             }
             Spacer(minLength: 8)
@@ -231,7 +231,7 @@ struct LiveView: View {
             }
             if idle {
                 ShareLink(item: Maker.site) { Image(systemName: "square.and.arrow.up") }
-                    .buttonStyle(FlightIconButton()).accessibilityLabel("Share Mobile Dive").accessibilityIdentifier("flight.share")
+                    .buttonStyle(FlightIconButton()).accessibilityLabel("Share NiuDive").accessibilityIdentifier("flight.share")
                 tool("Help", "questionmark", id: "flight.help") { sheet = .help }
                 tool("Settings", "gearshape", id: "flight.settings") { sheet = .settings }
                 if canSkip {
@@ -318,7 +318,7 @@ struct LiveView: View {
         switch model.phase {
         case .idle: return micDenied ? "\(model.brain.name) needs to hear you." : model.checked ? "\(model.brain.name) can control this iPhone. The local VPN is off again." : ""
         case .live: return "Use any app. Come back here to reply or stop."
-        case .waking, .connecting, .testing: return "Keep Mobile Dive open."
+        case .waking, .connecting, .testing: return "Keep NiuDive open."
         case .sharing, .stopping: return ""
         }
     }
@@ -540,7 +540,7 @@ private struct MakerPills: View {
     }
 }
 enum Maker {
-    static let x = URL(string: "https://x.com/pallavmac")!
-    static let coffee = URL(string: "https://buymeacoffee.com/pallavag")!
-    static let site = URL(string: "https://skydiveios.com")!
+    static let x = URL(string: "https://x.com/xiongmaoasu")!
+    static let coffee = URL(string: "https://buy.stripe.com/28EeVdgx83lS7Z64haeZ201")!
+    static let site = URL(string: "https://niudive.com")!
 }

@@ -12,10 +12,10 @@ final class AppNames:@unchecked Sendable {
 /// Revocation uses the native cancellation flag so a pending gesture can
 /// release its contact.
 final class FlightDriver:@unchecked Sendable {
-    private let work=DispatchQueue(label:"Mobile Dive • paired device",qos:.userInitiated)
-    private let looks=DispatchQueue(label:"Mobile Dive • foreground",qos:.userInitiated)
-    private let labels=DispatchQueue(label:"Mobile Dive • app names",qos:.userInitiated)
-    private let report=DispatchQueue(label:"Mobile Dive • report",qos:.utility)
+    private let work=DispatchQueue(label:"NiuDive • paired device",qos:.userInitiated)
+    private let looks=DispatchQueue(label:"NiuDive • foreground",qos:.userInitiated)
+    private let labels=DispatchQueue(label:"NiuDive • app names",qos:.userInitiated)
+    private let report=DispatchQueue(label:"NiuDive • report",qos:.utility)
     let names:AppNames
     init(names:AppNames=AppNames()){self.names=names}
     private let link=TestRun()

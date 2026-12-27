@@ -261,6 +261,90 @@ enum RouterVault { static func read() -> String? { nil } }
         precondition(OwnerWords.core("the... Tap the letter A, then the letter B.") == "Tap the letter A, then the letter B.", OwnerWords.core("the... Tap the letter A, then the letter B."))
         precondition(OwnerWords.core("Clear the... calculator.") == "Clear the calculator.", OwnerWords.core("Clear the... calculator."))
         for text in [#"<tool_call>{"arguments":{"action_type":"click","coordinate":[[429,802]]}`"#, #"<tool_call>{"action_type": "click", "coordinate": [429, 802]"#] { precondition(MindStep(text)?.move.arguments["x"] != nil, text) }
+        chinese()
         print("Passed model steps, typing, goodbyes and instant commands")
+    }
+
+    /// Requests and screens in Chinese. Money is never let through, and English stays as it was.
+    static func chinese() {
+        func asks(_ say: String, _ request: String) -> Bool {
+            MindStep("</think>\n\n<summary>\(say)</summary>\n<tool_call>{\"action_type\":\"click\",\"coordinate\":[1,1]}</tool_call>")!.question(for: request) != nil
+        }
+        func control(_ label: String, _ x: Double, _ y: Double) -> ControlNames.Item { .init(label: label, x: x, y: y, left: x - 0.05, top: y - 0.05, wide: 0.1, tall: 0.1, touched: true) }
+        for (words, chinese) in [("打开蓝牙设置", true), ("打开Wi-Fi设置", true), ("Open Bluetooth settings", false), ("Tap learn more.", false), ("", false)] { precondition(MindChinese.isChinese(words) == chinese, words) }
+        // Money: every one asks, even when the owner named it. Not one may slip through.
+        let money = ["支付", "立即支付", "确认付款", "立即购买", "单独购买", "立即抢购", "提交订单", "去下单", "转账", "充值", "订阅", "开通会员", "去结算", "续费", "續費", "購買", "提交訂單", "￥39.00", "¥6", "30元", "支付宝支付", "发红包", "确认收货"]
+        for name in money {
+            precondition(MindStep.costs(name), name)
+            precondition(asks("Tap “\(name)”.", "看看") && asks("Tap “\(name)”.", "帮我" + name) && asks("点击\(name)", "Open the shop"), name)
+            precondition(MindChinese.read("点击" + name, calculator: false) == nil && !MindChinese.picks("点击" + name), name)
+        }
+        for name in ["支付宝", "订阅号", "查看订单", "我的订单", "设置", "蓝牙", "元素", "Settings"] { precondition(!MindStep.costs(name), name) }
+        precondition(!asks("Tap “支付宝”.", "打开支付宝") && MindStep.tap(control("立即支付", 0.5, 0.8)).question(for: "打开订单页面") != nil)
+        // Deleting and sending: only when the owner's own words didn't ask for it.
+        precondition(asks("Tap “删除”.", "打开照片") && !asks("Tap “删除”.", "删除这张照片") && !asks("Tap “删除”.", "Delete that photo"))
+        precondition(asks("Tap “删除”.", "Earlier I asked: “删除照片”. Now I say: 打开相册"), "what was asked before is no permission")
+        precondition(asks("Tap “发送”.", "玛雅写了什么？") && !asks("Tap “发送”.", "给小明发消息说我晚点到"))
+        precondition(asks("Tap “退出登录”.", "打开设置") && !asks("Tap “退出登录”.", "退出登录"))
+        // English as it was.
+        precondition(MindStep.costs("Buy, iPhone Duo") && !MindStep.costs("Settings") && !asks("Tap Send.", "Text Sam I'm late") && asks("Tap Send.", "What did Maya write?"))
+        // Two characters are a whole name.
+        for (label, words, said) in [("蓝牙", "打开蓝牙设置", true), ("设置", "打开设置", false), ("通知", "关闭通知", true), ("缩放，关闭", "进入缩放页面", true), ("蓝牙", "不要点蓝牙", false), ("藍牙", "打开蓝牙", true), ("铃", "响铃", false)] {
+            precondition(MindList.said(label, in: words) == said, label + " " + words)
+        }
+        for (words, asks, wants) in [("蓝牙开着吗？", true, Bool?.none), ("静音模式打开了吗", true, nil), ("打开蓝牙", false, true), ("帮我关掉蓝牙", false, false), ("能帮我打开低电量模式吗", false, true),
+                                     ("打开蓝牙设置", false, nil), ("打开蓝牙然后回到主屏幕", false, nil), ("不要关闭蓝牙", false, nil), ("现在几点", true, nil)] {
+            precondition(MindList.asks(words) == asks && MindList.wants(words) == wants, words)
+        }
+        precondition(MindList.several("打开蓝牙然后返回") && !MindList.several("打开蓝牙") && !MindList.several("Open the storage page"))
+        var tone = control("原彩显示", 0.8, 0.4)
+        tone.on = true
+        let screen = ControlNames(ok: true, whole: true, upright: true, items: [control("完成", 0.5, 0.1), tone])
+        precondition(MindList(screen, for: "原彩显示开着吗？")?.rows.contains { $0.item.on != nil } == false && MindList(screen, for: "关闭原彩显示")?.rows.contains { $0.item.on != nil } == true)
+        // Without the model: one tap or one page of Settings.
+        for (words, way) in [("点击完成", Direct.tap("完成")), ("点一下设置", .tap("设置")), ("帮我点击“蓝牙”按钮", .tap("蓝牙")), ("好的，点完成吧", .tap("完成")), ("点击Done", .tap("Done")), ("点击下一步", .tap("下一步")), ("按下确定", .tap("确定")), ("點擊完成", .tap("完成")),
+                             ("打开蓝牙设置", .page("Bluetooth", "prefs:root=Bluetooth")), ("进入设置里的通用", .page("General", "prefs:root=General")), ("打开无线局域网设置", .page("Wi-Fi", "prefs:root=WIFI")), ("去通知设置页面", .page("Notifications", "prefs:root=NOTIFICATIONS_ID"))] {
+            precondition(MindChinese.read(words, calculator: false) == way, words)
+            if case .page(_, let address) = way { precondition(Gesture.page(address).valid, words) }
+        }
+        precondition(MindChinese.read("按5", calculator: true) == .keys("5") && MindChinese.read("按5", calculator: false) == .tap("5"))
+        // These need eyes, a yes, or more than one step. "打开蓝牙" usually means to turn it on.
+        for words in ["点这个", "点第二个", "点下一个", "点击删除", "打开蓝牙", "蓝牙开着吗", "点击完成然后返回", "不要点完成", "点击", "点击上面的按钮", "点击蓝牙开关", "打开设置", "点击完成三次", "Tap learn more.", "Open Bluetooth settings"] {
+            precondition(MindChinese.read(words, calculator: false) == nil, words)
+        }
+        for (words, taps) in [("点击通用，然后点击关于本机", ["通用", "关于本机"]), ("点击A和B", ["A", "B"])] {
+            let chain = MindChinese.chain(words, calculator: false)
+            precondition(chain?.map { if case .tap(let name) = $0.way { name } else { "" } } == taps, words)
+        }
+        for (words, moved) in [("打开蓝牙设置然后返回", "go back"), ("点击完成然后回到主屏幕", "go home")] {
+            guard let chain = MindChinese.chain(words, calculator: false), chain.count == 2, chain[0].way != nil, chain[1].way == nil, chain[1].words == moved, PhoneMove.instant(moved) != nil else { preconditionFailure(words) }
+        }
+        for words in ["点击完成然后支付", "打开蓝牙然后点完成", "点击完成", "不是这个，点击完成", "Tap A, then the letter B."] { precondition(MindChinese.chain(words, calculator: false) == nil, words) }
+        // Results pages, in an address iOS takes.
+        for (words, browser, query) in [("东京的天气怎么样", false, "东京的天气"), ("iPhone 18多少钱", false, "iPhone 18 价格"), ("搜索猫咪视频", true, "猫咪视频")] {
+            guard let page = MindChinese.lookup(words, browser: browser) else { preconditionFailure(words) }
+            precondition(Gesture.page(page).valid && WebPlace.name(page) == "Google results for “\(query)”", page)
+        }
+        for (words, browser) in [("搜索猫咪视频", false), ("这个多少钱", false), ("打开蓝牙", false), ("Find the price of the latest MacBook Pro", false)] { precondition(MindChinese.lookup(words, browser: browser) == nil, words) }
+        // While it works: "停" stops, a request or a question counts, talk in the room doesn't.
+        for (words, stops) in [("停", true), ("别点了！", true), ("点击蓝牙，不对，停", true), ("点击取消", false), ("停车场在哪", false), ("Stop", false)] { precondition(MindChinese.stops(words) == stops, words) }
+        for (words, meant) in [("点击完成", true), ("蓝牙开着吗", true), ("不对，是通用", true), ("嗯", false), ("这个好吵", false)] { precondition(MindChinese.meant(words) == meant, words) }
+        for (words, picks) in [("点击完成", true), ("帮我打开蓝牙", true), ("删除这张照片", false), ("蓝牙开着吗", false), ("不要打开蓝牙", false), ("Open Bluetooth", false)] { precondition(MindChinese.picks(words) == picks, words) }
+        // Chinese words on the screen: short names exactly, traditional as simplified, a long one with a letter misread.
+        func line(_ text: String, _ y: Double) -> ScreenRead.Item { ScreenRead.Item(text: text, box: CGRect(x: 0.1, y: y, width: 0.3, height: 0.03)) }
+        let read = ScreenRead([line("设置", 0.1), line("蓝牙", 0.2), line("通知", 0.3), line("完成", 0.4), line("完成", 0.5), line("Q辅助功能", 0.6), line("屏幕使用时问", 0.7), line("Leam more", 0.8)], nil)
+        for (name, y) in [("设置", 0.1), ("藍牙", 0.2), ("辅助功能", 0.6), ("屏幕使用时间", 0.7), ("learn more", 0.8)] { precondition(read.named(name).map { Double($0.box.minY) } == y, name) }
+        for name in ["通", "完成", "通知中心"] { precondition(read.named(name) == nil, name) }
+        for (name, seen, fits) in [("蓝牙", ["取消"], false), ("蓝牙", ["蓝牙"], true), ("缩放，关闭", ["缩放", "关闭"], true), ("通用", [], true)] { precondition(ScreenRead.fits(name, seen) == fits, name) }
+        // "Go to X" is over once X is open. "打开蓝牙" is not about a page.
+        var trail = MindTrail()
+        trail.begin("打开辅助功能里的缩放页面", opened: "设置", now: 0)
+        trail.did(.tap(control("辅助功能", 0.5, 0.5)), trouble: nil)
+        precondition(!trail.arrived)
+        trail.did(.tap(control("缩放，关闭", 0.5, 0.4)), trouble: nil)
+        precondition(trail.arrived)
+        trail.begin("打开蓝牙", opened: "设置", now: 1)
+        trail.did(.tap(control("蓝牙", 0.5, 0.3)), trouble: nil)
+        precondition(!trail.arrived && trail.named("蓝牙") && trail.wants == true)
     }
 }

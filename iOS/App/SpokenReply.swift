@@ -99,10 +99,12 @@ import NaturalLanguage
         turn = Task { [weak self] in
             guard let self else { return }
             let start = now, language = Self.language(of: words)
-            let sound = systemSpeech ? nil : await BetterVoice.shared.sound(for: words, language: language)
+            let sounds = systemSpeech ? nil : await BetterVoice.shared.sounds(for: words, language: language)
             guard !Task.isCancelled else { return }
             let thought = now - start
-            if let sound { play(sound) } else {
+            if let sounds {
+                for sound in sounds { play(sound) }
+            } else {
                 let utterance = AVSpeechUtterance(string: words)
                 utterance.voice = voice(for: language)
                 synthesizer.speak(utterance)
@@ -115,7 +117,7 @@ import NaturalLanguage
             // The room still echoes for a moment.
             do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
             voiced = ""
-            onSpoken?(String(format: "%.1f s · %@ voice after %d ms · %@ · microphone %@ · %@", now - start - thought, sound == nil ? "basic" : "better",
+            onSpoken?(String(format: "%.1f s · %@ voice after %d ms · %@ · microphone %@ · %@", now - start - thought, sounds == nil ? "basic" : "better",
                              Int(thought * 1000), inEar ? "headphones" : "speaker", open ? "open" : "paused", microphone.listening()))
         }
     }
@@ -148,11 +150,14 @@ import NaturalLanguage
         until = max(until, now) + Double(sound.count) / Self.sound.sampleRate
     }
 
-    /// Such as "en". A few words aren't enough to tell, so those are the owner's.
-    private static func language(of text: String) -> String {
-        let home = Locale.preferredLanguages.first ?? "en-US"
+    /// Such as "en". Short replies usually use the owner's language.
+    private static func language(of text: String, preferredLanguage: String = Locale.preferredLanguages.first ?? "en-US") -> String {
+        if text.range(of: #"\p{Han}"#, options: .regularExpression) != nil,
+           text.range(of: #"\p{Hiragana}|\p{Katakana}"#, options: .regularExpression) == nil {
+            return "zh"
+        }
         let guess = text.count < 12 ? nil : NLLanguageRecognizer.dominantLanguage(for: text)?.rawValue
-        return String((guess ?? home).prefix { $0 != "-" })
+        return String((guess ?? preferredLanguage).prefix { $0 != "-" })
     }
     /// The best voice of the phone's own for a language.
     private func voice(for language: String) -> AVSpeechSynthesisVoice? {

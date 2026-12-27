@@ -275,7 +275,7 @@ iOS only opens controls while the phone is unlocked.
 
 ### MD-39
 
-**Something went wrong in Mobile Dive**
+**Something went wrong in NiuDive**
 
 The connection couldn’t start inside the app.
 
@@ -424,7 +424,7 @@ From 1.0 (41) the app restarts that part by itself first, so this only shows whe
 
 ### MD-61
 
-**Come back to Mobile Dive**
+**Come back to NiuDive**
 
 A system panel stayed open, so setup stopped.
 

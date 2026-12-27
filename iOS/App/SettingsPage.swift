@@ -9,7 +9,7 @@ enum SettingsStep { case signIn, router, pair, test, check, guide, forget }
 enum SpeechChoice {
     static let speaks = "flight.speaks", better = "flight.betterVoice", listens = "flight.listensWhileSpeaking"
     static var aloud: Bool { UserDefaults.standard.bool(forKey: speaks) }
-    /// The microphone stays open while Mobile Dive speaks.
+    /// The microphone stays open while NiuDive speaks.
     static var open: Bool { UserDefaults.standard.object(forKey: listens) as? Bool ?? true }
 }
 
@@ -69,21 +69,22 @@ struct SettingsPage: View {
                 Outside(title: "Fix a problem", icon: "wrench.and.screwdriver", link: FlightFault.guide)
             }
             FlightSection(title: "About") {
-                Outside(title: "Privacy", icon: "hand.raised", link: URL(string: "https://skydiveios.com/privacy")!)
-                Outside(title: "GitHub", icon: "chevron.left.forwardslash.chevron.right", link: URL(string: "https://github.com/PallavAg/mobile-dive")!)
-                Outside(title: "@pallavmac on X", icon: "at", link: Maker.x)
-                Outside(title: "Buy me a coffee", icon: "cup.and.saucer", link: Maker.coffee)
+                Outside(title: "Privacy", icon: "hand.raised", link: URL(string: "https://niudive.com/privacy")!)
+                Outside(title: "GitHub", icon: "chevron.left.forwardslash.chevron.right", link: URL(string: "https://github.com/yohomobile/niudive")!)
+                Outside(title: "@xiongmaoasu on X", icon: "at", link: Maker.x)
+                Outside(title: "Buy us a coffee", icon: "cup.and.saucer", link: Maker.coffee)
+                Outside(title: "Acknowledgements", icon: "doc.text", link: URL(string: "https://github.com/yohomobile/niudive/blob/main/NOTICE")!)
             }
             if signedIn, brain != .phone {
                 FlightSection {
                     Button { leaving = true } label: { FlightRow(title: "Sign out of \(brain.account)", icon: "rectangle.portrait.and.arrow.right") }
                         .buttonStyle(RowButton()).accessibilityIdentifier("flight.logout")
-                        .confirmationDialog("Sign out of Mobile Dive?", isPresented: $leaving, titleVisibility: .visible) {
+                        .confirmationDialog("Sign out of NiuDive?", isPresented: $leaving, titleVisibility: .visible) {
                             Button("Sign out", role: .destructive, action: signOut)
                         }
                 }
             }
-            Text("Mobile Dive \(Bundle.main.version)\nAn independent app").font(.footnote).foregroundStyle(FlightPalette.detail).lineSpacing(3)
+            Text("NiuDive \(Bundle.main.version)\nYOHO MOBILE PTE. LTD.").font(.footnote).foregroundStyle(FlightPalette.detail).lineSpacing(3)
                 .multilineTextAlignment(.center).frame(maxWidth: .infinity).textSelection(.enabled)
         }
         .task(id: scene) {
@@ -108,7 +109,7 @@ private struct Fix: View {
     }
 }
 
-/// The link between Mobile Dive and this iPhone, and what to try when it fails.
+/// The link between NiuDive and this iPhone, and what to try when it fails.
 struct ConnectionPage: View {
     let paired: Bool
     let go: (SettingsStep) -> Void

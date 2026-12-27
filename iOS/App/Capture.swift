@@ -375,7 +375,7 @@ private final class PhoneMedia: NSObject, SCStreamOutput, SCStreamDelegate, @unc
             }
             guard let self, stage == .permission else { return }
             guard granted else {
-                let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Mobile Dive"
+                let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "NiuDive"
                 end("Allow Microphone in Settings → Apps → \(name).")
                 return
             }
@@ -435,7 +435,7 @@ private final class PhoneMedia: NSObject, SCStreamOutput, SCStreamDelegate, @unc
               filter.style == .display, filter.isMicrophoneEnabled else { end(nil); return }
         do { try onApproval() }
         catch {
-            end("Allow Live Activities for Mobile Dive to start a call from Control Center.")
+            end("Allow Live Activities for NiuDive to start a call from Control Center.")
             return
         }
         stage = .starting

@@ -63,6 +63,7 @@ struct ScreenRead: Sendable {
     func named(_ name: String) -> Item? {
         let want = Self.bare(name)
         guard !want.isEmpty else { return nil }
+        if MindChinese.han(want) > 0 { return chinese(want) }
         let same = items.filter { Self.bare($0.text) == want }
         if same.count == 1 { return same[0] }
         // The title of a page in Settings has the name of its switch.
@@ -73,6 +74,30 @@ struct ScreenRead: Sendable {
         let near = items.filter { item in
             let text = Self.bare(item.text)
             return text.count <= want.count + 3 && (text.hasSuffix(want) || text.hasPrefix(want)) || abs(text.count - want.count) <= 1 && Self.off(text, want) <= (want.count > 7 ? 2 : 1)
+        }
+        return near.count == 1 ? near[0] : nil
+    }
+    /// A Chinese name. Two characters are a whole word, so a short name has to
+    /// be read exactly; traditional and full-width forms only count as the same.
+    private func chinese(_ want: String) -> Item? {
+        let key = MindChinese.fold(want), chars = MindChinese.han(key)
+        // The transform is slow, so only for text that could be the same.
+        func folded(_ text: String, _ longer: Int) -> String? {
+            let bare = Self.bare(text)
+            if bare == want { return key }
+            return (want.count...want.count + longer).contains(bare.count) && MindChinese.han(bare) > 0 ? MindChinese.fold(bare) : nil
+        }
+        let same = items.filter { folded($0.text, 0) == key }
+        if same.count == 1 { return same[0] }
+        let flips = same.filter { $0.on != nil }
+        if flips.count == 1 { return flips[0] }
+        guard same.isEmpty, chars >= 4 else { return nil }
+        let near = items.filter { item in
+            guard let text = folded(item.text, 2) else { return false }
+            // A symbol read as a letter or two around it: "Q辅助功能".
+            if text.count > key.count, text.hasPrefix(key) || text.hasSuffix(key), MindChinese.han(text) == chars { return true }
+            // One character read wrong, in a long name only.
+            return chars >= 6 && text.count == key.count && Self.off(text, key) <= 1
         }
         return near.count == 1 ? near[0] : nil
     }
@@ -90,11 +115,16 @@ struct ScreenRead: Sendable {
         var ask = RecognizeTextRequest()
         ask.recognitionLevel = .accurate
         ask.usesLanguageCorrection = false
+        // Left to itself it reads only Latin letters, and a Chinese name would never fit.
+        if MindChinese.han(item.label) > 0 {
+            ask.recognitionLanguages = ask.supportedRecognitionLanguages.filter { $0.languageCode == .chinese } + [Locale.Language(identifier: "en-US")]
+        }
         guard let lines = try? await ask.perform(on: part).compactMap({ $0.topCandidates(1).first }).filter({ $0.confidence > 0.25 }).map(\.string) else { return true }
         return fits(item.label, lines)
     }
     static func fits(_ name: String, _ lines: [String]) -> Bool {
-        let seen = lines.map(bare).filter { $0.count > 2 }, name = bare(name), all = seen.joined()
+        // Two Chinese characters are a word: "取消" on an alert says something.
+        let seen = lines.map(bare).filter { $0.count > 2 || MindChinese.han($0) >= 2 }, name = bare(name), all = seen.joined()
         guard !seen.isEmpty, !name.isEmpty else { return true }
         return seen.contains { line in name.contains(line) || (-1...1).contains { off(line, String(name.prefix(line.count + $0))) <= line.count / 4 } } || all.contains(name.prefix(12))
     }

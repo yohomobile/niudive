@@ -288,7 +288,16 @@ import Foundation
         if ordered(words) { scrap = nil; return nil }
         // An answer can be anything.
         if line.waiting { scrap = nil; return words }
-        guard english else { return work != nil && words.split(separator: " ").count < 2 ? nil : words }
+        guard english, !MindChinese.isChinese(words) else {
+            guard MindChinese.isChinese(words) else { return work != nil && words.split(separator: " ").count < 2 ? nil : words }
+            // Chinese has no spaces to count. "停" stops what is going on, and
+            // while it works only a request, a question or a correction counts.
+            if MindChinese.stops(words), ordered("stop") { scrap = nil; return nil }
+            guard work != nil, !MindChinese.meant(words) else { scrap = nil; return words }
+            note("left alone, not a request")
+            counters["scrap", default: 0] += 1
+            return nil
+        }
         let words = OwnerWords.core(OwnerWords.mend(words))
         let busy = work != nil
         // "Do 96 times 159" was taken for no request, and now they say "you do it".
@@ -439,7 +448,7 @@ import Foundation
             }
             note(String(format: "instant %@ %.2fs after the voice, took %.2fs", ok ? "done" : "failed", started - quietAt, now - started))
             if ok {
-                history.append(["role": "user", "content": "The owner says: " + words + "\n(Mobile Dive already did that by itself.)"])
+                history.append(["role": "user", "content": "The owner says: " + words + "\n(NiuDive already did that by itself.)"])
                 history.append(["role": "assistant", "content": "OK."])
                 onStep?(.success)
             } else if !Task.isCancelled { await serve(words, gate: Gate(open: true)) }
@@ -462,7 +471,9 @@ import Foundation
         let request: [String: Any] = ["role": "user", "content": "The owner says: " + words + opened]
         var place: String?
         var parts = [String]()
-        if here != nil, english, !goesOn, !line.waiting, let chain = Direct.chain(words, calculator: calculator) {
+        // Chinese gets its own quick ways. Whatever they don't know goes to the picture as before.
+        let chinese = MindChinese.isChinese(words)
+        if here != nil, english || chinese, !goesOn, !line.waiting, let chain = chinese ? MindChinese.chain(words, calculator: calculator) : Direct.chain(words, calculator: calculator) {
             guard await gate.wait() else { return }
             for (index, part) in chain.enumerated() {
                 guard active, !Task.isCancelled else { return }
@@ -486,7 +497,7 @@ import Foundation
                 onStep?(.success)
                 return
             }
-        } else if here != nil, english, !goesOn, !line.waiting, opened.isEmpty, let way = Direct.read(words, calculator: calculator) {
+        } else if here != nil, english || chinese, !goesOn, !line.waiting, opened.isEmpty, let way = chinese ? MindChinese.read(words, calculator: calculator) : Direct.read(words, calculator: calculator) {
             guard await gate.wait() else { return }
             switch await go(way) {
             case .done, .left: trail.begin(words, opened: nil, now: now); trail.end(answered.isEmpty ? "Done." : answered, now: now); return
@@ -506,7 +517,7 @@ import Foundation
                 if await deliver([WebPlace.address(app).map(Gesture.page) ?? .open(app)]) { first = app; await settle(since: sent, least: 0.3, most: 2.2) }
             }
             let safari = first?.lowercased() == "safari"
-            if safari || first == nil && browsing, parts.isEmpty, english, !line.waiting, let page = WebPlace.lookup(words, browser: safari || front == "safari") {
+            if safari || first == nil && browsing, parts.isEmpty, english || chinese, !line.waiting, let page = chinese ? MindChinese.lookup(words, browser: safari || front == "safari") : WebPlace.lookup(words, browser: safari || front == "safari") {
                 guard await gate.wait() else { return }
                 show(.open, WebPlace.name(page))
                 let sent = now
@@ -609,7 +620,7 @@ import Foundation
                     } else if gone || strikes > 4 {
                         // The call goes on. Much of it needs no model.
                         finished = true
-                        tell(error is PhoneMind.Jam ? "The AI didn’t load. Restart this iPhone, then call again. I can still open apps, scroll, type and do sums." : gone ? "The AI isn’t set up. Open Mobile Dive, Settings, Your AI. I can still open apps, scroll, type and do sums." : "The AI stopped working on that. Please ask again.")
+                        tell(error is PhoneMind.Jam ? "The AI didn’t load. Restart this iPhone, then call again. I can still open apps, scroll, type and do sums." : gone ? "The AI isn’t set up. Open NiuDive, Settings, Your AI. I can still open apps, scroll, type and do sums." : "The AI stopped working on that. Please ask again.")
                         trail.end(answered, now: now)
                         onStep?(.failed)
                         return
@@ -986,7 +997,7 @@ import Foundation
         request.httpMethod = "POST"
         request.setValue("Bearer " + key, forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("Mobile Dive", forHTTPHeaderField: "X-Title")
+        request.setValue("NiuDive", forHTTPHeaderField: "X-Title")
         request.networkServiceType = .responsiveData
         request.httpBody = try JSONSerialization.data(withJSONObject: setup.body(messages, hands: hands, folds: capture?.pose?.folds == true))
         let looked = seen, started = now, sent = request
@@ -1098,7 +1109,9 @@ import Foundation
     /// the picture takes three, so that is only for what this isn't sure of.
     private func named(_ here: PhoneMind, _ picture: CGImage, _ number: Int) async throws -> MindStep? {
         nearly = false
-        guard english, here.awake, !trail.asks, !trail.stands, let controls else { return nil }
+        // A Chinese request only when it clearly wants a tap, a switch or a page. The trail's
+        // request may begin with an English "Earlier I asked", so the owner's own words count.
+        guard english && !MindChinese.isChinese(doing.words) || MindChinese.picks(doing.words), here.awake, !trail.asks, !trail.stands, let controls else { return nil }
         let started = now
         // A long web page. The picture will be needed, and half of a step is reading it.
         let late = Task { try await Task.sleep(for: .milliseconds(600)); here.look(picture) }
@@ -1248,7 +1261,7 @@ final class RouterEars: @unchecked Sendable {
     init(key: String, model: RouterSetup.Ears) {
         var request = URLRequest(url: URL(string: "wss://openrouter.ai/api/alpha/realtime?model=" + model.rawValue + Self.settings)!, timeoutInterval: 20)
         request.setValue("Bearer " + key, forHTTPHeaderField: "Authorization")
-        request.setValue("Mobile Dive", forHTTPHeaderField: "X-Title")
+        request.setValue("NiuDive", forHTTPHeaderField: "X-Title")
         socket = session.webSocketTask(with: request)
         socket.maximumMessageSize = 1 << 20
     }

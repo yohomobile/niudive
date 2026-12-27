@@ -75,7 +75,7 @@ struct FlightView: View {
                     FlightTitle(
                         title: model.title.isEmpty ? (model.paired ? "Hands off" : "Pair this iPhone") : model.title,
                         words: model.info.isEmpty
-                            ? (model.paired ? "Mobile Dive taps the circle below by itself." : "Pair first, then try one tap here.") : model.info
+                            ? (model.paired ? "NiuDive taps the circle below by itself." : "Pair first, then try one tap here.") : model.info
                     )
                     .padding(.top, 14).frame(maxWidth: 480).frame(maxWidth: .infinity)
                 }

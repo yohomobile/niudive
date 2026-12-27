@@ -8,7 +8,7 @@ import ActivityKit
 
 enum CallDestination: String, AppEnum {
     case start, stop, refresh
-    static var typeDisplayRepresentation: TypeDisplayRepresentation { "Mobile Dive call" }
+    static var typeDisplayRepresentation: TypeDisplayRepresentation { "NiuDive call" }
     static var caseDisplayRepresentations: [Self: DisplayRepresentation] {
         [.start: "Start a Call", .stop: "Stop Call", .refresh: "Refresh Call Status"]
     }
@@ -29,7 +29,7 @@ enum ControlVPN {
 /// The widget supplies the button. Only the main app hosts the call, even
 /// when iOS wakes it without bringing a window to the front.
 struct DiveControlIntent: AppIntent {
-    static let title: LocalizedStringResource = "Mobile Dive"
+    static let title: LocalizedStringResource = "NiuDive"
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static var supportedModes: IntentModes { .background }
     static var allowedExecutionTargets: IntentExecutionTargets { .main }
@@ -51,7 +51,7 @@ struct DiveControlIntent: AppIntent {
 // This control starts the shared microphone and spoken replies together.
 extension DiveControlIntent: AudioRecordingIntent, AudioPlaybackIntent, LiveActivityIntent {}
 
-/// With Skydive, only the connection and the time. An AI that Mobile Dive runs
+/// With Skydive, only the connection and the time. An AI that NiuDive runs
 /// itself also shows its steps. A locked iPhone shows none of their words.
 struct DiveCallAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {

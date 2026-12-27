@@ -20,19 +20,19 @@ struct Topic: Identifiable {
     static let talk = [
         Topic(question: "How do I answer a question?", title: "Answering Skydive", id: "answer", words: "Any of these works, from any app:",
             ways: [("mic", "Say it", "Skydive is still listening."), ("bell", "Tap its notification", "Reply or allow a step right there."),
-                   ("keyboard", "Type in Mobile Dive", "The call goes on while you’re here.")]),
+                   ("keyboard", "Type in NiuDive", "The call goes on while you’re here.")]),
         Topic(question: "What does OpenAI see?", title: "What OpenAI gets", id: "privacy",
             words: "Your whole screen and your voice, only during a call. That includes notifications and every app you open.",
             note: "Keep private things off screen, or stop the call first."),
     ]
     static let setup = [
-        Topic(question: "Where is Developer Mode?", title: "Approve Mobile Dive", id: "approve", words: "In Mobile Dive, tap Pair this iPhone. Then:", steps: Pairing.steps),
+        Topic(question: "Where is Developer Mode?", title: "Approve NiuDive", id: "approve", words: "In NiuDive, tap Pair this iPhone. Then:", steps: Pairing.steps),
         Topic(question: "Can I keep my VPN on?", title: "Your own VPN", id: "vpn",
             words: "iOS runs one VPN at a time, so a call pauses yours. Turn it back on afterward if it stays off.",
             note: "Clash, sing-box and Surge can share theirs instead. Fix a problem has the setting."),
         Topic(question: "Does it work on cellular?", title: "Starting on cellular", id: "cellular",
-            words: "Yes, once a call has started. iOS only opens its controls on Wi-Fi or offline, so when Mobile Dive asks:",
-            steps: ["Turn on **Airplane Mode**.", "Wait for Mobile Dive to connect.", "Turn it **off** again."]),
+            words: "Yes, once a call has started. iOS only opens its controls on Wi-Fi or offline, so when NiuDive asks:",
+            steps: ["Turn on **Airplane Mode**.", "Wait for NiuDive to connect.", "Turn it **off** again."]),
         Topic(question: "Which ChatGPT plan do I need?", title: "Plans", id: "plan",
             words: "Pro and Business Premium include Skydive. Plus has a limited trial. In the EEA, the UK and Switzerland, only Business Premium does.",
             note: "No plan? Under More options are a free AI that runs on your iPhone, and OpenRouter."),
@@ -85,9 +85,9 @@ enum StartWay: String, CaseIterable, Identifiable {
     }
     var steps: [String] {
         switch self {
-        case .action: ["Open **Settings › Action Button**.", "Swipe to **Controls**.", "Choose **Mobile Dive**."]
-        case .control: ["Open Control Center and tap **+**.", "Tap **Add a Control**.", "Choose **Mobile Dive**."]
-        case .siri: ["Say **“Hey Siri, start Mobile Dive.”**", "Choose **Share Entire Screen**.", "Start talking."]
+        case .action: ["Open **Settings › Action Button**.", "Swipe to **Controls**.", "Choose **NiuDive**."]
+        case .control: ["Open Control Center and tap **+**.", "Tap **Add a Control**.", "Choose **NiuDive**."]
+        case .siri: ["Say **“Hey Siri, start NiuDive.”**", "Choose **Share Entire Screen**.", "Start talking."]
         }
     }
     var note: String {
