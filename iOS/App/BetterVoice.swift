@@ -10,6 +10,8 @@ import DiveVoice
     static let shared = BetterVoice()
     enum State: Equatable { case none, loading(Double), ready, failed }
     private(set) var state = State.none
+    /// The Mandarin pack, offered to everyone from Settings.
+    private(set) var mandarinState = State.none
     /// False once it has taken the app down on this phone.
     @ObservationIgnored private var trusted = UserDefaults.standard.object(forKey: SpeechChoice.better) as? Bool ?? true
 
@@ -21,7 +23,6 @@ import DiveVoice
     @ObservationIgnored private lazy var voice = ReplyVoice(folder)
     private static let mandarinTrustKey = SpeechChoice.better + ".mandarin"
     @ObservationIgnored private var mandarinTrusted = UserDefaults.standard.object(forKey: BetterVoice.mandarinTrustKey) as? Bool ?? true
-    private(set) var mandarinState = State.none
     @ObservationIgnored private var voiceBusy = false
     @ObservationIgnored private var waitingVoices = [CheckedContinuation<Void, Never>]()
 
@@ -48,8 +49,22 @@ import DiveVoice
     private var prefersMandarin: Bool {
         Locale.preferredLanguages.contains { Locale.Language(identifier: $0).languageCode == .chinese }
     }
+    /// Automatic: only for phones that prefer Chinese.
     private func getMandarin() {
-        guard prefersMandarin, mandarinTrusted, mandarinState == .none || mandarinState == .failed else { return }
+        guard prefersMandarin, mandarinTrusted else { return }
+        loadMandarin()
+    }
+    /// Asked for in Settings, whatever the phone's language. Trusts the
+    /// voice again, as a fresh launch clears its marker and tries again.
+    func downloadMandarin() {
+        guard mandarinState == .none || mandarinState == .failed else { return }
+        try? FileManager.default.removeItem(at: tryingMandarin)
+        mandarinTrusted = true
+        UserDefaults.standard.set(true, forKey: Self.mandarinTrustKey)
+        loadMandarin()
+    }
+    private func loadMandarin() {
+        guard mandarinState == .none || mandarinState == .failed else { return }
         mandarinState = .loading(0)
         Task {
             do {
@@ -70,7 +85,8 @@ import DiveVoice
     /// Load it before the first answer needs it.
     func warm() {
         warm("en")
-        if prefersMandarin { warm("zh") }
+        // Ready only once fetched, so no need to ask the phone's language.
+        warm("zh")
     }
     private func warm(_ language: String) {
         guard reads(language) else { return }
@@ -118,6 +134,7 @@ import DiveVoice
     }
     #else
     private init() {}
+    func downloadMandarin() {}
     private func warm(_ language: String) {}
     private func fetch(_ progress: @escaping @Sendable (Double) -> Void) async throws {
         for step in 1...10 { try await Task.sleep(for: .milliseconds(150)); progress(Double(step) / 10) }

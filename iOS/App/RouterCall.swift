@@ -93,10 +93,13 @@ import Foundation
         }
         self.capture = capture
         history.removeAll { $0["role"] as? String == "system" }
+        // NiuDive custom endpoint: live speech is OpenRouter's own, so a custom
+        // endpoint listens with Apple's speech recognition on this phone instead.
+        let onPhone = here != nil || CustomEndpoint.active != nil
         var greeted = false, failures = 0
         // Only listening needs a lasting line. If it drops, the work goes on.
         while !closed {
-            let ears: any CallEars = here == nil ? RouterEars(key: key, model: setup.ears) : PhoneEars()
+            let ears: any CallEars = !onPhone ? RouterEars(key: key, model: setup.ears) : PhoneEars()
             self.ears = ears
             do {
                 try await ears.open()
@@ -129,9 +132,9 @@ import Foundation
                 errors += 1
                 if let fault = error as? FlightFault {
                     if !greeted || failures > 4 { mayRejoin = ears.mayRetry; throw fault }
-                } else if !greeted, failures > (here == nil ? 1 : 6) {
+                } else if !greeted, failures > (!onPhone ? 1 : 6) {
                     let code = error as NSError
-                    throw (here == nil ? FlightFault.service("Couldn’t reach OpenRouter.", by: "OpenRouter") : .session("Speech recognition on this iPhone didn’t start."))
+                    throw (!onPhone ? FlightFault.service("Couldn’t reach OpenRouter.", by: "OpenRouter") : .session("Speech recognition on this iPhone didn’t start."))
                         .traced("\(code.domain) \(code.code)")
                 }
                 if here != nil { note("ears failed: \(error)") }
@@ -995,6 +998,11 @@ import Foundation
     private func ask(_ messages: [[String: Any]], watch: Bool) throws -> AsyncThrowingStream<Piece, Error> {
         var request = URLRequest(url: URL(string: "https://openrouter.ai/api/v1/chat/completions")!, timeoutInterval: 20)
         request.httpMethod = "POST"
+        // NiuDive custom endpoint: same request, its own address.
+        if let custom = CustomEndpoint.active {
+            guard let address = custom.completions else { throw Refusal(status: 404) }
+            request.url = address
+        }
         request.setValue("Bearer " + key, forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("NiuDive", forHTTPHeaderField: "X-Title")
@@ -1199,7 +1207,9 @@ import Foundation
     struct Refusal: Error {
         let status: Int
         var fault: FlightFault {
-            switch status {
+            // NiuDive custom endpoint: its own words, not OpenRouter's.
+            if let custom = CustomEndpoint.refusal(status) { return custom }
+            return switch status {
             case 400: .service("The model turned down its settings. Look under Your AI, Advanced.", by: "OpenRouter")
             case 401: .account("OpenRouter didn’t accept the saved key. Connect it again.", at: "OpenRouter")
             case 404: .service("No service on OpenRouter runs this model with these settings.", by: "OpenRouter")
@@ -1212,6 +1222,8 @@ import Foundation
     /// Opens the connection before the first request needs it.
     private func warm() {
         guard here == nil else { return }
+        // NiuDive custom endpoint: OpenRouter's key check isn't asked.
+        guard CustomEndpoint.active == nil else { return }
         var request = URLRequest(url: URL(string: "https://openrouter.ai/api/v1/key")!, timeoutInterval: 8)
         request.setValue("Bearer " + key, forHTTPHeaderField: "Authorization")
         let http = http

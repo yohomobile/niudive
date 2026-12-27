@@ -55,6 +55,7 @@ struct SettingsPage: View {
                 KeyboardChoice()
                 Switch(title: "Speak replies", icon: "speaker.wave.2", on: $speaks).accessibilityIdentifier("flight.speak")
                 if speaks { Switch(title: "Listen while speaking", icon: "ear", on: $listens) }
+                MandarinVoiceRow()
             }
             .task(id: speaks) { if speaks { BetterVoice.shared.get() } }
             FlightSection(title: "Start from any app") {
@@ -91,6 +92,33 @@ struct SettingsPage: View {
             guard scene == .active else { return }
             microphone = AVAudioApplication.shared.recordPermission
             alerts = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        }
+    }
+}
+
+/// The Mandarin voice pack. Shown whatever the phone's language.
+private struct MandarinVoiceRow: View {
+    private var voice: BetterVoice { BetterVoice.shared }
+    private var status: LocalizedStringKey {
+        switch voice.mandarinState {
+        case .none: "Not downloaded"
+        case .loading(let part): "Downloading… \(Int(part * 100))%"
+        case .ready: "Ready"
+        case .failed: "Download failed"
+        }
+    }
+    private var offered: Bool { voice.mandarinState == .none || voice.mandarinState == .failed }
+    var body: some View {
+        FlightRow(title: "Mandarin voice", note: "中文语音包", icon: "character.bubble") {
+            HStack(spacing: 10) {
+                Text(status).foregroundStyle(voice.mandarinState == .failed ? FlightPalette.stop : FlightPalette.detail)
+                    .lineLimit(1).monospacedDigit().accessibilityIdentifier("flight.mandarin.status")
+                if offered {
+                    Button(voice.mandarinState == .failed ? LocalizedStringKey("Retry") : "Download") { voice.downloadMandarin() }
+                        .buttonStyle(.borderless).font(.body.weight(.semibold))
+                        .accessibilityIdentifier("flight.mandarin.download")
+                }
+            }
         }
     }
 }

@@ -4,7 +4,8 @@ import UIKit
 extension RouterSetup {
     /// The chosen model, counting the way its owner said.
     var fitted: RouterModel {
-        var hands = hands
+        // NiuDive custom endpoint: its own model ID instead of the OpenRouter one.
+        var hands = CustomEndpoint.active?.hands ?? hands
         hands.pixels = tuning.pixels ?? hands.pixels
         return hands
     }
@@ -33,6 +34,9 @@ enum RouterProbe {
     private static let target = (column: 2, row: 1), columns = 3, rows = 4
 
     static func run(_ setup: RouterSetup) async -> Outcome {
+        // NiuDive custom endpoint
+        let custom = CustomEndpoint.active
+        if custom != nil, RouterVault.read() == nil { return .failed("Add the custom endpoint’s key under More options first.") }
         guard let key = RouterVault.read() else { return .failed("Connect OpenRouter first.") }
         guard let image = keypad().cgImage, let photo = ScreenPatch.photo(image, tall: setup.tuning.side ?? 1024) else { return .missed }
         let hands = setup.fitted, size = (Double(photo.width), Double(photo.height))
@@ -42,6 +46,11 @@ enum RouterProbe {
         ] as [[String: Any]]]], hands: hands, folds: false)
         body["stream"] = false
         var request = URLRequest(url: URL(string: "https://openrouter.ai/api/v1/chat/completions")!, timeoutInterval: 30)
+        // NiuDive custom endpoint: same request, its own address.
+        if let custom {
+            guard let address = custom.completions else { return .failed("The custom endpoint’s address isn’t valid.") }
+            request.url = address
+        }
         request.httpMethod = "POST"
         request.setValue("Bearer " + key, forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -50,11 +59,13 @@ enum RouterProbe {
         // So the time is the model's and not the first connection's.
         _ = await RouterCatalog.credit()
         let start = ContinuousClock.now
-        guard let (data, response) = try? await http.data(for: request) else { return .failed("No answer in time.") }
+        guard let (data, response) = try? await http.data(for: request) else { return .failed(custom == nil ? "No answer in time." : CustomEndpoint.unreachable) }
         let spent = (ContinuousClock.now - start) / .seconds(1)
         let answer = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 200, answer?["error"] == nil else {
+            // NiuDive custom endpoint: a refused key and a failed model test say so.
+            if custom != nil { return .failed(CustomEndpoint.trouble(status: status == 200 ? 500 : status, said: CustomEndpoint.said(data))) }
             // OpenRouter names the setting that didn't fit.
             if let words = (answer?["error"] as? [String: Any])?["message"] as? String, !words.isEmpty { return .failed("OpenRouter says: " + words.prefix(200)) }
             return .failed(RouterCall.Refusal(status: status == 200 ? 500 : status).fault.message)

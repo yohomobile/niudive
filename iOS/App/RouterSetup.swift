@@ -156,6 +156,8 @@ struct RouterTally: Codable, Equatable, Sendable {
 /// OpenRouter's public list and the owner's own balance.
 enum RouterCatalog {
     static func models() async throws -> [RouterModel] {
+        // NiuDive custom endpoint: no OpenRouter list for it.
+        if CustomEndpoint.active != nil { throw URLError(.resourceUnavailable) }
         let (data, _) = try await URLSession(configuration: .ephemeral).data(from: URL(string: "https://openrouter.ai/api/v1/models")!)
         return read(data)
     }
@@ -190,12 +192,17 @@ enum RouterCatalog {
     }
     /// What is left on the key, in dollars. Nil when it has no limit.
     static func credit() async -> Double? {
+        // NiuDive custom endpoint: no OpenRouter balance to look up.
+        if CustomEndpoint.active != nil { return nil }
         guard let key = RouterVault.read(), let (data, _) = try? await about(key),
               let body = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["data"] as? [String: Any] else { return nil }
         return body["limit_remaining"] as? Double
     }
     static func accepts(_ key: String) async throws -> Bool {
-        (try await about(key).1 as? HTTPURLResponse)?.statusCode == 200
+        // NiuDive custom endpoint: its key is tried on its own address, and a
+        // wrong one says why instead of returning false.
+        if CustomEndpoint.claims(key), let custom = CustomEndpoint.active { try await custom.verify(key); return true }
+        return (try await about(key).1 as? HTTPURLResponse)?.statusCode == 200
     }
     private static func about(_ key: String) async throws -> (Data, URLResponse) {
         var request = URLRequest(url: URL(string: "https://openrouter.ai/api/v1/key")!, timeoutInterval: 10)

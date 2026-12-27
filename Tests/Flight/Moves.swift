@@ -1,6 +1,12 @@
 import Foundation
 
 enum RouterVault { static func read() -> String? { nil } }
+// NiuDive custom endpoint: none here either.
+struct CustomEndpoint {
+    static var active: CustomEndpoint? { nil }
+    static func claims(_ key: String) -> Bool { false }
+    func verify(_ key: String) async throws {}
+}
 
 /// What a model asks for, turned into gestures. No model, network or phone.
 @main enum MoveChecks {

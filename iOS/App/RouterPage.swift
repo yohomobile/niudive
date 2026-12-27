@@ -34,6 +34,15 @@ struct RouterButtons: View {
             Button("Connect OpenRouter", action: connect).buttonStyle(FlightButton()).accessibilityIdentifier("router.connect")
             Button(checking ? "Checking…" : "Paste a key instead", action: add).buttonStyle(FlightTextButton()).disabled(checking)
                 .accessibilityIdentifier("router.paste")
+            // NiuDive custom endpoint: the other source, beside OpenRouter.
+            if let custom = CustomEndpoint.active {
+                Text("In use: custom endpoint at \(custom.host)").font(.footnote).foregroundStyle(FlightPalette.detail)
+                    .multilineTextAlignment(.center).accessibilityIdentifier("router.custom.inuse")
+                Button("Use OpenRouter again") { CustomEndpoint.leave(); connect() }.buttonStyle(FlightTextButton())
+                    .accessibilityIdentifier("router.custom.leave")
+            }
+            NavigationLink { CustomEndpointPage(paste: paste) } label: { Text("Custom endpoint (OpenAI-compatible)") }
+                .buttonStyle(FlightTextButton()).disabled(checking).accessibilityIdentifier("router.custom")
         }
         .frame(maxWidth: 480).frame(maxWidth: .infinity).padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 6)
     }

@@ -69,6 +69,20 @@ enum SelfCheck {
 
 /// No key and no network here.
 enum RouterVault { static func read() -> String? { nil } }
+// NiuDive custom endpoint: never in use here, and its page has no network.
+struct CustomEndpoint {
+    var host = "", model = ""
+    var hands: RouterModel { .named(model) }
+    static var active: CustomEndpoint? { nil }
+    static func claims(_ key: String) -> Bool { false }
+    static func leave() {}
+    static func choose(model: String) {}
+    func verify(_ key: String) async throws {}
+}
+struct CustomEndpointPage: View {
+    let paste: (String) async -> String?
+    var body: some View { Text("Custom endpoint (OpenAI-compatible)") }
+}
 enum RouterProbe {
     enum Outcome { case hit(seconds: Double), turned(pixels: Bool), missed, failed(String) }
     static func run(_ setup: RouterSetup) async -> Outcome { .hit(seconds: 1.2) }
