@@ -19,12 +19,18 @@ If setup isn’t finished, a notification says so. If Mobile Dive is already on 
 
 ## Use it in a shortcut
 
-**Without Wi-Fi.** iOS closes its pairing service while cellular is the only network, so a call needs Airplane Mode for a moment. An app can’t change that setting, but a shortcut can. **Start a Call** opens the app without Wi-Fi, and the app asks for each change. This shortcut makes them for you.
+**Memories only.** Use **Ask NiuMemo** from NiuDive's home screen, or add the **Ask NiuMemo** action to Shortcuts. This works on cellular without screen sharing or starting the control VPN. It opens NiuDive in the foreground. Connect and select an authorized workspace first. After setup, tap again to ask a question.
+
+**Screen control without Wi-Fi.** Start online and wait. The app tries the paired connection first. If iOS refuses controls on cellular alone, join a trusted Wi-Fi network and return to NiuDive. It resumes automatically. Otherwise, follow the Airplane Mode steps on screen. To switch to a memory question before changing the network, tap **Ask NiuMemo instead**. This cancels startup and waits for local control to close.
+
+For regular cellular use you can build a shortcut to handle the network change. Airplane Mode briefly disconnects cellular service, including calls. Only use this when a brief interruption is safe.
 
 1. **Check Wi-Fi for a Call**. If the result is `yes`, run **Start a Call** and stop there.
 2. Otherwise run **Start a Call** with Open When Run on.
-3. **Wait for Airplane Mode**, On. If the result is `yes`, use **Set Airplane Mode** to turn it on.
-4. **Wait for Airplane Mode**, Off. Then turn Airplane Mode off.
+3. **Wait for Airplane Mode**, On. If the result is `no`, stop the shortcut without changing any settings.
+4. In the `yes` branch only, **Set Airplane Mode** on, then **Wait for Airplane Mode**, Off. Set Airplane Mode off again even when the wait returns `no`, so a failed start does not leave you offline.
+
+If you cancel this shortcut after it turns Airplane Mode on, check Control Center and turn it off yourself. NiuDive does not change this system setting.
 
 **With another VPN.** A call can replace your VPN, and iOS doesn’t always bring it back. If your VPN app has a shortcut action that connects it, run **Check for a Call** first and connect only if the result is `no`. Connecting during a call can end the call.
 

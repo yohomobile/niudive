@@ -154,6 +154,7 @@ enum MindLog { static func add(_ words: String) {}; static func woke() {} }
     var report: String { FlightPath.sample(fault) }
     var status = ""
     var todo = [String](), todoNow = 0
+    var offersMemoInstead: Bool { phase == .waking && !checking && todo.count == 3 && todoNow == 0 }
     var level: Float = 0
     var events = 0
     var activeSeconds = 0
@@ -179,7 +180,7 @@ enum MindLog { static func add(_ words: String) {}; static func woke() {} }
         if args.contains("--test-not-found") { UserDefaults.standard.set(true, forKey: "flight.completedSetup") }
         guard let idx = args.firstIndex(of: "--test-preview"), args.indices.contains(idx + 1) else { return }
         let state = args[idx + 1]
-        let completed = ["ready", "warming", "sharing", "shared", "listening", "question", "asking", "reply", "interrupted"].contains(state)
+        let completed = ["ready", "warming", "sharing", "shared", "listening", "question", "asking", "reply", "interrupted", "cellular-start"].contains(state)
         // One code, and the way out that fits the phone, as a call shows it.
         let missing: [String: FlightFault] = ["fault-31-call": .notFound, "fault-31-restarted": .notFoundAfterRestart, "fault-31-vpn": .notFoundThroughVPN, "fault-31-offline": .notFoundOffline]
         if let same = missing[state] {
@@ -207,12 +208,14 @@ enum MindLog { static func add(_ words: String) {}; static func woke() {} }
         case "shared":
             phase = .connecting
             todo = SharePanel.steps; todoNow = 2
-        case "offline":
-            phase = .waking; checking = true
-            todo = ["Open Control Center and turn on **Airplane Mode**.", "Close Control Center and wait here.", "Turn Airplane Mode **off** again."]
+        case "offline", "cellular-start":
+            phase = .waking; checking = state == "offline"
+            todo = ["Join **Wi-Fi** to continue automatically. If you only have cellular, turn on **Airplane Mode** in Control Center.",
+                    "Close Control Center and wait for the connection.",
+                    "If you turned **Airplane Mode** on, turn it off when asked."]
         case "online":
             phase = .waking; checking = true
-            todo = ["Turn off **Airplane Mode**, or join Wi-Fi. Without Wi-Fi, you’ll turn it on again in a moment."]
+            todo = ["Join **Wi-Fi** or turn off **Airplane Mode**. NiuDive will continue automatically."]
         case "listening", "question", "asking":
             if state == "question" { lastAnswer = "The 7:30 and 8:15 tables are both free. Which one should I book?" }
             if state == "asking" { ask = OwnerAsk(["title": "Send “Running ten minutes late” to Sam in Messages"]) }
@@ -278,7 +281,7 @@ enum MindLog { static func add(_ words: String) {}; static func woke() {} }
         precondition(signedIn && !signingIn && phase == .idle)
         phase = .sharing
     }
-    func stop() { phase = .idle;checking=false;supportStep = .idle }
+    func stop() { phase = .idle;checking=false;supportStep = .idle;todo=[] }
     func signIn(_ next: Brain? = nil) {
         precondition(!signedIn && !signingIn && phase == .idle)
         if let next { use(next) }

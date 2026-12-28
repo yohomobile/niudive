@@ -13,6 +13,55 @@ struct MemoEntry: Decodable, Identifiable, Hashable {
     let content: String
     let stale: Bool
     let disputed: Bool
+    var version: Int?
+    var category: String?
+    var kind: String?
+    var key: String?
+    var state: String?
+    var updatedAt: String?
+
+    var isPersonal: Bool { kind != nil && key != nil && version != nil }
+}
+
+struct MemoSearchFilter {
+    var focus: [String] = []
+    var from: String?
+    var to: String?
+    var kind: String = "all"
+    var personalOnly = false
+    var key: String?
+    var historyId: UUID?
+    var fields: [String: Any] {
+        var data: [String: Any] = ["kind": kind]
+        if personalOnly { data["personalOnly"] = true }
+        if !focus.isEmpty { data["focus"] = Array(focus.prefix(8)) }
+        if let from { data["from"] = from }
+        if let to { data["to"] = to }
+        if let key { data["key"] = key }
+        if let historyId { data["historyId"] = historyId.uuidString.lowercased() }
+        return data
+    }
+}
+
+struct MemoPersonalEdit {
+    var kind: String
+    var key: String
+    var title: String
+    var content: String
+    var state: String?
+    var replacing: MemoEntry?
+    var removing = false
+
+    static func canonical(_ key: String) -> String {
+        key.precomposedStringWithCompatibilityMapping.lowercased()
+            .split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+}
+
+struct MemoPageResult: Decodable {
+    let memories: [MemoEntry]
+    var nextCursor: String?
+    var total: Int?
 }
 
 enum MemoError: LocalizedError {
@@ -55,6 +104,8 @@ enum MemoProposalReceipt { case pending, duplicate, needsReview }
     var reviewURL: URL? { origin?.appendingPathComponent("approvals") }
     var canWrite: Bool { tokens?.voiceClient == true && tokens?.proposals == true }
 
+    var canPersonal: Bool { tokens?.personalClient == true && tokens?.personal == true }
+    var localChoices: Bool { callID != nil && tokens?.localChoices == true }
     private var callDraft: (id: UUID, expiry: TimeInterval, text: String)?
 
     // Read the local consent without starting a browser or a network request.
@@ -68,15 +119,21 @@ enum MemoProposalReceipt { case pending, duplicate, needsReview }
         guard !revoking, !connecting, tokens?.selectedWorkspaceID != nil else { return nil }
         return tokens?.callMemoryID
     }
+    var lastResult: (UUID, String)?
+    var lastTurnDiagnostic: String? {
+        guard let callID, lastResult?.0 == callID else { return nil }
+        return lastResult?.1
+    }
     var callWorkspaceID: UUID? { callID == nil ? nil : tokens?.selectedWorkspaceID }
     var sharePreferences: Bool { callID != nil && tokens?.sharePreferences == true }
 
-    func setCallMemory(_ enabled: Bool, in workspace: MemoWorkspace, sharePreferences: Bool = false) throws {
+    func setCallMemory(_ enabled: Bool, in workspace: MemoWorkspace, sharePreferences: Bool = false, localChoices: Bool = false) throws {
         guard !connecting, !revoking, var saved = tokens, saved.selectedWorkspaceID == workspace.id
         else { throw MemoError.disconnected }
-        if enabled == (callID != nil), self.sharePreferences == (enabled && sharePreferences) { return }
+        if enabled == (callID != nil), self.sharePreferences == (enabled && sharePreferences), self.localChoices == (enabled && localChoices) { return }
         saved.callMemoryID = enabled ? UUID() : nil
         saved.sharePreferences = enabled && sharePreferences
+        saved.localChoices = enabled && localChoices
         try store.write(saved)
         if enabled, let id = saved.callMemoryID, var draft = callDraft, draft.id == callID {
             draft.id = id
@@ -109,6 +166,7 @@ enum MemoProposalReceipt { case pending, duplicate, needsReview }
         saved.selectedWorkspaceID = workspace.id
         saved.callMemoryID = nil
         saved.sharePreferences = nil
+        saved.localChoices = nil
         try store.write(saved)
         callDraft = nil
         tokens = saved
@@ -134,9 +192,9 @@ enum MemoProposalReceipt { case pending, duplicate, needsReview }
         return try await workspaces()
     }
 
-    func connect(allowWriting: Bool = false) async throws -> [MemoWorkspace] {
+    func connect(allowWriting: Bool = false, personal: Bool = false) async throws -> [MemoWorkspace] {
         guard !connecting, !revoking else { throw CancellationError() }
-        if !allowWriting || canWrite {
+        if (!allowWriting || canWrite) && (!personal || canPersonal) {
             if let saved = try await restore() { return saved }
         }
         if tokens == nil { tokens = try store.read() }
@@ -144,7 +202,7 @@ enum MemoProposalReceipt { case pending, duplicate, needsReview }
         guard let origin else { throw MemoError.unavailable }
         connecting = true
         defer { connecting = false }
-        let request = try MemoAuthorization(origin: origin, allowWriting: allowWriting)
+        let request = try MemoAuthorization(origin: origin, allowWriting: allowWriting || canWrite, personal: personal || canPersonal)
         let response = try await browser(request.url)
         try Task.checkCancellation()
         let code = try request.code(from: response)
@@ -221,6 +279,7 @@ enum MemoProposalReceipt { case pending, duplicate, needsReview }
                 next.selectedWorkspaceID = tokens?.selectedWorkspaceID
                 next.callMemoryID = tokens?.callMemoryID
                 next.sharePreferences = tokens?.sharePreferences
+                next.localChoices = tokens?.localChoices
                 try await save(next)
                 return next
             } catch MemoError.disconnected {
@@ -247,13 +306,17 @@ enum MemoProposalReceipt { case pending, duplicate, needsReview }
               issued.token_type.lowercased() == "bearer", !issued.access_token.isEmpty,
               !issued.refresh_token.isEmpty, issued.expires_in > 0 else { throw MemoError.authorization }
         let scopes = Set(issued.scope.components(separatedBy: " "))
-        let voice = clientID == MemoAuthorization.voiceClientID
-        guard scopes == [MemoAuthorization.scope] ||
-                (voice && scopes == [MemoAuthorization.scope, MemoAuthorization.proposalScope])
+        let personal = clientID == MemoAuthorization.personalClientID
+        let voice = clientID == MemoAuthorization.voiceClientID || personal
+        var allowed = Set([MemoAuthorization.scope])
+        if voice { allowed.insert(MemoAuthorization.proposalScope) }
+        if personal { allowed.insert(MemoAuthorization.personalScope) }
+        guard scopes.contains(MemoAuthorization.scope), scopes.isSubset(of: allowed)
         else { throw MemoError.authorization }
         return MemoTokens(access: issued.access_token, refresh: issued.refresh_token,
                           expires: Date().addingTimeInterval(TimeInterval(issued.expires_in)),
-                          voiceClient: voice, proposals: scopes.contains(MemoAuthorization.proposalScope))
+                          voiceClient: voice, proposals: scopes.contains(MemoAuthorization.proposalScope),
+                          personalClient: personal, personal: scopes.contains(MemoAuthorization.personalScope))
     }
 
     private func form(_ path: String, _ fields: [String: String], clientID: String) async throws -> Data {
@@ -322,7 +385,6 @@ enum MemoProposalReceipt { case pending, duplicate, needsReview }
 
     private struct ToolResult<Output: Decodable>: Decodable { let structuredContent: Output }
     private struct Spaces: Decodable { let workspaces: [MemoWorkspace] }
-    private struct Matches: Decodable { let memories: [MemoEntry] }
     private struct Detail: Decodable { let memory: MemoEntry }
 
     private func call<Output: Decodable>(_ name: String, _ arguments: [String: Any],
@@ -344,9 +406,48 @@ enum MemoProposalReceipt { case pending, duplicate, needsReview }
         return try await call("workspace_list", [:], as: Spaces.self).workspaces
     }
 
-    func search(_ query: String, in workspace: MemoWorkspace) async throws -> [MemoEntry] {
-        let args: [String: Any] = ["workspace": workspace.id.uuidString.lowercased(), "query": query, "limit": 20]
-        return try await call("memory_search", args, as: Matches.self).memories
+    func searchPage(_ query: String, in workspace: MemoWorkspace, voice: MemoSearchFilter? = nil,
+                    cursor: String? = nil) async throws -> MemoPageResult {
+        var args: [String: Any] = ["workspace": workspace.id.uuidString.lowercased(), "query": query, "limit": 20]
+        if let voice { args["voice"] = voice.fields }
+        if let cursor { args["cursor"] = cursor }
+        return try await call("memory_search", args, as: MemoPageResult.self)
+    }
+
+    func search(_ query: String, in workspace: MemoWorkspace, voice: MemoSearchFilter? = nil) async throws -> [MemoEntry] {
+        try await searchPage(query, in: workspace, voice: voice).memories
+    }
+
+    private struct Receipt: Decodable {
+        let status: String
+        var memory: MemoEntry?
+    }
+
+    // Only after an explicit, single-use confirmation for these exact fields.
+    func commitConfirmed(_ change: MemoPersonalEdit, in workspace: MemoWorkspace) async throws -> Bool {
+        guard canPersonal, tokens?.selectedWorkspaceID == workspace.id else { throw MemoError.authorization }
+        var args: [String: Any] = ["workspace": workspace.id.uuidString.lowercased(), "confirmed": true]
+        if let prior = change.replacing {
+            guard prior.kind == change.kind, prior.key == change.key, let version = prior.version else { throw MemoError.invalidReply }
+            args["id"] = prior.id.uuidString.lowercased()
+            args["base_version"] = version
+        }
+        if change.removing {
+            guard change.replacing != nil else { throw MemoError.invalidReply }
+        } else {
+            args["kind"] = change.kind
+            args["key"] = change.key
+            args["title"] = change.title
+            args["content"] = change.content
+            if let state = change.state { args["state"] = state }
+        }
+        let receipt = try await call(change.removing ? "personal_forget" : "personal_save", args, as: Receipt.self)
+        if receipt.status == "conflict" { return false }
+        if change.removing && receipt.status == "forgotten" { return true }
+        guard !change.removing, receipt.status == "saved", let row = receipt.memory,
+              row.kind == change.kind, row.key == MemoPersonalEdit.canonical(change.key), row.version != nil,
+              change.replacing == nil || row.id == change.replacing?.id else { throw MemoError.invalidReply }
+        return true
     }
 
     private struct Proposal: Decodable { let status: String }

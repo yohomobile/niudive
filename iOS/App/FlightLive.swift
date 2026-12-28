@@ -29,6 +29,9 @@ import AVFAudio
     @Published private(set) var todo=[String]()
     @Published private(set) var todoNow=0
     private(set) var airplane:AirplaneChange?
+    var offersMemoInstead: Bool {
+        phase == .waking && !checking && airplane == .on && link?.kind == .cellular
+    }
     @Published private(set) var level:Float=0
     @Published private(set) var lastAnswer:String?
     /// A step Skydive won't take without its owner.
@@ -456,7 +459,7 @@ import AVFAudio
     private func comeOnline(_ id:UUID,path:FlightPath) async throws {
         path.mark("waiting-online")
         status=""
-        todo=["Turn off **Airplane Mode**, or join Wi-Fi. Without Wi-Fi, you’ll turn it on again in a moment."];todoNow=0
+        todo=["Join **Wi-Fi** or turn off **Airplane Mode**. NiuDive will continue automatically."];todoNow=0
         try await waitPath(id,path:path,online:true)
         todo=[]
         status="Starting the local connection…"
@@ -468,12 +471,14 @@ import AVFAudio
         path.mark("waiting-off")
         restoreData=true
         status=""
-        todo=["Open Control Center and turn on **Airplane Mode**.","Close Control Center and wait here.","Turn Airplane Mode **off** again."];todoNow=0
+        todo=["Join **Wi-Fi** to continue automatically. If you only have cellular, turn on **Airplane Mode** in Control Center.",
+              "Close Control Center and wait for the connection.",
+              "If you turned **Airplane Mode** on, turn it off when asked."];todoNow=0
         airplane = .on
         try await waitPath(id,path:path,online:false)
         airplane=nil
         restoreData=path.kind != .wifi
-        if restoreData {todoNow=1} else {todo=[]}
+        if restoreData {todoNow=1} else {todo=[];path.mark("wifi-joined")}
         status="Checking iPhone controls…"
         path.mark("retry-after-change")
     }
@@ -646,6 +651,7 @@ import AVFAudio
             // is that cellular isn't the network.
             let changed=online ? path.kind == .wifi || path.kind == .cellular :
                                   path.kind != .cellular && path.kind != .unknown
+            if !online {airplane = path.kind == .cellular ? .on : nil}
             if gate.sample(active:changed && app.applicationState == .active,at:now){return}
             try await Task.sleep(for:.milliseconds(120))
         }
@@ -677,6 +683,7 @@ import AVFAudio
     private func present(_ id:UUID,fromControl:Bool=false){
         let memory = MemoConversation(client: .shared)
         callMemo = memory.enabled ? memory : nil
+        callMemo?.prepare()
         memoryStatus = callMemo?.status.label ?? ""
         memory.onStatus = { [weak self] status in
             guard let self, self.ticket == id else { return }
@@ -1217,7 +1224,7 @@ import AVFAudio
             path?.mark(off ? "closed":"vpn-check")
             var problem=off ? reason : .vpnStop
             if !off {audit("vpn-check")}
-            let offline=restore && path?.kind != .cellular
+            let offline=restore && path?.kind != .cellular && path?.kind != .wifi
             if offline {
                 problem=problem ?? .restoreCellular
                 if problem?.steps.contains(FlightFault.restoreStep)==false {problem?.steps.insert(FlightFault.restoreStep,at:0)}

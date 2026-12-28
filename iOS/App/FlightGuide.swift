@@ -52,7 +52,7 @@ struct FlightGuide: View {
             if !model.todo.isEmpty {
                 // The last step always turns the network on again.
                 let online = model.todoNow == model.todo.count - 1
-                return Page(title: online ? "Go back online" : "Go offline for a moment", words: online ? "" : "iOS can’t open its controls on cellular alone.", steps: model.todo, now: model.todoNow)
+                return Page(title: online ? "Go back online" : "Connect iPhone controls", words: online ? "" : "iOS couldn’t open controls on cellular alone.", steps: model.todo, now: model.todoNow)
             }
             return Page(title: "Checking your iPhone", words: "If iOS asks to add a VPN, tap Allow and enter your passcode.", note: model.status)
         }

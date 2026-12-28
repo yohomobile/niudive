@@ -13,6 +13,45 @@ struct MemoEntry: Identifiable, Hashable {
     let id = UUID()
     let title, content: String
     let stale, disputed: Bool
+    var kind: String?, state: String?, key: String?, updatedAt: String?, version: Int?
+    var isPersonal: Bool { kind != nil }
+}
+
+struct MemoSearchFilter {
+    var focus: [String] = []
+    var from: String?
+    var to: String?
+    var kind: String = "all"
+    var personalOnly = false
+    var key: String?
+    var historyId: UUID?
+    var fields: [String: Any] {
+        var data: [String: Any] = ["kind": kind]
+        if personalOnly { data["personalOnly"] = true }
+        if !focus.isEmpty { data["focus"] = Array(focus.prefix(8)) }
+        if let from { data["from"] = from }
+        if let to { data["to"] = to }
+        if let key { data["key"] = key }
+        if let historyId { data["historyId"] = historyId.uuidString.lowercased() }
+        return data
+    }
+}
+
+struct MemoPersonalEdit {
+    var kind: String
+    var key: String
+    var title: String
+    var content: String
+    var state: String?
+    var replacing: MemoEntry?
+    var removing = false
+    static func canonical(_ key: String) -> String { key.lowercased() }
+}
+
+struct MemoPageResult {
+    let memories: [MemoEntry]
+    var nextCursor: String?
+    var total: Int?
 }
 
 enum MemoProposalReceipt { case pending, duplicate, needsReview }
@@ -61,6 +100,9 @@ struct MemoVoiceControls: View {
     private(set) var callWorkspaceID: UUID?
     private(set) var sharePreferences = false
     private(set) var pendingCallDraft: String?
+    var lastTurnDiagnostic: String?
+    var localChoices = false
+    var canPersonal = false
     let reviewURL = URL(string: "https://example.test/approvals")
     private var selected: UUID?
     private let workspaces = [
@@ -75,10 +117,11 @@ struct MemoVoiceControls: View {
 
     func restore() async throws -> [MemoWorkspace]? { connected ? granted : nil }
 
-    func connect(allowWriting: Bool = false) async throws -> [MemoWorkspace] {
+    func connect(allowWriting: Bool = false, personal: Bool = false) async throws -> [MemoWorkspace] {
         if !connected || (allowWriting && !canWrite) { clearCallMemory() }
         connected = true
         canWrite = allowWriting
+        canPersonal = personal
         return granted
     }
 
@@ -98,7 +141,7 @@ struct MemoVoiceControls: View {
         selected = workspace.id
     }
 
-    func setCallMemory(_ enabled: Bool, in workspace: MemoWorkspace, sharePreferences: Bool = false) throws {
+    func setCallMemory(_ enabled: Bool, in workspace: MemoWorkspace, sharePreferences: Bool = false, localChoices: Bool = false) throws {
         guard connected, selected == workspace.id else { throw Failure.revoked }
         if enabled {
             if callWorkspaceID == nil, canWrite, ProcessInfo.processInfo.arguments.contains("--test-memo-call-draft") {
@@ -106,6 +149,7 @@ struct MemoVoiceControls: View {
             }
             callWorkspaceID = workspace.id
             self.sharePreferences = sharePreferences
+            self.localChoices = localChoices
         } else { clearCallMemory() }
     }
 
@@ -117,13 +161,18 @@ struct MemoVoiceControls: View {
         discardCallDraft()
     }
 
-    func search(_ query: String, in workspace: MemoWorkspace) async throws -> [MemoEntry] {
+    func seatPreview(in workspace: MemoWorkspace) async throws -> String? { "window" }
+    func searchPage(_ query: String, in workspace: MemoWorkspace, voice: MemoSearchFilter? = nil, cursor: String? = nil) async throws -> MemoPageResult {
+        MemoPageResult(memories: try await search(query, in: workspace))
+    }
+    func commitConfirmed(_ change: MemoPersonalEdit, in workspace: MemoWorkspace) async throws -> Bool { false }
+    func search(_ query: String, in workspace: MemoWorkspace, voice: MemoSearchFilter? = nil) async throws -> [MemoEntry] {
         if query == "revoked" { connected = false; throw Failure.revoked }
         guard connected else { throw Failure.revoked }
         return workspace.id == workspaces.first?.id && (query == "trip" || query.isEmpty) ? [memory] : []
     }
 
-    func recall(_ query: String, in workspace: MemoWorkspace) async throws -> [MemoEntry] {
+    func recall(_ query: String, in workspace: MemoWorkspace, voice: MemoSearchFilter? = nil) async throws -> [MemoEntry] {
         try await search(query == "Where is my test itinerary?" ? "trip" : query, in: workspace)
     }
 

@@ -4,9 +4,13 @@ struct MemoWorkspace {
     let id = UUID()
 }
 
-struct MemoEntry {
+struct MemoEntry: Decodable {
+    var id = UUID()
     let title, content: String
-    let stale = false, disputed = false
+    var category: String?
+    var kind: String?, key: String?, state: String?, updatedAt: String?, version: Int?
+    var isPersonal: Bool { kind != nil && key != nil }
+    var stale = false, disputed = false
 }
 
 /// Network requests are replaced by a fixture. A held request deliberately
@@ -14,10 +18,26 @@ struct MemoEntry {
 @MainActor final class NiuMemoClient {
     let workspace = MemoWorkspace()
     var callID: UUID? = UUID()
+    var lastResult: (UUID, String)?
+    var lastTurnDiagnostic: String? {
+        guard let callID, lastResult?.0 == callID else { return nil }
+        return lastResult?.1
+    }
     var callWorkspaceID: UUID? { workspace.id }
     var sharePreferences: Bool
     var pendingCallDraft: String?
     let canWrite = false
+    var canPersonal = false, localChoices = false
+    private(set) var applied = [MemoPersonalEdit]()
+    func commitConfirmed(_ change: MemoPersonalEdit, in workspace: MemoWorkspace) async throws -> Bool {
+        precondition(canPersonal && workspace.id == self.workspace.id)
+        applied.append(change)
+        return true
+    }
+    func searchPage(_ query: String, in workspace: MemoWorkspace, voice: MemoSearchFilter? = nil,
+                    cursor: String? = nil) async throws -> MemoPageResult {
+        MemoPageResult(memories: try await search(query, in: workspace, voice: voice))
+    }
     var rows: [MemoEntry]
     var holdNext = false
     private(set) var searches: [String] = []
@@ -32,7 +52,7 @@ struct MemoEntry {
     func restore() async throws -> [MemoWorkspace]? { [workspace] }
     func stageCallDraft(_ words: String, for consent: UUID) -> Bool { false }
 
-    func search(_ words: String, in workspace: MemoWorkspace) async throws -> [MemoEntry] {
+    func search(_ words: String, in workspace: MemoWorkspace, voice: MemoSearchFilter? = nil) async throws -> [MemoEntry] {
         precondition(workspace.id == self.workspace.id)
         searches.append(words)
         let found: [MemoEntry]
@@ -68,11 +88,50 @@ enum PhoneMove {
     private static let record = MemoEntry(title: "Coffee order", content: "An oat latte from the offline marker cafe")
 
     static func main() async throws {
+        try await privateRecords()
         try await partialAndOrdinary()
         await lookupIsPrivate()
         await preferences()
         try await supersededAndRevoked()
         print("Memo Router offline checks passed: final speech, private recall, allowlisted preference, cancellation and revocation")
+    }
+
+    private static func privateRecords() async throws {
+        let client = NiuMemoClient(sharePreferences: false, rows: [])
+        client.canPersonal = true
+        client.localChoices = true
+        var now = 0.0
+        let call = MemoConversation(client: client, clock: { now })
+        precondition(call.plan("你最近在忙什么") == nil && call.plan("打开最近的工作文档") == nil)
+        _ = await call.respond(to: "记住我喜欢靠窗")
+        precondition(client.applied.isEmpty && call.status == .confirmation)
+        now = 61
+        _ = await call.respond(to: "确认保存")
+        precondition(client.applied.isEmpty)
+        _ = await call.respond(to: "NiuMemo，记住我坐飞机喜欢靠窗")
+        _ = await call.respond(to: "确认保存")
+        _ = await call.respond(to: "确认保存")
+        precondition(client.applied.count == 1 && client.applied.first?.key == "travel.seat")
+        client.rows = [MemoEntry(title: "座位", content: "飞机座位偏好：靠窗", kind: "preference", key: "travel.seat", version: 1)]
+        let normal = await call.respond(to: "帮我选座")
+        let override = await call.respond(to: "这次过道")
+        precondition(normal?.localSeat == "window" && override?.localSeat == "aisle")
+        let next = try await client.seatPreview(in: client.workspace)
+        precondition(next == "window" && client.applied.count == 1)
+        _ = await call.respond(to: "忘掉我的座位偏好")
+        call.cancelTurn(clearTopic: true)
+        _ = await call.respond(to: "确认忘记")
+        precondition(client.applied.count == 1)
+        _ = await call.respond(to: "忘掉我的座位偏好")
+        _ = await call.respond(to: "确认忘记")
+        precondition(client.applied.last?.removing == true && client.applied.last?.replacing?.version == 1)
+        let calendar = Calendar(identifier: .iso8601)
+        let date = ISO8601DateFormatter().date(from: "2026-12-28T13:00:00Z")!
+        var utc = calendar
+        utc.timeZone = TimeZone(secondsFromGMT: 0)!
+        let filter = MemoPersonal.filter("去年我做了什么", query: "工作", at: date, calendar: utc)
+        precondition(filter.from == "2025-01-01T00:00:00Z" && filter.to == "2026-01-01T00:00:00Z")
+        print("PASS explicit personal changes, expiry, single use, override, cancellation and calendar boundaries")
     }
 
     private static func scenario(hints: Bool = false, rows: [MemoEntry]? = nil, local: Bool = false)

@@ -145,7 +145,11 @@ final class PhoneEars: CallEars, @unchecked Sendable {
             // "Open apple dot…" is still going on.
             let said = Self.join(settled, loose), more = english && OwnerWords.hangs(said) ? 1.1 : 0
             guard quiet >= Self.brief else { return still >= 1.4 + more }
-            let pause = english && more == 0 && Self.complete(said) ? Self.brief : Self.pause
+            // Only accelerate complete, low-risk Mandarin commands. Keep
+            // corrections, writes and payments on the conservative pause.
+            let short = !english && ["打开计算器", "打开设置", "返回首页", "回到主屏幕", "我的咖啡怎么点", "读一下我的记忆"].contains(
+                said.trimmingCharacters(in: .punctuationCharacters.union(.whitespacesAndNewlines)))
+            let pause = short || (english && more == 0 && Self.complete(said)) ? Self.brief : Self.pause
             return quiet >= pause + more && still >= 0.3 || still >= 1.4 + more
         }
     }

@@ -9,7 +9,7 @@ swiftfile="$work/Start.swift"
 cat >"$swiftfile" <<'SWIFT'
 import Foundation
 import CoreGraphics
-enum Scenario:CaseIterable { case staleFront, signedOut, unpaired, micDenied, locked, routeFails, departed, refused, unknownContext, wrongApp, good, changing, startsOffline, stillBlocked, delayed, stale, rejectedPair, failureAfterVerify, goodCheck, routeLost, cancelBeforeRetry, lostAfterRestore, missing, staleImage, ambiguousImage, approved, preinstalled, unknownAfter, changedLater, ticketDenied, cancelledDownload, authMissing, installFailure, noSecondWrite, wrongAppAfter, wifiRequired, assetsFailed, cancelAfterTicket, otherInstall, inventoryFail, devOff, lostReply, refusedWrite, lateService, invisibleImage, developerOff, silentPort, movedPort, stalledOnce, cellularCheck, readerStalled, helperHangs }
+enum Scenario:CaseIterable { case staleFront, signedOut, unpaired, micDenied, locked, routeFails, departed, refused, unknownContext, wrongApp, good, changing, startsOffline, stillBlocked, delayed, stale, rejectedPair, failureAfterVerify, goodCheck, routeLost, cancelBeforeRetry, lostAfterRestore, missing, staleImage, ambiguousImage, approved, preinstalled, unknownAfter, changedLater, ticketDenied, cancelledDownload, authMissing, installFailure, noSecondWrite, wrongAppAfter, wifiRequired, assetsFailed, cancelAfterTicket, otherInstall, inventoryFail, devOff, lostReply, refusedWrite, lateService, invisibleImage, developerOff, silentPort, movedPort, stalledOnce, cellularCheck, readerStalled, helperHangs, cellularRetry, joinWiFi }
 @MainActor var scenario=Scenario.good
 @MainActor var trace:[String]=[]
 enum AirplaneChange {case on,off}
@@ -44,12 +44,12 @@ enum FlightPort {
 }
 @MainActor class FlightPath {
     enum Kind {case wifi,cellular,offline,other,unknown}
-    var kind:Kind = scenario == .startsOffline ? .offline : [.changing,.stillBlocked,.lostAfterRestore,.cellularCheck].contains(scenario) ? .cellular : .wifi
+    var kind:Kind = scenario == .startsOffline ? .offline : [.changing,.stillBlocked,.lostAfterRestore,.cellularCheck,.cellularRetry,.joinWiFi].contains(scenario) ? .cellular : .wifi
     var stages:[String]=[]
     func fact(_ name:String,_ value:String){}
     func mark(_ stage:String,_ mask:Int = -3,note:String?=nil){
         stages.append(stage)
-        if stage=="waiting-off" { kind = .offline }
+        if stage=="waiting-off" { kind = scenario == .joinWiFi ? .wifi : .offline }
         if ["waiting-on","waiting-online"].contains(stage) { kind = .cellular }
     }
 }
@@ -125,7 +125,8 @@ struct FlightScene {let valid:Bool;var pid:Int32?;var reason:String?}
         let attempt=Self.attempt
         func result()->(FlightStage,FlightCause) {
             switch scenario {
-            case .changing,.startsOffline,.lostAfterRestore:return attempt<=2 ? (.dial,.refused):(.done,.none)
+            case .cellularRetry:return attempt==1 ? (.dial,.refused):(.done,.none)
+            case .changing,.startsOffline,.lostAfterRestore,.joinWiFi:return attempt<=2 ? (.dial,.refused):(.done,.none)
             case .stillBlocked,.refused,.cancelBeforeRetry,.cellularCheck:return (.dial,.refused)
             case .delayed:return attempt==1 ? (.dial,.timeout):(.done,.none)
             case .rejectedPair:return (.verify,.rejected)
@@ -273,6 +274,14 @@ cat >> "$swiftfile" <<'SWIFT'
                 precondition(trace == ["opening","pairing","route","open","open","open","connected","context","context","present"])
                 precondition(c.link?.stages.contains("restored")==true && !c.restoreData && c.airplane==nil)
                 precondition(c.link?.stages.contains("waiting-online") == (s == .startsOffline))
+            } else if s == .cellularRetry || s == .joinWiFi {
+                precondition(trace.last == "present" && c.fault == nil && c.airplane == nil && !c.restoreData)
+                let steps = c.link?.stages ?? []
+                precondition(steps.contains("cellular-recheck"))
+                precondition(!steps.contains("waiting-on"))
+                precondition(steps.contains("waiting-off") == (s == .joinWiFi))
+                precondition(steps.contains("wifi-joined") == (s == .joinWiFi))
+                precondition(trace.filter{$0=="open"}.count == (s == .joinWiFi ? 3 : 2))
             } else if s == .delayed {
                 precondition(trace == ["opening","pairing","route","open","open","connected","context","present"])
             } else if s == .silentPort {
@@ -304,7 +313,7 @@ cat >> "$swiftfile" <<'SWIFT'
                 case .refused:
                     precondition(trace == ["opening","pairing","route","open","open","search","connection-failed"])
                     precondition(c.fault==FlightFault.notFound && c.fault?.trace?.contains("refused")==true)
-                case .stillBlocked:precondition(c.restoreData && trace.filter{$0=="open"}.count==3 && c.fault==FlightFault.notFound)
+                case .stillBlocked:precondition(c.restoreData && trace.filter{$0=="open"}.count==4 && c.fault==FlightFault.notFound)
                 case .cellularCheck:precondition(c.restoreData && c.link?.stages.contains("waiting-off")==true)
                 case .rejectedPair:precondition(trace.filter{$0=="open"}.count==1 && c.fault==FlightFault.pairingRejected)
                 case .stale:precondition(trace.filter{$0=="open"}.count==1 && c.fault==FlightFault.identity)

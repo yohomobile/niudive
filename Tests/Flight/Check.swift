@@ -189,9 +189,19 @@ import XCTest
         XCTAssertTrue(button(app, "memo.workspace").label.contains("Sandbox"))
     }
 
+    func testNiuMemoInsteadOfCellularCall() {
+        let app = open("--test-paired", "--test-signed-in", "--test-memo-single", "--test-preview", "cellular-start")
+        visible(app, "Connect iPhone controls")
+        button(app, "flight.memo.instead").tap()
+        button(app, "memo.connect")
+        button(app, "memo.done").tap()
+        button(app, "flight.start")
+        XCTAssertFalse(app.buttons["flight.memo.instead"].exists)
+    }
     func testNiuMemoHomeVoice() {
         let app = open("--test-memo-single")
         XCTAssertTrue(app.buttons["flight.pair"].exists)
+        XCTAssertTrue(button(app, "flight.memo.voice").label.contains("Ask NiuMemo"))
         button(app, "flight.memo.voice").tap()
         button(app, "memo.connect").tap()
         visible(app, "Recent approved memories")

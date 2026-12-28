@@ -14,6 +14,14 @@ struct NiuMemoPage: View {
     @State private var callMemoryEnabled = false
     @State private var callPreferencesEnabled = false
     @State private var hasCallDraft = false
+    @State private var localChoices = false
+    @State private var diagnostic: String?
+    @State private var seatPreview: String?
+    @State private var onlyPersonal = false
+    @State private var history: [MemoEntry] = []
+    @State private var nextPage: String?
+    @State private var editing: MemoPersonalEdit?
+    @State private var pendingChange: MemoPersonalEdit?
     @State private var query = ""
     @State private var results: [MemoEntry] = []
     @State private var readMode: ReadMode?
@@ -31,10 +39,10 @@ struct NiuMemoPage: View {
     @State private var ticket = UUID()
 
     private enum ReadMode { case recent, search }
-    private enum Work { case restoring, connecting, reading, fetching, disconnecting, proposing }
+    private enum Work { case restoring, connecting, reading, fetching, disconnecting, proposing, saving }
     private var client: NiuMemoClient { .shared }
     private var blocked: Bool { !available || captured }
-    private var accountBusy: Bool { work == .restoring || work == .connecting || work == .disconnecting || work == .proposing }
+    private var accountBusy: Bool { work == .restoring || work == .connecting || work == .disconnecting || (work == .proposing || work == .saving) }
     private var searchTerm: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
@@ -45,12 +53,16 @@ struct NiuMemoPage: View {
                 if let problem { status(problem, color: FlightPalette.stop, id: "memo.problem") }
                 if let notice { status(notice, color: FlightPalette.detail, id: "memo.notice") }
                 if let name = reviewWorkspace { reviewLink(workspaceName: name) }
-                if let entry {
+                if let editing {
+                    MemoPersonalForm(edit: Binding(get: { self.editing ?? editing }, set: { self.editing = $0 }),
+                                     busy: work == .saving, cancel: { self.editing = nil },
+                                     save: { pendingChange = self.editing })
+                } else if let entry {
                     detail(entry)
                 } else if let draft, let workspace {
                     MemoDraftView(
                         draft: Binding(get: { self.draft ?? draft }, set: { self.draft = $0 }),
-                        workspaceName: workspace.name, busy: work == .proposing,
+                        workspaceName: workspace.name, busy: (work == .proposing || work == .saving),
                         cancel: closeDraft, submit: submit)
                 } else if let workspaces {
                     library(workspaces)
@@ -65,13 +77,25 @@ struct NiuMemoPage: View {
             if let close {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done", systemImage: "xmark", action: close)
-                        .disabled(work == .proposing).accessibilityIdentifier("memo.done")
+                        .disabled((work == .proposing || work == .saving)).accessibilityIdentifier("memo.done")
                 }
             }
         }
         .privacySensitive()
-        .interactiveDismissDisabled(work == .proposing)
-        .navigationBarBackButtonHidden(work == .proposing)
+        .interactiveDismissDisabled((work == .proposing || work == .saving))
+        .navigationBarBackButtonHidden((work == .proposing || work == .saving))
+        .confirmationDialog(pendingChange?.removing == true ? "Forget this personal memory?" : "Save this personal memory?",
+                            isPresented: Binding(get: { pendingChange != nil }, set: { if !$0 { pendingChange = nil } }),
+                            titleVisibility: .visible, presenting: pendingChange) { change in
+            if change.removing {
+                Button("Forget all versions", role: .destructive) { commit(change) }
+            } else {
+                Button("Confirm save") { commit(change) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { change in
+            Text(verbatim: change.title + "\n" + (change.removing ? "All versions will be removed from your active library. Backups may retain copies." : String(change.content.prefix(300))))
+        }
         .confirmationDialog("Disconnect NiuMemo?", isPresented: $confirmDisconnect, titleVisibility: .visible) {
             Button("Disconnect", role: .destructive, action: disconnect)
             Button("Cancel", role: .cancel) {}
@@ -90,6 +114,8 @@ struct NiuMemoPage: View {
                 clearRead()
                 query = ""
                 draft = nil
+                editing = nil
+                pendingChange = nil
                 confirmDisconnect = false
             }
         }
@@ -130,11 +156,24 @@ struct NiuMemoPage: View {
                     .font(.subheadline).foregroundStyle(FlightPalette.detail)
             } else {
                 if hasCallDraft { pendingVoiceDraft }
+                if let diagnostic, callMemoryEnabled {
+                    Text(verbatim: "Last Skydive turn · " + diagnostic + "\nFrom final transcript to dispatch or memory result. Excludes speech and playback.")
+                        .font(.footnote).foregroundStyle(FlightPalette.detail).padding(.horizontal, 16)
+                }
                 Button(searchTerm.isEmpty ? "Browse recent" : "Search", action: search).buttonStyle(FlightButton())
                     .disabled(accountBusy).accessibilityIdentifier("memo.search")
                 voiceControls.padding(16).flightCard()
+                if !results.isEmpty && readMode == .recent {
+                    Button("Test memory playback", systemImage: "speaker.wave.2") {
+                        if let workspace { load("", in: workspace, voice: true) }
+                    }.buttonStyle(FlightTextButton()).disabled(accountBusy).accessibilityIdentifier("memo.test.playback")
+                }
                 callMemorySettings
+                personalSettings
                 memoryList
+                if nextPage != nil {
+                    Button("More memories", action: more).buttonStyle(FlightTextButton()).disabled(work != nil)
+                }
                 if client.canWrite {
                     Button("New memory", systemImage: "square.and.pencil") { openDraft() }
                         .buttonStyle(FlightButton(.quiet)).disabled(accountBusy).accessibilityIdentifier("memo.new")
@@ -167,9 +206,30 @@ struct NiuMemoPage: View {
                 if brain == .skydive {
                     Text("Skydive receives ordinary commands as text and still sees your shared screen. You can also tap Ask NiuMemo during a call.")
                 }
-                Text("Choose your speech language above. To test it during a call, ask “Can you access my memories?”")
+                Text("Choose the language you speak. Ask “What do you remember about me?” or “读一下我的记忆”. If nothing matches, check the workspace above.")
             }
                 .font(.footnote).foregroundStyle(FlightPalette.detail).padding(.horizontal, 18)
+            if callMemoryEnabled {
+                FlightSection(footer: "Try “Pick my seat” or “帮我选座”. Preview a saved choice privately. This never books or pays.") {
+                    callSwitch("Preview my seat on iPhone", icon: "airplane", id: "memo.call.local", value: localChoices) {
+                        setCallMemory(true, sharePreferences: callPreferencesEnabled, choices: $0)
+                    }
+                }
+            }
+            if callMemoryEnabled && localChoices {
+                VStack(alignment: .leading, spacing: 9) {
+                    Button("Preview my seat", systemImage: "airplane.seat.class.economy", action: previewSeat)
+                        .buttonStyle(FlightTextButton()).disabled(work != nil)
+                    if let seatPreview {
+                        Picker("This preview only", selection: Binding(get: { self.seatPreview ?? seatPreview }, set: { self.seatPreview = $0 })) {
+                            Text("Window").tag("window")
+                            Text("Aisle").tag("aisle")
+                        }.pickerStyle(.segmented)
+                        Text("Changes here apply to this preview only. Nothing is booked.")
+                            .font(.footnote).foregroundStyle(FlightPalette.detail)
+                    }
+                }.padding(.horizontal, 16)
+            }
             if callMemoryEnabled && brain != .skydive {
                 FlightSection(footer: "Share a relevant seat or coffee preference with your selected AI, which may be a remote provider.") {
                     callSwitch("Use preferences for tasks", icon: "wand.and.stars", id: "memo.call.preferences", value: callPreferencesEnabled) {
@@ -179,6 +239,29 @@ struct NiuMemoPage: View {
             }
         }
         .disabled(accountBusy || confirmDisconnect)
+    }
+
+    @ViewBuilder private var personalSettings: some View {
+        if client.canPersonal {
+            FlightSection(title: "Personal memories", footer: "Only you in this workspace. To save in a call, say “Remember I prefer a window seat” or “记住蓝鲸项目进度是已完成初稿”. Confirm after hearing the preview. Use test data only.") {
+                callSwitch("Show personal only", icon: "person.crop.circle", id: "memo.personal.only", value: onlyPersonal) {
+                    onlyPersonal = $0
+                    search()
+                }
+                Button {
+                    stopSpeech()
+                    editing = .init(kind: "project", key: "", title: "", content: "", state: "open")
+                } label: {
+                    FlightRow(title: "Add a personal record", icon: "plus.circle") { RowArrow() }
+                }.buttonStyle(RowButton()).accessibilityIdentifier("memo.personal.new")
+            }.disabled(accountBusy)
+        } else {
+            FlightSection(footer: "Optional. Save and update private preferences, project progress and decisions with your confirmation. Reconnect and turn call memory back on after granting access.") {
+                Button { connect(allowWriting: client.canWrite, personal: true) } label: {
+                    FlightRow(title: "Enable personal memories", icon: "person.badge.plus") { RowArrow(leaves: true) }
+                }.buttonStyle(RowButton()).disabled(accountBusy).accessibilityIdentifier("memo.personal.enable")
+            }
+        }
     }
 
     private func callSwitch(_ title: LocalizedStringKey, icon: String, id: String, value: Bool,
@@ -265,7 +348,7 @@ struct NiuMemoPage: View {
     }
 
     private func memoryRow(_ result: MemoEntry) -> some View {
-        Button { open(result.id) } label: {
+        Button { open(result) } label: {
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: result.title).font(.body).foregroundStyle(FlightPalette.ink)
                 flags(result)
@@ -279,7 +362,7 @@ struct NiuMemoPage: View {
 
     private func detail(_ entry: MemoEntry) -> some View {
         VStack(alignment: .leading, spacing: 18) {
-            Button("Back to memories", systemImage: "chevron.left") { self.entry = nil }
+            Button("Back to memories", systemImage: "chevron.left") { self.entry = nil; history = [] }
                 .buttonStyle(FlightTextButton()).accessibilityIdentifier("memo.search.back")
             VStack(alignment: .leading, spacing: 10) {
                 Text(verbatim: entry.title).font(.title3.bold()).accessibilityAddTraits(.isHeader)
@@ -287,10 +370,33 @@ struct NiuMemoPage: View {
                 Text(verbatim: entry.content).font(.body).accessibilityIdentifier("memo.content")
             }
             .frame(maxWidth: .infinity, alignment: .leading).padding(18).flightCard()
+            if entry.isPersonal, let key = entry.key, let kind = entry.kind, client.canPersonal {
+                let edit = MemoPersonalEdit(kind: kind, key: key, title: entry.title, content: entry.content,
+                                            state: entry.state, replacing: entry)
+                Button("Update record", systemImage: "pencil") { editing = edit }.buttonStyle(FlightButton()).disabled(accountBusy)
+                Button("Forget this record", role: .destructive) {
+                    var deletion = edit
+                    deletion.removing = true
+                    pendingChange = deletion
+                }.disabled(accountBusy)
+                if history.count > 1 {
+                    Text("Previous versions · most recent first").font(.headline)
+                    ForEach(history.dropFirst(), id: \.version) { row in
+                        VStack(alignment: .leading) {
+                            flags(row)
+                            Text(verbatim: row.content)
+                        }.frame(maxWidth: .infinity, alignment: .leading).padding(16).flightCard()
+                    }
+                }
+            }
         }
     }
 
     @ViewBuilder private func flags(_ entry: MemoEntry) -> some View {
+        if let kind = entry.kind {
+            Text(verbatim: (["Personal", kind, entry.state, entry.updatedAt.map { String($0.prefix(10)) }].compactMap { $0 }).joined(separator: " · "))
+                .font(.caption).foregroundStyle(FlightPalette.detail)
+        }
         if entry.stale || entry.disputed {
             Text(entry.stale && entry.disputed ? "Stale and disputed" : entry.stale ? "Stale" : "Disputed")
                 .font(.footnote).foregroundStyle(FlightPalette.detail)
@@ -366,13 +472,14 @@ struct NiuMemoPage: View {
         }
     }
 
-    private func connect(allowWriting: Bool) {
+    private func connect(allowWriting: Bool, personal: Bool = false) {
         guard scene == .active, !accountBusy else { return }
         stopSpeech()
         initialVoiceHandled = true
         clearRead()
-        request(.connecting, operation: { try await client.connect(allowWriting: allowWriting) }) {
+        request(.connecting, operation: { try await client.connect(allowWriting: allowWriting, personal: personal) }) {
             showWorkspaces($0)
+            if personal { notice = client.canPersonal ? "Personal access granted. Turn on call memory to use it during calls." : "Personal access wasn’t granted." }
             if allowWriting && !client.canWrite { notice = "Proposal access was not granted. You can still read memories." }
         }
     }
@@ -396,13 +503,17 @@ struct NiuMemoPage: View {
     private func syncCallMemory() {
         callMemoryEnabled = workspace.map { $0.id == client.callWorkspaceID } ?? false
         callPreferencesEnabled = callMemoryEnabled && client.sharePreferences
+        seatPreview = nil
+        localChoices = callMemoryEnabled && client.localChoices
+        diagnostic = callMemoryEnabled ? client.lastTurnDiagnostic : nil
+        if !client.canPersonal { onlyPersonal = false }
         hasCallDraft = callMemoryEnabled && client.canWrite && client.pendingCallDraft != nil
     }
 
-    private func setCallMemory(_ enabled: Bool, sharePreferences: Bool) {
+    private func setCallMemory(_ enabled: Bool, sharePreferences: Bool, choices: Bool? = nil) {
         guard !blocked, scene == .active, !accountBusy, let workspace else { return }
         do {
-            try client.setCallMemory(enabled, in: workspace, sharePreferences: sharePreferences)
+            try client.setCallMemory(enabled, in: workspace, sharePreferences: sharePreferences, localChoices: choices ?? localChoices)
             problem = nil
         } catch {
             problem = error.localizedDescription
@@ -436,12 +547,44 @@ struct NiuMemoPage: View {
         clearRead()
         let mode: ReadMode = term.isEmpty ? .recent : .search
         readMode = mode
+        let filter = MemoSearchFilter(personalOnly: onlyPersonal)
+        if voice {
+            request(.reading, operation: {
+                if term.isEmpty { return try await client.search("", in: workspace, voice: filter) }
+                return try await client.recall(term, in: workspace, voice: filter)
+            }) { found in
+                results = found
+                if scene == .active, !blocked { MemoSpeech.sayMatches(found, question: term) }
+            }
+        } else {
+            request(.reading, operation: {
+                try await client.searchPage(term, in: workspace, voice: filter)
+            }) { page in
+                results = page.memories
+                nextPage = page.nextCursor
+            }
+        }
+    }
+
+    private func previewSeat() {
+        guard let workspace, !blocked, scene == .active, localChoices, work == nil else { return }
+        stopSpeech()
+        seatPreview = nil
+        request(.fetching, operation: { try await client.seatPreview(in: workspace) }) { choice in
+            guard scene == .active, !blocked, client.localChoices else { return }
+            seatPreview = choice
+            if choice == nil { notice = "No single current seat preference. Try saving one in a call." }
+        }
+    }
+
+    private func more() {
+        guard let workspace, let cursor = nextPage, scene == .active, !blocked, work == nil else { return }
         request(.reading, operation: {
-            if voice { return try await client.recall(term, in: workspace) }
-            return try await client.search(term, in: workspace)
-        }) { found in
-            results = found
-            if voice, scene == .active, !blocked { MemoSpeech.sayMatches(found, question: term) }
+            try await client.searchPage(searchTerm, in: workspace, voice: .init(personalOnly: onlyPersonal), cursor: cursor)
+        }) { page in
+            let existing = Set(results.map(\.id))
+            results += page.memories.filter { !existing.contains($0.id) }
+            nextPage = page.nextCursor
         }
     }
 
@@ -468,10 +611,42 @@ struct NiuMemoPage: View {
         MemoSpeech.stop()
     }
 
-    private func open(_ id: UUID) {
-        guard scene == .active, !accountBusy, let workspace else { return }
+    private func open(_ row: MemoEntry) {
+        guard scene == .active, !accountBusy, let workspace, !blocked else { return }
         stopSpeech()
-        request(.fetching, operation: { try await client.get(id, in: workspace) }) { entry = $0 }
+        if row.isPersonal, let kind = row.kind, let key = row.key {
+            let filter = MemoSearchFilter(kind: kind, personalOnly: true, key: key, historyId: row.id)
+            request(.fetching, operation: {
+                try await client.search("", in: workspace, voice: filter)
+            }) { revisions in
+                guard let latest = revisions.first, latest.id == row.id, revisions.allSatisfy({ $0.id == row.id }) else {
+                    clearResults()
+                    problem = "Record unavailable. Refresh your library."
+                    return
+                }
+                entry = latest
+                history = revisions
+            }
+        } else {
+            request(.fetching, operation: { try await client.get(row.id, in: workspace) }) { entry = $0 }
+        }
+    }
+
+    private func commit(_ change: MemoPersonalEdit) {
+        guard !accountBusy, !blocked, client.canPersonal, scene == .active, let workspace else { return }
+        pendingChange = nil
+        request(.saving, operation: { try await client.commitConfirmed(change, in: workspace) }) { applied in
+            editing = nil
+            clearResults()
+            if !applied {
+                problem = "This record already exists or changed. Refresh it before editing."
+                return
+            }
+            query = ""
+            onlyPersonal = true
+            load("", in: workspace)
+            notice = change.removing ? "Personal record removed." : "Personal record saved."
+        }
     }
 
     private func openDraft(_ words: String = "") {
@@ -532,6 +707,9 @@ struct NiuMemoPage: View {
 
     private func clearResults() {
         results = []
+        history = []
+        seatPreview = nil
+        nextPage = nil
         readMode = nil
         entry = nil
     }
@@ -544,6 +722,8 @@ struct NiuMemoPage: View {
         showWorkspaces(nil)
         searchFocused = false
         draft = nil
+        editing = nil
+        pendingChange = nil
         confirmDisconnect = false
         notice = nil
         reviewWorkspace = nil
@@ -584,7 +764,12 @@ struct NiuMemoPage: View {
                     showWorkspaces(nil)
                     draft = nil
                 }
-                if next == .reading { clearResults() }
+                if next == .reading || next == .fetching || next == .saving { clearResults() }
+                if next == .saving {
+                    editing = nil
+                    problem = "Couldn’t verify the change. Refresh and check the record before retrying."
+                    return
+                }
                 problem = next == .proposing && client.connected
                     ? "Couldn’t confirm submission. Check the NiuMemo review queue before sending the proposal again."
                     : error.localizedDescription
@@ -650,6 +835,56 @@ private struct MemoDraftView: View {
             }
             Button("Discard draft", role: .destructive, action: cancel)
                 .buttonStyle(FlightTextButton(color: FlightPalette.stop)).disabled(busy)
+        }
+    }
+}
+
+@MainActor private struct MemoPersonalForm: View {
+    @Binding var edit: MemoPersonalEdit
+    let busy: Bool
+    let cancel: () -> Void
+    let save: () -> Void
+
+    private var progress: Bool { ["task", "project"].contains(edit.kind) }
+    private var valid: Bool {
+        for value in [edit.title, edit.content] {
+            guard !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                  !MemoVoiceIntent.sensitive(value) else { return false }
+        }
+        return edit.title.count <= 120 && edit.content.count <= 280
+    }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            FlightSection(title: "Personal record", footer: "Use test data only. Choose a unique title. Keep notes under 280 characters. Never enter credentials.") {
+                Picker("Type", selection: $edit.kind) {
+                    Text("Project").tag("project")
+                    Text("Task").tag("task")
+                    Text("Decision").tag("decision")
+                    Text("Preference").tag("preference")
+                    Text("Note").tag("note")
+                }.disabled(edit.replacing != nil).padding(.horizontal, 18)
+                TextField("Title", text: $edit.title).padding(.horizontal, 18).frame(minHeight: 44)
+                    .disabled(edit.replacing != nil).accessibilityIdentifier("memo.personal.title")
+                TextField("Progress, next step or decision", text: $edit.content, axis: .vertical)
+                    .lineLimit(3...8).padding(18).accessibilityIdentifier("memo.personal.content")
+                if progress {
+                    Picker("Status", selection: Binding(get: { edit.state ?? "open" }, set: { edit.state = $0 })) {
+                        Text("Open").tag("open")
+                        Text("Done").tag("done")
+                        Text("Cancelled").tag("cancelled")
+                        Text("Outcome unknown").tag("unknown")
+                    }.padding(.horizontal, 18)
+                }
+            }
+            Button("Review change") {
+                if edit.replacing == nil {
+                    edit.title = edit.title.trimmingCharacters(in: .whitespacesAndNewlines)
+                    edit.key = MemoPersonalEdit.canonical(edit.title)
+                }
+                edit.state = progress ? edit.state ?? "open" : nil
+                save()
+            }.buttonStyle(FlightButton()).disabled(!valid || busy)
+            Button("Cancel", action: cancel).buttonStyle(FlightTextButton()).disabled(busy)
         }
     }
 }

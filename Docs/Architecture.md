@@ -12,7 +12,7 @@ iOS runs a pairing service that accepts connections from paired hosts. It takes 
 2. Greet each candidate. A listener that isn’t the pairing service is passed over after four seconds. The greeting carries nothing about the pairing.
 3. If none fits, greet every high port on this phone. On an iPhone 18 Pro this took under six seconds. The extension allows other ports only during this search and ends it by itself after 45 seconds.
 4. If the phone recognizes the pairing and then stalls, open a new route and try twice more. No input has been sent, so repeating is safe.
-5. On cellular alone, iOS closes the service. Ask for Airplane Mode, connect, then ask to turn it off. The link keeps working.
+5. If the foreground app gets a fast refusal or unreachable result on cellular, it checks known candidates once more after the foreground gate. A working link goes straight through. If iOS still refuses a new link on cellular, the owner can join Wi-Fi, briefly enable Airplane Mode as prompted, or cancel the pending start for voice-only NiuMemo. A cellular-only connection never triggers a port search. The background control path does not request network changes.
 
 `Reach.rs` gives each step its own limit and returns two numbers, a step and a cause. Text from the device never crosses into Swift. `FlightFault.swift` turns them into a code, a title and steps. `Docs/Troubleshooting.md` has a section for every code, and a test fails if one is missing.
 

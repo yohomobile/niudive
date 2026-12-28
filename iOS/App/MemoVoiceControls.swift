@@ -28,7 +28,18 @@ import SwiftUI
     }
 
     static func sayMatches(_ found: [MemoEntry], question: String) {
-        say(MemoVoiceIntent.reply(found, question: question))
+        if question.isEmpty {
+            let titles = MemoVoiceIntent.recentTitles(found)
+            let zh = (UserDefaults.standard.string(forKey: "NiuMemoSpeechLanguage") ?? "").hasPrefix("zh") ||
+                (titles.first.map(MemoVoiceIntent.chinese) ?? false)
+            if titles.isEmpty {
+                say(zh ? "已连接，当前工作区没有可以朗读的近期标题。" : "Connected. No recent titles are available to read in this workspace.")
+            } else {
+                say(zh ? "近期记忆有：" + titles.joined(separator: "、") : "Recent memories include " + titles.joined(separator: ", "))
+            }
+            return
+        }
+        say(MemoVoiceIntent.reply(found, question: question, focus: question))
     }
 
     static func say(_ text: String) {
@@ -115,7 +126,7 @@ import SwiftUI
                     transcript = all
                     pause?.cancel()
                     pause = Task {
-                        do { try await Task.sleep(for: .milliseconds(1550)) } catch { return }
+                        do { try await Task.sleep(for: .milliseconds(950)) } catch { return }
                         if id == turn { finish() }
                     }
                 }
@@ -164,7 +175,7 @@ import SwiftUI
     func finish() {
         guard listening else { return }
         let send = deliver
-        guard let intent = MemoVoiceIntent.parse(transcript) else {
+        guard let intent = MemoVoiceIntent.standalone(transcript) else {
             stop("Didn’t catch that. Try speaking again.")
             return
         }

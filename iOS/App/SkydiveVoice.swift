@@ -93,6 +93,7 @@ import Foundation
                                   with: "", options: [.regularExpression, .caseInsensitive])
         guard permitted(), words.contains(where: { $0.isLetter || $0.isNumber }) else { return }
         heard()
+        let start = ProcessInfo.processInfo.systemUptime
         let plan = memory.plan(words)
         interrupt(clearTopic: plan == nil)
         let number = turn
@@ -106,6 +107,8 @@ import Foundation
                 }
             } else if !forward(words) {
                 failed()
+            } else {
+                memory.record("Ordinary command forwarded", since: start)
             }
             return
         }
@@ -113,6 +116,7 @@ import Foundation
             guard !Task.isCancelled, self?.turn == number, self?.permitted() == true else { return }
             let answer = await memory.respond(to: words)
             guard let self, turn == number, !Task.isCancelled, permitted() else { return }
+            memory.record(memory.status.label, since: start)
             guard let answer else {
                 await speak(zh ? "暂时无法读取记忆，请检查 NiuMemo 授权。" :
                     "I couldn’t access your memories. Check your NiuMemo connection.")
@@ -121,6 +125,12 @@ import Foundation
             // There is no separate preference field in Skydive. Never put a
             // memory, a generated instruction or a hint in an owner message.
             let depends = MemoResponse.requiresPreference(words)
+            // If no preference matched an independent request, do not
+            // serialize a negative spoken response before handling it.
+            if !depends, answer.continueTask, memory.enabled, memory.status == .missing {
+                if !forward(words) { failed() }
+                return
+            }
             let clarify = depends && answer.continueTask
             let next = zh ? " 请告诉我下一步怎么做。" : " Tell me what to do next."
             await speak(answer.speech + (clarify ? next : ""))

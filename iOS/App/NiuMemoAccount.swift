@@ -9,13 +9,17 @@ struct MemoTokens: Codable {
     // Optional for upgrades from the original read-only keychain item.
     var voiceClient: Bool?
     var proposals: Bool?
+    var personalClient: Bool?
+    var personal: Bool?
+    var localChoices: Bool?
     var selectedWorkspaceID: UUID?
     // Fresh opt-in per grant and workspace. A new ID also invalidates pending turns.
     var callMemoryID: UUID?
     var sharePreferences: Bool?
 
     var clientID: String {
-        voiceClient == true ? MemoAuthorization.voiceClientID : MemoAuthorization.clientID
+        if personalClient == true { return MemoAuthorization.personalClientID }
+        return voiceClient == true ? MemoAuthorization.voiceClientID : MemoAuthorization.clientID
     }
 }
 
@@ -68,6 +72,8 @@ struct MemoKeychain: MemoTokenStore {
 struct MemoAuthorization {
     static let clientID = "niudive-ios-beta"
     static let voiceClientID = "niudive-ios-voice-beta"
+    static let personalClientID = "niudive-ios-personal-beta"
+    static let personalScope = "memory:personal"
     static let proposalScope = "memory:propose"
     static let scheme = "com.yohomobile.niudive"
     static let callback = scheme + ":/oauth/niumemo"
@@ -78,8 +84,13 @@ struct MemoAuthorization {
     private let state: String
 
     let client: String
-    init(origin: URL, allowWriting: Bool = false) throws {
-        client = allowWriting ? Self.voiceClientID : Self.clientID
+    private let requestedScope: String
+    init(origin: URL, allowWriting: Bool = false, personal: Bool = false) throws {
+        client = personal ? Self.personalClientID : (allowWriting ? Self.voiceClientID : Self.clientID)
+        var scopes = [Self.scope]
+        if allowWriting { scopes.append(Self.proposalScope) }
+        if personal { scopes.append(Self.personalScope) }
+        requestedScope = scopes.joined(separator: " ")
         self.origin = origin
         verifier = try Self.random()
         state = try Self.random()
@@ -102,7 +113,7 @@ struct MemoAuthorization {
         return origin.appendingPathComponent("oauth/authorize").appending(queryItems: [
             .init(name: "client_id", value: client),
             .init(name: "response_type", value: "code"),
-            .init(name: "scope", value: client == Self.voiceClientID ? Self.scope + " " + Self.proposalScope : Self.scope),
+            .init(name: "scope", value: requestedScope),
             .init(name: "redirect_uri", value: Self.callback),
             .init(name: "resource", value: origin.appendingPathComponent("mcp").absoluteString),
             .init(name: "state", value: state),

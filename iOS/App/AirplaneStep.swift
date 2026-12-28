@@ -22,7 +22,7 @@ struct AirplaneStep: AppIntent {
 
 struct WiFiStep: AppIntent {
     static let title: LocalizedStringResource = "Check Wi-Fi for a Call"
-    static let description = IntentDescription("The result is yes if a call can start without Airplane Mode, or no.")
+    static let description = IntentDescription("Returns yes if Wi-Fi is available for a call. On cellular, wait for NiuDive to ask before changing Airplane Mode.")
     static var supportedModes: IntentModes { .background }
     @available(macOS 27.0, *)
     static var allowedExecutionTargets: IntentExecutionTargets { .main }
@@ -51,7 +51,7 @@ extension ControlHost {
         var began = false
         while ContinuousClock.now < end {
             if !began, ContinuousClock.now > start { return false }
-            if live.airplane == change { return true }
+            if live.phase == .waking, live.airplane == change { return true }
             if live.phase == .idle { if began { return false } } else { began = true }
             if ![.idle, .waking].contains(live.phase) { return false }
             try await Task.sleep(for: .milliseconds(100))

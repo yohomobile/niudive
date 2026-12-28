@@ -48,6 +48,11 @@ import AppIntents
         asked = try await ControlHost.waits(for: .off)
         precondition(asked)
 
+        live.phase = .stopping
+        live.airplane = .on
+        asked = try await ControlHost.waits(for: .on)
+        precondition(!asked, "A cancelled start must not trigger a stale Airplane Mode change")
+        live.phase = .waking
         live.airplane = nil
         after(300) { live.phase = .idle }
         asked = try await ControlHost.waits(for: .on)
