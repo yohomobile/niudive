@@ -104,6 +104,11 @@ private final class RecallFixture: URLProtocol, @unchecked Sendable {
         precondition(Intent.route("我之前告诉过你我的猫叫什么？") == .lookup("猫"))
         precondition(Intent.route("我最喜欢喝什么咖啡") == .lookup("咖啡"))
         precondition(Intent.route("帮我像上次一样订酒店") == .preference("酒店"))
+        // The place decides which hotel is meant, so it must reach the search.
+        for words in ["帮我看看上次去东京住的酒店，下周六还有没有房", "帮我订上次东京那家酒店，下周六"] {
+            guard case .preference(let query)? = Intent.route(words) else { preconditionFailure(words) }
+            precondition(query.contains("酒店") && query.contains("东京") && MemoPersonal.filter(words, query: query).focus.contains("tokyo"), query)
+        }
         precondition(Intent.route("继续上个月的蓝鲸项目") == .preference("蓝鲸 项目"))
         precondition(Intent.route("总结我对蓝鲸项目过去一年的所有承诺") == .lookup("蓝鲸 项目 承诺"))
         precondition(Intent.focus("蓝鲸 项目 承诺") == ["蓝鲸"])
@@ -121,8 +126,11 @@ private final class RecallFixture: URLProtocol, @unchecked Sendable {
         let unsafe = MemoEntry(id: UUID(), title: "Hidden", content: note.content + "\nmy password", stale: false, disputed: false)
         let unknown = MemoEntry(id: UUID(), title: "项目", content: "操作", stale: false, disputed: false, state: "unknown")
         precondition(Intent.safeForPlayback(note) && !Intent.safeForPlayback(unsafe))
-        precondition(Intent.recentTitles([unsafe, note]) == ["报销"])
-        precondition(!Intent.reply([unsafe], question: "报销").contains("418"))
+        // A secret hides itself, not the rest of the page it is on.
+        let secret = MemoEntry(id: UUID(), title: "Hidden", content: "my password is fixture-word-1", stale: false, disputed: false)
+        precondition(Intent.recentTitles([unsafe, note]) == ["Hidden", "报销"] && Intent.recentTitles([secret, note]) == ["报销"])
+        precondition(!Intent.reply([unsafe], question: "报销").contains("password"))
+        precondition(!Intent.reply([secret], question: "Hidden").contains("fixture-word-1"))
         precondition(Intent.reply([unknown], question: "什么项目").contains("未知"))
 
         let config = URLSessionConfiguration.ephemeral

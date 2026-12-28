@@ -93,9 +93,9 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
     private static let ssl:Void={ RTCInitializeSSL() }()
     let input = SoloAudio()
     let localVoice: SkydiveVoice?
-    init(callMemory: MemoConversation? = nil) {
+    init(callMemory: MemoConversation? = nil, latch: StopLatch = StopLatch()) {
         localVoice = callMemory.map { library in
-            SkydiveVoice(memory: library) {
+            SkydiveVoice(memory: library, latch: latch) {
                 let language = UserDefaults.standard.string(forKey: "NiuMemoSpeechLanguage") ?? ""
                 return PhoneEars(speechLocale: language.isEmpty ? .current : Locale(identifier: language))
             }

@@ -10,11 +10,11 @@ extension RouterSetup {
         return hands
     }
     /// A whole request, the same for a call and for the test below.
-    func body(_ messages: [[String: Any]], hands: RouterModel, folds: Bool) -> [String: Any] {
-        var body = options(for: hands)
+    func body(_ messages: [[String: Any]], hands: RouterModel, folds: Bool, tools: [[String: Any]] = [], manual: String = "") -> [String: Any] {
+        var body = options(for: hands, outside: CustomEndpoint.active != nil)
         let more = tuning.words?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        body["messages"] = [["role": "system", "content": PhoneMove.manual(pixels: hands.pixels, folds: folds) + (more.isEmpty ? "" : "\nThe owner added: " + more)]] + messages
-        body["tools"] = PhoneMove.tools(pixels: hands.pixels, chains: hands.chains == true).map { tool -> [String: Any] in
+        body["messages"] = [["role": "system", "content": PhoneMove.manual(pixels: hands.pixels, folds: folds) + manual + (more.isEmpty ? "" : "\nThe owner added: " + more)]] + messages
+        body["tools"] = (PhoneMove.tools(pixels: hands.pixels, chains: hands.chains == true) + tools).map { tool -> [String: Any] in
             ["type": "function", "function": tool.filter { $0.key != "type" }]
         }
         return body
@@ -55,7 +55,7 @@ enum RouterProbe {
         request.setValue("Bearer " + key, forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
-        let http = URLSession(configuration: .ephemeral)
+        let http = StraightOnly.session
         // So the time is the model's and not the first connection's.
         _ = await RouterCatalog.credit()
         let start = ContinuousClock.now

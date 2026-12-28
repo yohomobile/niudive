@@ -24,11 +24,18 @@ import Foundation
     var onLocal: () -> Void = {}
     var typedCommand: ((String) -> Bool)?
     var chat: ((String) async -> Void)?
+    /// Holds every gesture back, shared with whoever delivers them.
+    let latch: StopLatch
+    /// The owner said stop, in these words. Heard even when nothing else is.
+    var stopped: (String) -> Void = { _ in }
+    /// Everything else the owner says, before anything is made of it.
+    var said: (String) -> Void = { _ in }
 
-    init(memory: MemoConversation, models: DiveAssistant.Models = .init(), makeEars: @escaping () -> any CallEars) {
+    init(memory: MemoConversation, models: DiveAssistant.Models = .init(), latch: StopLatch = StopLatch(), makeEars: @escaping () -> any CallEars) {
         self.memory = memory
         self.assistant = DiveAssistant(memory: memory, models: models)
         self.makeEars = makeEars
+        self.latch = latch
     }
 
     /// Prepare before going live, so the first question doesn't disappear
@@ -67,7 +74,7 @@ import Foundation
                 self?.input.enabled = true
                 while let words = try await source.next() {
                     guard self?.epoch == id, !Task.isCancelled else { return }
-                    if words.final { self?.accept(words.text) }
+                    if words.final { self?.accept(words.text) } else { self?.latch.overhear(words.text) }
                 }
             } catch {}
             guard let self, epoch == id, !Task.isCancelled else { return }
@@ -107,16 +114,28 @@ import Foundation
         let words = raw.trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: #"^(?:(?:hey|hi)[\s,]+|[嘿嗨][\s，、]*)?sky\s*dive(?![a-z])[\s,，。:：、.]*"#,
                                   with: "", options: [.regularExpression, .caseInsensitive])
-        guard !closed, permitted(), words.contains(where: { $0.isLetter || $0.isNumber }) else { return false }
+        guard !closed else { return false }
+        let answering = answeringPhone()
+        // Before anything that can say no: a stop needs no model and no permission.
+        if answering, permitted(), StopWords.declines(words) {
+            // After a stop, only an answer that was really sent lets go: see `begun`.
+            if !latch.stopped { latch.release() }
+        } else if latch.decide(words) {
+            interrupt(clearTopic: false)
+            stopped(words)
+            return true
+        }
+        guard permitted(), words.contains(where: { $0.isLetter || $0.isNumber }) else { return false }
+        said(words)
         let start = ProcessInfo.processInfo.systemUptime
-        let plan = assistant.plan(words, answeringPhone: answeringPhone())
+        let plan = assistant.plan(words, answeringPhone: answering, stopped: latch.stopped)
         guard !localOnly || plan.foreground || (typed && plan == .phone) else { return false }
         heard()
         interrupt(clearTopic: plan == .phone)
         let number = turn
         if plan == .phone {
             let sent = typed ? typedCommand?(words) == true : forward(words)
-            if sent { memory.forwardedCommand(since: start) }
+            if sent { begun(since: start) }
             else if !typed { failed() }
             return sent
         }
@@ -143,15 +162,22 @@ import Foundation
                 guard typed || !localOnly else { return }
                 assistant.cancel(clear: true)
                 let sent = typed ? typedCommand?(words) == true : forward(words)
-                if sent { memory.forwardedCommand(since: start) }
+                if sent { begun(since: start) }
                 else if typed { await speak(MemoVoiceIntent.chinese(words) ? "没有发出指令，请再试一次。" : "Command not sent. Please try again.") }
                 else { failed() }
             case .preview(let preference):
                 guard !localOnly, memory.enabled, memory.allowsHints else { return }
-                if forward(preference.preview) { memory.record("Confirmed preview", since: start) }
+                if forward(preference.preview) { latch.release(); memory.record("Confirmed preview", since: start) }
                 else { failed() }
             }
         }
         return true
+    }
+
+    /// A new request is the only thing that lets the phone move again.
+    private func begun(since start: TimeInterval) {
+        latch.release()
+        assistant.commanded()
+        memory.forwardedCommand(since: start)
     }
 }

@@ -120,6 +120,8 @@ private final class TestEars: CallEars {
         blocked.close()
         try await dialogue()
         try await foregroundSpeech(sample)
+        try await stopping(sample)
+        try await owner()
         print("PASS Skydive automatic voice, read-only foreground, private recall, commands, interruptions, resume, failure and revoke")
     }
 
@@ -231,5 +233,108 @@ private final class TestEars: CallEars {
         precondition(library.status == .ready && client.lastTurnDiagnostic?.contains("Ordinary command forwarded") == true)
         voice.close()
         precondition(sources.isEmpty && resumed.closed && !voice.input.enabled)
+    }
+
+    /// "停" needs no model, no pause and no permission to speak.
+    private static func stopping(_ sample: MemoEntry) async throws {
+        let library = MemoConversation(client: NiuMemoClient(sharePreferences: true, rows: [sample]))
+        let latch = StopLatch(), ears = TestEars()
+        var commands = [String](), spoken = [String](), stops = [String](), ready = true, asking = false
+        let voice = SkydiveVoice(memory: library, models: .offline, latch: latch) { ears }
+        voice.permitted = { ready }
+        voice.forward = { commands.append($0); return true }
+        voice.speak = { spoken.append($0) }
+        voice.stopped = { stops.append($0) }
+        voice.answeringPhone = { asking }
+        voice.start()
+        ears.emit("打开携程")
+        try await until { commands == ["打开携程"] }
+        // Half a sentence is enough. The end of it is not needed.
+        ears.emit("停", final: false)
+        try await until { latch.blocks }
+        precondition(stops.isEmpty && commands.count == 1)
+        ears.emit("停一下")
+        try await until { stops.count == 1 }
+        precondition(latch.stopped && commands.count == 1 && spoken.isEmpty)
+        // A question is answered and changes nothing. "继续" goes on.
+        ears.emit("我的咖啡怎么点？")
+        try await until { spoken.count == 1 }
+        precondition(latch.stopped)
+        ears.emit("继续")
+        try await until { commands.last == "继续" }
+        precondition(!latch.blocks)
+        // A request that begins like a stop is let through whole.
+        ears.emit("取消", final: false)
+        try await until { latch.blocks }
+        ears.emit("打开时钟取消明天的闹钟")
+        try await until { commands.last == "打开时钟取消明天的闹钟" }
+        precondition(!latch.blocks && stops.count == 1)
+        // An answer is being read out: only a stop gets in.
+        ready = false
+        ears.emit("打开地图")
+        ears.emit("别点了")
+        try await until { stops.count == 2 }
+        precondition(latch.stopped && commands.last != "打开地图")
+        ready = true
+        // Skydive asked something, so "取消" is the answer. "停" never is.
+        asking = true
+        ears.emit("取消")
+        try await until { commands.last == "取消" }
+        precondition(stops.count == 2 && !latch.stopped)
+        ears.emit("停")
+        try await until { stops.count == 3 }
+        asking = false
+        // What follows a command and corrects it belongs to the phone, which knows what "it" is.
+        ears.emit("打开携程搜东京的酒店")
+        try await until { commands.last == "打开携程搜东京的酒店" }
+        for words in ["换成周日呢", "不对，是另一家"] {
+            ears.emit(words)
+            try await until { commands.last == words }
+        }
+        precondition(!latch.blocks)
+        voice.close()
+        print("PASS stop from half a sentence, while speaking, false alarms, answers, resuming and corrections")
+    }
+
+    /// Who the owner is, from notes that also hold a link and a password.
+    private static func owner() async throws {
+        let rows = [
+            MemoEntry(title: "银行", content: "DBS 储蓄账户 272-123456-1，个人使用。", category: "profile"),
+            MemoEntry(title: "邮箱、域名、手机号与个人设备", content: "- 邮箱：首选个人 Gmail `xiaoman@example.com`\n- 某站账号 wn1234567，password 在保险箱", category: "profile"),
+            MemoEntry(title: "个人基本资料与身份", content: "姓名：林小满（常称 Mr Lin）。主页 https://example.com/me 。", category: "profile"),
+            MemoEntry(title: "体检备注", content: "吃虾以后手臂会起疹子。", category: "note")]
+        let client = NiuMemoClient(sharePreferences: false, rows: rows)
+        let library = MemoConversation(client: client)
+        var read = [String]()
+        let models = DiveAssistant.Models(decide: { _, _ in .clarify }, chat: { _, _ in nil }, read: { _, _, notes in
+            read = notes
+            return MemoReading(answer: "吃虾以后手臂会起疹子。", sources: [notes.firstIndex { $0.contains("虾") } ?? 0])
+        })
+        var spoken = [String](), commands = [String]()
+        let voice = SkydiveVoice(memory: library, models: models) { TestEars() }
+        voice.permitted = { true }
+        voice.speak = { spoken.append($0) }
+        voice.forward = { commands.append($0); return true }
+        try await voice.prepare()
+        try await until { library.card != nil }
+        for (words, answer) in [("我的名字是什么", "林小满"), ("我的个人邮箱是什么？", "xiaoman@example.com"), ("你知道我是谁吗", "林小满")] {
+            let searches = client.searches.count, count = spoken.count
+            precondition(voice.accept(words))
+            try await until { spoken.count == count + 1 }
+            precondition(spoken.last!.contains(answer) && !spoken.last!.contains("272"), spoken.last!)
+            precondition(client.searches.count == searches && read.isEmpty, "the card needs no search and no model")
+        }
+        // A question about oneself looks in the notes, even when the classifier isn't sure.
+        precondition(voice.accept("我对什么食物会不舒服"))
+        try await until { spoken.count == 4 }
+        precondition(spoken.last!.contains("虾") && read.allSatisfy { !$0.contains("272-123456-1") && !$0.contains("password") && !$0.contains("https") })
+        precondition(read.contains { $0.contains("xiaoman@example.com") } && read.contains { $0.contains("林小满") }, "\(read)")
+        // Access ended: nothing is said from memory, however recent.
+        client.callID = nil
+        precondition(voice.accept("我的名字是什么"))
+        try await until { spoken.count == 5 }
+        precondition(!spoken.last!.contains("林小满") && library.card == nil && commands.isEmpty)
+        voice.close()
+        print("PASS the owner's name and email at once, private numbers kept back, and nothing after access ends")
     }
 }

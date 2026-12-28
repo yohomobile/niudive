@@ -47,6 +47,9 @@ import NaturalLanguage
     /// played, including any latency on the selected output route.
     private var privateBuffer: UUID?
     var readingMemory: Bool { memorySpeech != nil }
+    /// Nothing the owner says is heard now, not even "stop".
+    var deaf: Bool { readingMemory && !listens }
+    private var listens = false
     var talking: Bool { readingMemory || !voiced.isEmpty }
     private var speaking: Bool { synthesizer.isSpeaking || now < until }
     /// Nothing leaks back into the microphone from these.
@@ -131,7 +134,10 @@ import NaturalLanguage
         hush()
         let id = UUID()
         memorySpeech = id
-        microphone.speaking(muted: true)
+        // In the owner's ear it can't come back through the microphone, so a
+        // stop can be heard. A loudspeaker would be taken for the owner.
+        listens = !systemSpeech && Self.inEar
+        microphone.speaking(muted: !listens)
         defer { if memorySpeech == id { stop() } }
 
         // Call memory has separate playback consent. Only the offline

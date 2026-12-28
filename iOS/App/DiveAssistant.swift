@@ -33,6 +33,8 @@ import Foundation
     private let now: () -> TimeInterval
     private var last: (question: String, personal: Bool, at: TimeInterval)?
     private var choice: (words: String, value: MemoResponse.Preference, at: TimeInterval)?
+    /// When the phone last got a command. Not set once something else was asked.
+    private var commandedAt: TimeInterval?
     private var generation = 0
     private let evidence = MemoEvidence()
     private var context: (question: String, personal: Bool, at: TimeInterval)? {
@@ -57,6 +59,8 @@ import Foundation
         if clear { last = nil; choice = nil }
     }
 
+    func commanded() { commandedAt = now() }
+
     func close() {
         cancel(clear: true)
         evidence.clear()
@@ -67,13 +71,17 @@ import Foundation
     private static let device = try! NSRegularExpression(pattern:
         #"^(?:(?:请|請|帮我|幫我|麻烦|麻煩|我想|我要|先|再|然后|然後)\s*)*(?:打[开開]|[启啟][动動]|[点點][击擊]?|按下|滑[动動]|[滚滾][动動]|[上下左右]滑|返回|回到|切[换換]|[关關][闭閉]|[调調][高低]|播放|暂停|暫停|搜索|搜尋|打[电電][话話]|拨打|撥打|输入|輸入|发送|發送|复制|複製|粘贴|截图|帮我操作|[看读讀]一下屏幕|[这這][个個]屏幕|屏幕上|[挂掛][断斷]|停止操作)|^(?:(?:please|then|now|can you|could you)\s+)*(?:open|launch|call|dial|tap|press|click|swipe|scroll|switch|go back|return to|play|pause|resume playback|search for|look up|navigate|type|send|paste|copy|close|show the screen|hang up|stop|select|choose|turn on|turn off|add|subtract|multiply|divide)\b"#, options: [.caseInsensitive])
     private static let personal = try! NSRegularExpression(pattern:
-        #"上[次回周個个月]|我[的们們家]|我[在去想说說住要喜欢]|以前|之前|平[时時]|[记記][忆憶得住]|[偏爱]好|照[旧舊]|个人|個人|昨天|(?:周|星期|[礼禮]拜)[一二三四五六日天末]|[行日]程|安排|[约約]定|下[个個]月|明天|niumemo|niu memo|\b(?:my|mine|our|we|i|previously|last time|yesterday|tomorrow|weekend|schedule|plans|usual|remember|saved|memories)\b"#, options: [.caseInsensitive])
+        #"上[次回周個个月]|我[的们們家]|我[在去想说說住要喜欢]|以前|之前|平[时時]|我(?:最近|今[年天]|有|叫|是|对|對|吃|住|买|買|认识|認識|女儿|女兒|儿子|兒子|太太|老婆|老公|[妈媽爸姐哥弟妹家])|[记記][忆憶得住]|[偏爱]好|照[旧舊]|个人|個人|昨天|(?:周|星期|[礼禮]拜)[一二三四五六日天末]|[行日]程|安排|[约約]定|下[个個]月|明天|niumemo|niu memo|\b(?:my|mine|our|we|i|previously|last time|yesterday|tomorrow|weekend|schedule|plans|usual|remember|saved|memories)\b"#, options: [.caseInsensitive])
+
+    /// "换成周日呢" and "不对，是另一家" only make sense to whoever is doing the task.
+    private static let correction = try! NSRegularExpression(pattern:
+        #"^(?:(?:那|不对|不對|不是|错了|錯了|不)[\s，,、]*)*(?:(?:就|再|还是|還是|帮我|幫我)*(?:换成|換成|改成|换到|換到|改到|改为|改為|换一|換一|换个|換個)|(?:是|要|选|選)?(?:另外?一?[家个個间間]|上一个|下一个|第[一二三四五六七八九十]+[家个個间間]))|^(?:no[\s,]+)?(?:make it|change it to|the other one|not that one|try the (?:next|other|first|second))\b"#, options: [.caseInsensitive])
 
     private static func matches(_ regex: NSRegularExpression, _ words: String) -> Bool {
         regex.firstMatch(in: words, range: NSRange(words.startIndex..., in: words)) != nil
     }
 
-    func plan(_ words: String, answeringPhone: Bool = false) -> Plan {
+    func plan(_ words: String, answeringPhone: Bool = false, stopped: Bool = false) -> Plan {
         let short = words.lowercased().trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
         if ["确认预选","確認預選","confirm preview"].contains(short) { return .confirmChoice }
         if ["取消预选","取消預選","cancel preview"].contains(short) { return .cancelChoice }
@@ -83,6 +91,8 @@ import Foundation
         // A permission prompt still requires the separate approval UI.
         if answeringPhone, short.count <= 24,
            short.range(of: #"^(?:好的?|是的?|不[是要用了]?|对|取消|就这个|第?[一二三四五六七八九十0-9]+[个個]?|[0-9]{1,2}[:：][0-9]{2}(?:\s?[ap]m)?|yes|no|ok(?:ay)?|cancel|(?:the )?(?:first|second|third|last)(?: one)?)$"#, options: .regularExpression) != nil { return .phone }
+        if stopped, StopWords.resumes(words) { return .phone }
+        if let at = commandedAt, now() - at < 180, words.count <= 40, Self.matches(Self.correction, words) { return .phone }
         if Self.matches(Self.device, words), !MemoResponse.requiresPreference(words) { return .phone }
         return .understand
     }
@@ -101,6 +111,7 @@ import Foundation
         let pending = choice
         choice = nil
         if localOnly && !plan.foreground { return .ignored }
+        commandedAt = nil
         var semantic = false
         var terms = ""
         var topic: String?

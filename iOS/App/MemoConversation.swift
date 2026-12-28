@@ -47,7 +47,9 @@ struct MemoResponse {
 }
 
 /// One instance per call. The follow-up is a short-lived search topic, never
-/// a cached answer. Every answer must pass a fresh server-side permission check.
+/// a cached answer. Every answer must pass a fresh server-side permission check,
+/// except the few facts on the owner's card. Those were read with this call's
+/// grant, are checked again after a minute and end with the grant.
 @MainActor final class MemoConversation {
     // Volatile, grant-scoped timing only. Never store text, audio or memory IDs.
     func record(_ message: String, since start: TimeInterval) {
@@ -67,11 +69,41 @@ struct MemoResponse {
     private var sequence = 0
     private var pending: Task<MemoResponse?, Never>?
     private let clock: () -> TimeInterval
+    private var details: (card: MemoCard, space: MemoWorkspace, at: TimeInterval)?
+    private var renewal: Task<Void, Never>?
+    /// The owner's own details. Gone as soon as access is.
+    var card: MemoCard? { enabled ? details?.card : nil }
     var onStatus: ((MemoCallStatus) -> Void)?
     private(set) var status: MemoCallStatus { didSet { onStatus?(status) } }
     var enabled: Bool { !ended && consent != nil && client.callID == consent }
     var draft: String? { enabled ? client.pendingCallDraft : nil }
     var allowsHints: Bool { enabled && client.sharePreferences }
+
+    /// The model that runs the phone may be given a few notes for its task.
+    var allowsNotes: Bool { enabled && client.shareNotes }
+    /// What a task leans on in the owner's notes. Nil for anything else, and for
+    /// what is answered on this phone.
+    func topic(_ words: String) -> String? {
+        guard allowsNotes, personalCommand(words) == nil, case .preference(let query)? = plan(words) else { return nil }
+        return query
+    }
+    /// Short, current and without anything `MemoPrivacy` keeps here. Nil when they couldn't be read.
+    func notes(_ query: String, limit: Int) async -> [String]? {
+        let query = String(query.trimmingCharacters(in: .whitespacesAndNewlines).prefix(160))
+        guard allowsNotes, limit > 0, !query.isEmpty, !MemoVoiceIntent.sensitive(query) else { return nil }
+        if workspace == nil {
+            prepare()
+            let space = await preparation?.value
+            guard allowsNotes, !Task.isCancelled else { return nil }
+            workspace = space
+        }
+        guard let workspace, let rows = try? await client.recall(query, in: workspace, voice: MemoPersonal.filter(query, query: query)),
+              allowsNotes, !Task.isCancelled else { return nil }
+        return Array(rows.lazy.filter { !$0.stale && !$0.disputed }.compactMap { row -> String? in
+            guard let text = MemoPrivacy.cloud(row) else { return nil }
+            return (row.updatedAt.map { String($0.prefix(10)) + " " } ?? "") + String(row.title.prefix(80)) + ": " + String(text.prefix(400))
+        }.prefix(limit))
+    }
 
     init(client: NiuMemoClient, clock: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }) {
         self.client = client
@@ -104,6 +136,29 @@ struct MemoResponse {
                   let recent = try? await client.searchPage("", in: space, voice: MemoSearchFilter()),
                   !Task.isCancelled, enabled else { return }
             receive(recent)
+            await readCard(recent, in: space)
+        }
+    }
+
+    /// Notes about the owner may be older than the newest twenty.
+    private static let aboutOwner = ["姓名", "名字", "邮箱", "手机", "地址", "生日", "email", "phone"]
+    private func readCard(_ recent: MemoPageResult, in space: MemoWorkspace) async {
+        var rows = recent.memories
+        if recent.nextCursor != nil {
+            guard let more = try? await client.searchPage("", in: space, voice: MemoSearchFilter(focus: Self.aboutOwner)), enabled else { return }
+            rows += more.memories
+        }
+        details = (MemoCard(rows), space, clock())
+    }
+    /// Answers at once, and looks again behind it. A failed look ends the card.
+    private func renewCard() {
+        guard renewal == nil, let details, clock() - details.at > 60 else { return }
+        let space = details.space
+        renewal = Task { [weak self, client] in
+            let recent = try? await client.searchPage("", in: space, voice: MemoSearchFilter())
+            guard let self else { return }
+            renewal = nil
+            if let recent, enabled { await readCard(recent, in: space) } else { self.details = nil }
         }
     }
 
@@ -124,6 +179,8 @@ struct MemoResponse {
         ended = true
         preparation?.cancel()
         preparation = nil
+        renewal?.cancel()
+        details = nil
         cancelTurn(clearTopic: true)
         workspace = nil
         onStatus = nil
@@ -136,6 +193,7 @@ struct MemoResponse {
             let sentence = words.lowercased().trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
             if ["读一条记忆", "读一条我的记忆", "读一下最新一条记忆", "读出最新一条记忆", "朗读正文", "读最新一条记忆", "read the latest memory", "read one memory"].contains(sentence) { return .recent }
         }
+        if card?.answer(words) != nil { return .lookup(words) }
         if let command = personalCommand(words) {
             switch command {
             case .resume, .history: return MemoVoiceIntent.route(words) ?? .lookup(words)
@@ -172,6 +230,12 @@ struct MemoResponse {
     typealias Reader = @MainActor (NiuMemoClient, MemoWorkspace) async throws -> (speech: String, matches: Int)
     func respond(to words: String, reader: Reader? = nil) async -> MemoResponse? {
         cancelTurn()
+        if let line = card?.answer(words) {
+            previous = nil; review = nil; seatSource = nil
+            status = .matched(1)
+            renewCard()
+            return MemoResponse(speech: line, continueTask: false)
+        }
         guard let turn = plan(words) ?? (reader == nil ? nil : .lookup(words)) else {
             previous = nil
             review = nil
@@ -293,7 +357,7 @@ struct MemoResponse {
             let rows = try await client.search("", in: workspace, voice: MemoSearchFilter())
             guard number == sequence, enabled, !Task.isCancelled else { return nil }
             if ["读一条", "读出内容", "念一条", "朗读正文", "最新一条", "read the latest", "read one memory"].contains(where: words.lowercased().contains),
-               let row = rows.first(where: { !$0.disputed && !$0.stale && MemoVoiceIntent.safeForPlayback($0) }) {
+               let row = rows.first(where: { !$0.disputed && !$0.stale && MemoPrivacy.playable($0) != nil }) {
                 status = .matched(1)
                 return MemoResponse(speech: MemoVoiceIntent.reply([row], question: zh ? "记忆" : "memory"), continueTask: false)
             }
@@ -335,7 +399,7 @@ struct MemoResponse {
             }
             let matches = try await client.recall(query, in: workspace, voice: MemoPersonal.filter(words, query: query))
             guard number == sequence, enabled, !Task.isCancelled else { return nil }
-            let safe = matches.filter(MemoVoiceIntent.safeForPlayback).filter {
+            let safe = matches.compactMap(MemoPrivacy.playable).filter {
                 !MemoVoiceIntent.isResume(words) || ($0.state != "done" && $0.state != "cancelled")
             }
             let personal = safe.filter { $0.kind == "preference" }
@@ -464,7 +528,7 @@ struct MemoResponse {
                 guard valid() else { return nil }
                 let page = try await client.searchPage("", in: space, voice: filter, cursor: cursor)
                 for row in page.memories where seen.insert(row.id).inserted {
-                    guard MemoVoiceIntent.safeForPlayback(row), !row.disputed else { continue }
+                    guard let row = MemoPrivacy.playable(row), !row.disputed else { continue }
                     if kind == "all" && !["project","task"].contains(row.kind ?? "") &&
                         !["project","reminder"].contains(row.category ?? "") { continue }
                     if resume && (row.state == "done" || row.state == "cancelled" || row.stale) { continue }

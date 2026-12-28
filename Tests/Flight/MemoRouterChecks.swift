@@ -6,7 +6,8 @@ struct MemoWorkspace {
 
 struct MemoEntry: Decodable {
     var id = UUID()
-    let title, content: String
+    let title: String
+    var content: String
     var category: String?
     var kind: String?, key: String?, state: String?, updatedAt: String?, version: Int?
     var isPersonal: Bool { kind != nil && key != nil }
@@ -27,7 +28,7 @@ struct MemoEntry: Decodable {
     var sharePreferences: Bool
     var pendingCallDraft: String?
     let canWrite = false
-    var canPersonal = false, localChoices = false
+    var canPersonal = false, localChoices = false, shareNotes = false
     private(set) var applied = [MemoPersonalEdit]()
     func commitConfirmed(_ change: MemoPersonalEdit, in workspace: MemoWorkspace) async throws -> Bool {
         precondition(canPersonal && workspace.id == self.workspace.id)
@@ -93,6 +94,8 @@ enum PhoneMove {
         await lookupIsPrivate()
         await preferences()
         try await supersededAndRevoked()
+        try await stopping()
+        await withNotes()
         print("Memo Router offline checks passed: final speech, private recall, allowlisted preference, cancellation and revocation")
     }
 
@@ -197,6 +200,69 @@ enum PhoneMove {
         precondition(allowed.notes.allSatisfy { !$0.contains(marker) })
     }
 
+    /// A task that leans on the notes goes to the model in the cloud, and only
+    /// with leave. A question stays here, and so does everything else.
+    private static func withNotes() async {
+        let task = "帮我看看上次去东京住的酒店，下周六还有没有房，先别下单"
+        for (local, leave) in [(false, true), (false, false), (true, true)] {
+            let (router, client) = scenario(rows: [MemoEntry(title: "东京酒店", content: "上次住东京湾酒店。")], local: local)
+            client.shareNotes = leave
+            router.hear(task)
+            await router.waitForWork()
+            precondition(router.actions == (leave && !local ? [task] : []), "\(local) \(leave) \(router.actions)")
+            precondition(router.spending.holding, "the limit counts wherever the request goes")
+            router.hear(lookup)
+            await router.waitForWork()
+            precondition(!router.actions.contains(lookup) && router.privateReplies.count >= 1)
+        }
+    }
+
+    /// The same with the model in the cloud and the one on this phone.
+    private static func stopping() async throws {
+        // After a stop, a task that starts with a memory runs like any other.
+        let (after, _) = scenario(hints: true)
+        after.hear("停")
+        after.hear(preference)
+        await after.waitForWork()
+        precondition(after.actions == [preference] && !after.latch.blocks)
+        // Its own voice says "Cancel…", and the rest shows that it was an echo.
+        let (loud, _) = scenario()
+        loud.hear("Cancel", final: false)
+        precondition(loud.latch.blocks)
+        loud.echo = true
+        loud.hear("Cancel the alarm or keep it")
+        precondition(!loud.latch.blocks)
+        for local in [false, true] {
+            let (router, _) = scenario(local: local)
+            router.holds = true
+            router.hear(ordinary)
+            try await Task.sleep(for: .milliseconds(20))
+            precondition(router.hasWork)
+            router.hear("停", final: false)
+            precondition(router.latch.blocks && !router.latch.stopped && router.hasWork)
+            router.hear("停一下")
+            precondition(router.latch.stopped && !router.hasWork && router.publicAnswers == ["停下了。"])
+            precondition(router.actions == [ordinary], "a stop never becomes a request")
+            router.holds = false
+            router.hear("取消", final: false)
+            router.hear("取消明天的闹钟")
+            await router.waitForWork()
+            precondition(!router.latch.blocks && router.actions.last == "取消明天的闹钟")
+            // Its question can be answered with "取消", and never with "停".
+            router.waitForAnswer()
+            router.hear("取消")
+            await router.waitForWork()
+            precondition(router.actions.last == "取消" && !router.latch.blocks)
+            router.waitForAnswer()
+            router.hear("停")
+            precondition(router.actions.last == "取消" && router.latch.stopped)
+            // An open question about a step is answered with no.
+            router.ask()
+            router.hear("别点了")
+            precondition(router.refused == 1)
+        }
+    }
+
     private static func supersededAndRevoked() async throws {
         let (superseded, firstClient) = scenario(hints: true)
         firstClient.holdNext = true
@@ -244,7 +310,14 @@ enum PhoneMove {
     private let now = 1.0
     private let alive = true
     private let clear: (() -> Bool)? = { true }
-    private var asked: UUID?
+    private var asked: (id: UUID, yes: Bool?)?
+    let latch = StopLatch()
+    let spending = SpendGate()
+    var holds = false
+    private(set) var refused = 0
+    func ask() { asked = (UUID(), nil) }
+    func waitForAnswer() { line.waiting = true }
+    private func answer(_ id: UUID, _ yes: Bool) { precondition(asked?.id == id && !yes); refused += 1; asked = nil }
     private var counters: [String: Int] = [:]
     private var stage = CallStage()
     private var work, rest: Task<Void, Never>?
@@ -288,8 +361,9 @@ enum PhoneMove {
     func hear(_ words: String, final: Bool = true) { listen(.init(text: words, final: final, finished: 1)) }
     func waitForWork() async { await work?.value }
 
-    private struct Line { mutating func moved() {} }
-    private func echoes(_ words: String) -> Bool { false }
+    private struct Line { var waiting = false; mutating func moved() { waiting = false } }
+    var echo = false
+    private func echoes(_ words: String) -> Bool { echo }
     private func wanted(_ words: String) -> String? { words }
     private func glance() { earlyOpenings.append("glance") }
     private func idle() { show(.listening) }
@@ -313,6 +387,8 @@ enum PhoneMove {
         actions.append(words)
         history.append(words)
         if let preference { preferences.append(preference) }
+        while holds, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(5)) }
+        guard !Task.isCancelled else { return }
         tell("Ordinary device response")
     }
 

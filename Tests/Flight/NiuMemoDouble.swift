@@ -74,6 +74,7 @@ enum MemoVoiceIntent {
     private(set) var pendingCallDraft: String?
     var lastTurnDiagnostic: String?
     var localChoices = false
+    var shareNotes = false
     var canPersonal = false
     let reviewURL = URL(string: "https://example.test/approvals")
     private var selected: UUID?
@@ -113,7 +114,7 @@ enum MemoVoiceIntent {
         selected = workspace.id
     }
 
-    func setCallMemory(_ enabled: Bool, in workspace: MemoWorkspace, sharePreferences: Bool = false, localChoices: Bool = false) throws {
+    func setCallMemory(_ enabled: Bool, in workspace: MemoWorkspace, sharePreferences: Bool = false, localChoices: Bool = false, shareNotes: Bool = false) throws {
         guard connected, selected == workspace.id else { throw Failure.revoked }
         if enabled {
             if callWorkspaceID == nil, canWrite {
@@ -127,6 +128,7 @@ enum MemoVoiceIntent {
             callWorkspaceID = workspace.id
             self.sharePreferences = sharePreferences
             self.localChoices = localChoices
+            self.shareNotes = shareNotes
         } else { clearCallMemory() }
     }
 
@@ -135,6 +137,7 @@ enum MemoVoiceIntent {
     private func clearCallMemory() {
         callWorkspaceID = nil
         sharePreferences = false
+        shareNotes = false
         discardCallDraft()
     }
 

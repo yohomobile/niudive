@@ -9,5 +9,5 @@ trap 'rm -rf "$work"' EXIT
     sed -n '/^protocol VoiceInput:/,/^}$/p' iOS/App/PhoneCall.swift
     sed -n '/^protocol CallEars:/,/^}$/p' iOS/App/PhoneEars.swift
 } > "$work/Platform.swift"
-swiftc -swift-version 5 -parse-as-library iOS/App/{LiveVoice,SkydiveVoice,DiveAssistant,DiveDialogue,MemoReader,MemoEvidence,MemoVoiceIntent,MemoConversation,MemoPersonal}.swift "$work/Platform.swift" Tests/Flight/SkydiveVoiceChecks.swift -o "$work/check"
+swiftc -swift-version 5 -parse-as-library iOS/App/{LiveVoice,SkydiveVoice,DiveAssistant,DiveDialogue,MemoReader,MemoEvidence,MemoVoiceIntent,MemoPrivacy,MemoCard,MemoConversation,MemoPersonal,StopWords}.swift "$work/Platform.swift" Tests/Flight/SkydiveVoiceChecks.swift -o "$work/check"
 "$work/check"

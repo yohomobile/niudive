@@ -44,19 +44,25 @@ import Foundation
     var onStage: ((CallStage) -> Void)?
 
     var memory: MemoConversation?
+    /// Holds every gesture back. FlightLive shares its own, which `perform` obeys.
+    var latch = StopLatch()
+    /// Asks before money is spent. Shared the same way.
+    var spending = SpendGate()
+    /// The task and the owner's notes, for the model in the cloud and only with their say.
+    private var brain: TaskBrain?
+    private var board = TaskBoard()
+    /// What was said and noted since then may repeat the owner's notes.
+    private var noted = false
     var onMemorySpeech: ((String) async -> Void)?
-    private var key = ""
+    /// Both as they were when the call began, so a key never goes to an
+    /// address that was chosen in the middle of it.
+    private var key = "", endpoint: CustomEndpoint?
     private var capture: PhoneCapture?
     private var ears: (any CallEars)?
     private var active = false
     private var now: Double { LinkBox.clock }
     var alive: Bool { active && valid?() == true }
-    private let http: URLSession = {
-        let setup = URLSessionConfiguration.ephemeral
-        setup.timeoutIntervalForRequest = 20
-        setup.httpMaximumConnectionsPerHost = 4
-        return URLSession(configuration: setup)
-    }()
+    private let http = StraightOnly.session
 
     /// The app or screen in front, as FlightLive counts them.
     private var view: UInt64 = 0
@@ -93,6 +99,7 @@ import Foundation
         if here == nil {
             guard let key = RouterVault.read() else { throw GlideError.account("Connect OpenRouter first.") }
             self.key = key
+            endpoint = CustomEndpoint.active
         }
         self.capture = capture
         history.removeAll { $0["role"] as? String == "system" }
@@ -177,7 +184,9 @@ import Foundation
     func resume(after previous: any PhoneCall) {
         guard let previous = previous as? RouterCall else { return }
         history = previous.history
+        board = previous.brain?.board ?? previous.board
         trail = previous.trail
+        noted = previous.noted
     }
 
     // MARK: From FlightLive
@@ -227,6 +236,9 @@ import Foundation
     func say(_ text: String) -> Bool {
         let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard active, !words.isEmpty, words.utf8.count <= 4000 else { return false }
+        if halts(words, final: true) { return true }
+        latch.release()
+        spending.hear(words)
         quietAt = now
         goesOn = false
         memory?.cancelTurn(clearTopic: true)
@@ -242,13 +254,43 @@ import Foundation
 
     // MARK: Listening
 
+    /// "停" is decided here, wherever the model is and whether or not it is on.
+    /// Half a sentence only holds the phone; the whole one ends the work.
+    private func halts(_ words: String, final: Bool) -> Bool {
+        guard final else {
+            latch.overhear(words)
+            return StopWords.stops(words)
+        }
+        if asked == nil, line.waiting, StopWords.declines(words) { latch.release(); return false }
+        guard latch.decide(words) else { return false }
+        memory?.cancelTurn(clearTopic: false)
+        early?.gate.shut(); early = nil
+        ahead = nil
+        quick = ""
+        if let asked, asked.yes == nil { answer(asked.id, false) }
+        spending.stop()
+        line.moved()
+        if work != nil {
+            work?.cancel()
+            work = nil
+            workedAt = now
+            tell(MemoVoiceIntent.chinese(words) ? "停下了。" : "Stopped.")
+        }
+        show(.stopped, "")
+        return true
+    }
     private func listen(_ heard: RouterEars.Words) {
         var words = heard.text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard words.contains(where: { $0.isLetter || $0.isNumber }) else { return }
         if echoes(words) {
-            if heard.final { counters["echo", default: 0] += 1; early?.gate.shut(); early = nil }
+            if heard.final {
+                // Half of it may have sounded like a stop.
+                if !StopWords.stops(words) { latch.decide(words) }
+                counters["echo", default: 0] += 1; early?.gate.shut(); early = nil }
             return
         }
+        if halts(words, final: heard.final) { return }
+        if heard.final { spending.hear(words) }
         // A partial transcript might turn into a memory command. Never
         // speculate, act, or log its contents until we know the whole request.
         if let memory {
@@ -259,7 +301,9 @@ import Foundation
             }
             heardAt = 0
             guard alive, clear?() == true, asked == nil else { return }
-            if memory.plan(words) != nil {
+            // With the owner's leave, a task that leans on their notes goes to the
+            // model whole, with those notes. A question is still answered here.
+            if memory.plan(words) != nil, here != nil || memory.topic(words) == nil {
                 startMemory(words, memory: memory)
                 return
             }
@@ -281,6 +325,7 @@ import Foundation
                 }
                 words = wanted
             }
+            latch.release()
             note(String(format: "heard %.2fs after the voice stopped%@", now - quietAt, early?.words == words ? ", already thinking" : ""))
             if !quick.isEmpty, quick == Self.plain(words) {
                 quick = ""
@@ -345,6 +390,7 @@ import Foundation
             // Notes cannot supply device instructions for an ambiguous task.
             if result.preference == nil && MemoResponse.requiresPreference(words) { return }
             continued = true
+            latch.release()
             doing = (words, now)
             announce(words)
             ignored = false
@@ -539,6 +585,15 @@ import Foundation
                        preference: MemoResponse.Preference? = nil) async {
         if quietAt == 0 { quietAt = now }
         here?.wake()
+        forget()
+        if here == nil, let memory, memory.allowsNotes {
+            noted = true
+            if brain == nil { brain = TaskBrain(memory: memory, board: board) }
+        } else { brain = nil }
+        let brain = brain
+        // A guess at half a sentence is no request yet.
+        var began = false
+        defer { if began { brain?.end() } }
         var opened = ""
         if let ahead, await ahead.done.value { opened = "\n(You already opened \(ahead.app) while they were talking.)" }
         let request: [String: Any] = ["role": "user", "content": "The owner says: " + words + opened]
@@ -632,6 +687,7 @@ import Foundation
                 try? await Task.sleep(for: .milliseconds(300))
                 guard active, !Task.isCancelled else { return }
             }
+            if !began, let brain, gate.passed { began = true; brain.begin(words); await brain.ready() }
             guard let picture = await picture(after: actedAt) else { try? await Task.sleep(for: .milliseconds(100)); continue }
             if restarts == 0 { stage.step += 1 }
             think()
@@ -664,7 +720,11 @@ import Foundation
                     content.append(["type": "text", "text": hint])
                     frame["content"] = content
                 }
-                for try await piece in try (here != nil ? askHere(watch: restarts == 0, hint: hint) : ask(history + (kept ? [] : [request]) + [frame], watch: restarts == 0)) {
+                if let words = brain?.words(holding: spending.holding), !words.isEmpty, var content = frame["content"] as? [[String: Any]] {
+                    content.append(["type": "text", "text": words])
+                    frame["content"] = content
+                }
+                for try await piece in try (here != nil ? askHere(watch: restarts == 0, hint: hint) : ask((brain?.lend(history) ?? history) + (kept ? [] : [request]) + [frame], watch: restarts == 0)) {
                     if let words = piece.text { text += words }
                     for call in piece.calls {
                         while steps.count <= call.index { steps.append(Step()) }
@@ -738,7 +798,7 @@ import Foundation
                 note("step \(trail.count): \(steps[0].name) \(steps[0].arguments) \(result?.ok == true ? "ok" : "FAILED") \(result?.note ?? "")")
             }
             history.append(["role": "assistant", "content": said, "tool_calls": steps.map {
-                ["id": $0.id, "type": "function", "function": ["name": $0.name, "arguments": $0.arguments.isEmpty ? "{}" : $0.arguments]] as [String: Any]
+                ["id": $0.id, "type": "function", "function": ["name": $0.name, "arguments": TaskBrain.kept($0.name, $0.arguments)]] as [String: Any]
             }])
             for outcome in outcomes {
                 if outcome.step.name == "reply" { talked = true }
@@ -921,12 +981,26 @@ import Foundation
     private var repairTold = false
 
     private func carryOut(_ step: Step, words: String, first: Bool, moved: inout Double, jumped: inout Bool, patience: inout Double, over: inout Bool) async -> Outcome {
+        var arguments = step.arguments.isEmpty ? "{}" : step.arguments, filled = false
+        if let brain {
+            if let result = await brain.carryOut(step.name, id: step.id, arguments: arguments) {
+                counters[step.name, default: 0] += 1
+                return Outcome(step: step, ok: result.ok, note: result.note)
+            }
+            if step.name == "type_text" {
+                switch await brain.fill(arguments, consent: { await self.consent($0) }) {
+                case .same: break
+                case .text(let whole): arguments = whole; filled = true
+                case .refused(let why): return Outcome(step: step, ok: false, note: why)
+                }
+            }
+        }
         let known = ["tap", "press_and_hold", "scroll", "type_text", "open_app", "press", "drag", "wait", "reply", "confirm", "hang_up", "ignore"].contains(step.name)
         counters[known ? step.name : "other", default: 0] += 1
         func outcome(_ ok: Bool, _ note: String = "") -> Outcome { Outcome(step: step, ok: ok, note: note) }
         if let kind = CallStage.Kind(step: step.name) { show(kind, choice?.say) }
-        switch PhoneMove.read(step.name, step.arguments.isEmpty ? "{}" : step.arguments, size: hands.pixels ? shown?.size ?? (1000, 1000) : (1000, 1000)) {
-        case .refused(let why): return outcome(false, why)
+        switch PhoneMove.read(step.name, arguments, size: hands.pixels ? shown?.size ?? (1000, 1000) : (1000, 1000)) {
+        case .refused(let why): return outcome(false, filled ? "This keyboard can’t type that detail." : why)
         case .ignore: over = true; ignored = true; return outcome(true)
         case .reply(let text):
             tell(text)
@@ -944,11 +1018,11 @@ import Foundation
             #endif
             if let why = outdated(x, y, first: first) { counters["moved", default: 0] += 1; return outcome(false, why) }
             moved = now
-            return await deliver([.tap(x, y)]) ? outcome(true) : outcome(false, "The tap didn't arrive.")
+            return await deliver([.tap(x, y)]) ? outcome(true) : outcome(false, missed("The tap didn't arrive."))
         case .hold(let x, let y, let seconds):
             if let why = outdated(x, y, first: first) { counters["moved", default: 0] += 1; return outcome(false, why) }
             moved = now
-            return await deliver([.hold(x, y, seconds)]) ? outcome(true) : outcome(false, "It didn't arrive.")
+            return await deliver([.hold(x, y, seconds)]) ? outcome(true) : outcome(false, missed("It didn't arrive."))
         case .taps(let points):
             for (index, point) in points.enumerated() {
                 if let why = outdated(point.x, point.y, first: first && index == 0) {
@@ -956,7 +1030,7 @@ import Foundation
                     return outcome(false, index == 0 ? why : "Only the first \(index) taps were done. " + why)
                 }
                 moved = now
-                guard await deliver([.tap(point.x, point.y)]) else { return outcome(false, "Only the first \(index) taps arrived.") }
+                guard await deliver([.tap(point.x, point.y)]) else { return outcome(false, missed("Only the first \(index) taps arrived.")) }
             }
             return outcome(true)
         case .gestures(let gestures):
@@ -968,6 +1042,19 @@ import Foundation
         }
     }
 
+    private func missed(_ why: String) -> String {
+        spending.turnedDown ? "The owner said no to “\(spending.button)”. Leave it, and tell them with reply where things stand." : why
+    }
+    /// The phone asked its owner before this step. Their yes lets it through once.
+    private func granted(_ gesture: Gesture) async -> Bool {
+        guard spending.waiting, let question = spending.pending?.text else { return false }
+        let before = stage.kind
+        show(.asking, question)
+        while alive, spending.waiting, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(40)) }
+        guard alive, !Task.isCancelled, spending.open else { return false }
+        show(before)
+        return (try? await perform?(gesture)) == true
+    }
     private func deliver(_ gestures: [Gesture], each: (Double) -> Void = { _ in }) async -> Bool {
         for gesture in gestures {
             // Nothing was sent yet, so waiting for a repair is safe.
@@ -975,9 +1062,14 @@ import Foundation
                 let limit = now + 6
                 while alive, clear?() == false, now < limit, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(60)) }
             }
+            // Half a sentence that may be a stop. The rest of it takes under a second.
+            let pause = now + StopLatch.patience
+            while alive, latch.blocks, !latch.stopped, now < pause, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(30)) }
             each(now)
             guard gesture.valid, alive, !Task.isCancelled, let perform else { return false }
-            guard (try? await perform(gesture)) == true else { counters["undelivered", default: 0] += 1; return false }
+            var arrived = (try? await perform(gesture)) == true
+            if !arrived { arrived = await granted(gesture) }
+            guard arrived else { counters["undelivered", default: 0] += 1; return false }
         }
         return true
     }
@@ -1068,16 +1160,28 @@ import Foundation
 
     private(set) var spent = 0.0
 
+    /// Notes that the owner took back are gone, with everything that may repeat them.
+    @discardableResult private func forget() -> Bool {
+        guard noted, memory?.allowsNotes != true else { return false }
+        noted = false
+        brain?.end()
+        brain = nil
+        board = TaskBoard()
+        history = []
+        return true
+    }
+
     /// The screen changed after the picture, before the first step was chosen.
     private struct Moved: Error {}
 
     /// With `watch`, a screen that moves on ends this with `Moved`, so a new
     /// picture can go out at once instead of an answer to an old one.
     private func ask(_ messages: [[String: Any]], watch: Bool) throws -> AsyncThrowingStream<Piece, Error> {
+        guard !forget() else { throw CancellationError() }
         var request = URLRequest(url: URL(string: "https://openrouter.ai/api/v1/chat/completions")!, timeoutInterval: 20)
         request.httpMethod = "POST"
         // NiuDive custom endpoint: same request, its own address.
-        if let custom = CustomEndpoint.active {
+        if let custom = endpoint {
             guard let address = custom.completions else { throw Refusal(status: 404) }
             request.url = address
         }
@@ -1085,7 +1189,8 @@ import Foundation
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("NiuDive", forHTTPHeaderField: "X-Title")
         request.networkServiceType = .responsiveData
-        request.httpBody = try JSONSerialization.data(withJSONObject: setup.body(messages, hands: hands, folds: capture?.pose?.folds == true))
+        request.httpBody = try JSONSerialization.data(withJSONObject: setup.body(messages, hands: hands, folds: capture?.pose?.folds == true,
+                                                                              tools: brain == nil ? [] : TaskBrain.tools, manual: brain == nil ? "" : TaskBrain.manual))
         let looked = seen, started = now, sent = request
         return AsyncThrowingStream { feed in
             var chosen = false
@@ -1097,7 +1202,8 @@ import Foundation
                         #if DEBUG
                         var reply = Data()
                         for try await byte in bytes { reply.append(byte); if reply.count > 600 { break } }
-                        self?.note("HTTP \(status) " + String(decoding: reply, as: UTF8.self))
+                        // A provider may repeat the request in its answer.
+                        self?.note(self?.noted == true ? "HTTP \(status)" : "HTTP \(status) " + String(decoding: reply, as: UTF8.self))
                         #endif
                         throw Refusal(status: status)
                     }
@@ -1276,12 +1382,16 @@ import Foundation
             group.addTask { try await http.bytes(for: request, delegate: meter) }
             group.addTask {
                 try await Task.sleep(for: .seconds(2.2))
+                // The owner may have taken their notes back since the first one.
+                guard await self.maySend() else { throw CancellationError() }
                 return try await http.bytes(for: request, delegate: meter)
             }
             defer { group.cancelAll() }
             return try await group.next()!
         }
     }
+
+    private func maySend() -> Bool { !forget() }
 
     struct Refusal: Error {
         let status: Int
@@ -1301,14 +1411,34 @@ import Foundation
     /// Opens the connection before the first request needs it.
     private func warm() {
         guard here == nil else { return }
-        // NiuDive custom endpoint: OpenRouter's key check isn't asked.
-        guard CustomEndpoint.active == nil else { return }
+        // NiuDive custom endpoint: only its line is opened. No key and no question.
+        if let custom = endpoint {
+            guard let address = custom.completions else { return }
+            var hello = URLRequest(url: address, timeoutInterval: 8)
+            hello.httpMethod = "HEAD"
+            let http = http, sent = hello
+            Task.detached { _ = try? await http.data(for: sent) }
+            return
+        }
         var request = URLRequest(url: URL(string: "https://openrouter.ai/api/v1/key")!, timeoutInterval: 8)
         request.setValue("Bearer " + key, forHTTPHeaderField: "Authorization")
         let http = http
         Task.detached { _ = try? await http.data(for: request) }
     }
 }
+/// What carries a key or a picture goes to the address it names, or nowhere.
+/// A redirect could take both somewhere else.
+final class StraightOnly: NSObject, URLSessionTaskDelegate {
+    static let session: URLSession = {
+        let setup = URLSessionConfiguration.ephemeral
+        setup.timeoutIntervalForRequest = 20
+        setup.httpMaximumConnectionsPerHost = 4
+        return URLSession(configuration: setup, delegate: StraightOnly(), delegateQueue: nil)
+    }()
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest,
+                    completionHandler: @escaping @Sendable (URLRequest?) -> Void) { completionHandler(nil) }
+}
+
 /// Where a request's time goes, in development builds: connecting, sending the
 /// picture, or waiting for the model.
 final class Meter: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
@@ -1324,6 +1454,7 @@ final class Meter: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
 /// Holds back the first step until its owner has really finished talking.
 @MainActor final class Gate {
     private var state: Bool?
+    var passed: Bool { state == true }
     private var waiting = [CheckedContinuation<Bool, Never>]()
     init(open: Bool) { state = open ? true : nil }
     func pass() { end(true) }

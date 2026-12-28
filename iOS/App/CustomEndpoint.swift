@@ -14,9 +14,8 @@
 //   this iPhone (`PhoneEars`) instead, and nothing is sent to OpenRouter.
 // - No model list and no credit check: those are OpenRouter's own APIs. The
 //   one-tap test under Your AI › Advanced decides whether a model works.
-// - The request body is the same one OpenRouter gets, including its
-//   `provider` and `usage` fields. Endpoints that refuse unknown fields will
-//   answer 400 until that changes.
+// - The request has OpenAI's own fields only (`RouterSetup.options(outside:)`).
+//   Claude through TokenQiao needs the Messages format, so it doesn't work yet.
 import Foundation
 import Security
 import SwiftUI
@@ -28,6 +27,10 @@ struct CustomEndpoint: Codable, Equatable, Sendable {
     var base: String
     /// The model's name on that endpoint, such as `deepseek-chat`.
     var model: String
+
+    /// One the owner can fill in with a tap. The key is always theirs to paste.
+    struct Known: Identifiable, Sendable { let name, base, model: String; var id: String { base } }
+    static let known = [Known(name: "TokenQiao", base: "https://api.tokenqiao.com/v1", model: "gpt-6.1-sol")]
 
     /// `<base>/chat/completions`.
     var completions: URL? { URL(string: base + "/chat/completions") }
@@ -80,6 +83,7 @@ struct CustomEndpoint: Codable, Equatable, Sendable {
     /// it here and saves it in this endpoint's own Keychain item.
     static func adopt(_ endpoint: CustomEndpoint, key: String) -> Before {
         let before = Before(endpoint: saved, on: active != nil)
+        CustomVault.bind()
         store(endpoint, on: true)
         lock.withLock { staged = key.trimmingCharacters(in: .whitespacesAndNewlines) }
         return before
@@ -96,6 +100,7 @@ struct CustomEndpoint: Codable, Equatable, Sendable {
         let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
         return active != nil && lock.withLock { staged == key }
     }
+    fileprivate static var changing: Bool { lock.withLock { staged != nil } }
     fileprivate static func settle() { lock.withLock { staged = nil } }
 
     // MARK: Checking what the owner typed
@@ -134,11 +139,11 @@ struct CustomEndpoint: Codable, Equatable, Sendable {
         request.httpMethod = "POST"
         request.setValue("Bearer " + key.trimmingCharacters(in: .whitespacesAndNewlines), forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONSerialization.data(withJSONObject: [
-            "model": model, "messages": [["role": "user", "content": "Reply with OK."]], "max_tokens": 16, "stream": false,
-        ] as [String: Any])
+        var body: [String: Any] = ["model": model, "messages": [["role": "user", "content": "Reply with OK."]], "stream": false]
+        if model.range(of: #"(?:^|/)(?:gpt-|o\d)"#, options: .regularExpression) == nil { body["max_tokens"] = 16 }
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
         let reply: (Data, URLResponse)
-        do { reply = try await URLSession(configuration: .ephemeral).data(for: request) } catch {
+        do { reply = try await StraightOnly.session.data(for: request) } catch {
             throw GlideError(Self.unreachable)
         }
         let (data, response) = reply
@@ -175,6 +180,17 @@ struct CustomEndpoint: Codable, Equatable, Sendable {
     }
 }
 
+/// A key with the one address it is for, as it is kept.
+struct BoundKey: Codable, Equatable {
+    let base, key: String
+    /// Nil for any other address. A key from before this was kept on its own,
+    /// and belongs to the address that was saved then.
+    static func key(in data: Data, for base: String, changing: Bool) -> String? {
+        if let bound = try? JSONDecoder().decode(Self.self, from: data) { return bound.base == base ? bound.key : nil }
+        return changing ? nil : String(data: data, encoding: .utf8)
+    }
+}
+
 /// The custom endpoint's key. Its own Keychain item, apart from OpenRouter's,
 /// so neither replaces the other. It goes only to the endpoint's own address.
 enum CustomVault {
@@ -184,20 +200,34 @@ enum CustomVault {
          kSecAttrAccount as String: "key"]
     }
     static func read() -> String? {
+        guard let base = CustomEndpoint.active?.base, let data = stored() else { return nil }
+        return BoundKey.key(in: data, for: base, changing: CustomEndpoint.changing)
+    }
+    /// Before another address is chosen, an older key is tied to its own.
+    fileprivate static func bind() {
+        guard let base = CustomEndpoint.saved?.base, let data = stored(), (try? JSONDecoder().decode(BoundKey.self, from: data)) == nil,
+              let key = String(data: data, encoding: .utf8) else { return }
+        _ = store(BoundKey(base: base, key: key))
+    }
+    private static func stored() -> Data? {
         var q = query
         q[kSecReturnData as String] = true
         var item: CFTypeRef?
         guard SecItemCopyMatching(q as CFDictionary, &item) == errSecSuccess, let data = item as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
+        return data
+    }
+    private static func store(_ bound: BoundKey) -> Bool {
+        guard let data = try? JSONEncoder().encode(bound) else { return false }
+        let fields: [String: Any] = [kSecValueData as String: data,
+                                     kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly]
+        var status = SecItemUpdate(query as CFDictionary, fields as CFDictionary)
+        if status == errSecItemNotFound { status = SecItemAdd(query.merging(fields) { _, new in new } as CFDictionary, nil) }
+        return status == errSecSuccess
     }
     static func write(_ key: String) throws {
         let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
         guard CustomEndpoint.fits(key: key) else { throw GlideError.account("That key is empty or too long.") }
-        let fields: [String: Any] = [kSecValueData as String: Data(key.utf8),
-                                     kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly]
-        var status = SecItemUpdate(query as CFDictionary, fields as CFDictionary)
-        if status == errSecItemNotFound { status = SecItemAdd(query.merging(fields) { _, new in new } as CFDictionary, nil) }
-        guard status == errSecSuccess else { throw GlideError.account("Unlock your phone to save the key.") }
+        guard let base = CustomEndpoint.active?.base, store(BoundKey(base: base, key: key)) else { throw GlideError.account("Unlock your phone to save the key.") }
         CustomEndpoint.settle()
     }
     static func clear() throws {
@@ -223,6 +253,14 @@ struct CustomEndpointPage: View {
         ChoicePage(title: "Custom endpoint") {
             FlightTitle(title: "Custom endpoint (OpenAI-compatible)",
                         words: "A provider’s own API, such as DeepSeek, Kimi or GLM, or a relay with its own key. Experimental.")
+            FlightSection(footer: "Fills in the address and a model. Paste your own key below.") {
+                ForEach(CustomEndpoint.known) { one in
+                    Button { base = one.base; model = one.model; trouble = nil } label: {
+                        FlightRow(title: LocalizedStringKey(one.name), note: LocalizedStringKey(one.model), icon: base == one.base ? "checkmark.circle.fill" : "arrow.triangle.branch")
+                    }
+                    .buttonStyle(RowButton()).accessibilityIdentifier("custom.known." + one.name.lowercased())
+                }
+            }
             FlightSection(title: "Base URL", footer: "Up to the version, such as https://api.deepseek.com/v1. Requests go to …/chat/completions.") {
                 field("https://api.example.com/v1", text: $base, id: "custom.base")
             }

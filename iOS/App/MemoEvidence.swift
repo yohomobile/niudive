@@ -31,6 +31,8 @@ import Foundation
 
     private struct Candidate {
         let entry: MemoEntry
+        /// The same without its secrets. Only this is read or said.
+        let clean: MemoEntry
         let page: Int
         let text: String
         let score: Int
@@ -94,12 +96,12 @@ import Foundation
                 pages.append(request)
                 for row in result.memories where seen.insert(row.id).inserted {
                     guard !row.stale, !row.disputed, row.state != "unknown",
-                          MemoVoiceIntent.safeForPlayback(row), !MemoReader.isDirective(row.title + " " + row.content) else { continue }
-                    let text = MemoEvidence.excerpt(row, terms: weights)
+                          let open = MemoPrivacy.playable(row), let clean = MemoReader.inert(open) else { continue }
+                    let text = MemoEvidence.excerpt(clean, terms: weights)
                     guard !text.isEmpty else { incomplete = true; continue }
                     let body = (row.title + " " + text).lowercased()
                     let score = weights.reduce(0) { $0 + (body.contains($1.0) ? $1.1 : 0) }
-                    choices.append(Candidate(entry: row, page: index, text: text, score: score))
+                    choices.append(Candidate(entry: row, clean: clean, page: index, text: text, score: score))
                 }
                 return result.nextCursor
             }
@@ -114,12 +116,12 @@ import Foundation
             // For an unambiguous, short scalar or preference, a single
             // fresh tool result is enough. No inference on this route.
             if !firstQuery.isEmpty, cursor == nil, !incomplete {
-                if let agenda = Self.agenda(question, prior: prior, entries: choices.map(\.entry)) { return agenda }
-                if choices.count == 1, let row = choices.first?.entry, row.kind == "note",
+                if let agenda = Self.agenda(question, prior: prior, entries: choices.map(\.clean)) { return agenda }
+                if choices.count == 1, let row = choices.first?.clean, row.kind == "note",
                    Self.directAnswer(topic: hint, row: row, question: question) { return (row.content, 1) }
             }
             if let topic, !firstQuery.isEmpty, cursor == nil, !incomplete {
-                let direct = MemoVoiceIntent.relevant(choices.map(\.entry), to: topic)
+                let direct = MemoVoiceIntent.relevant(choices.map(\.clean), to: topic)
                 if direct.count == 1, let row = direct.first,
                    Self.directAnswer(topic: topic, row: row, question: question) {
                     try check()
@@ -163,7 +165,7 @@ import Foundation
                 let unavailable = zh ? "这台设备暂时无法理解这条记忆问题。请在资料库核对记录。" :
                     "On-device reasoning is unavailable. You can check this in Library."
                 guard let topic, !topic.isEmpty else { return (unavailable, 0) }
-                let matches = MemoVoiceIntent.relevant(choices.map(\.entry), to: topic)
+                let matches = MemoVoiceIntent.relevant(choices.map(\.clean), to: topic)
                 guard matches.count == 1, let first = matches.first,
                       let only = choices.first(where: { $0.entry.id == first.id }) else { return (unavailable, 0) }
                 sources = [only]
@@ -250,5 +252,19 @@ import Foundation
             return score($0) < score($1)
         }
         return best.map { row.title + "\n" + $0 } ?? ""
+    }
+}
+
+extension MemoReader {
+    /// The note without sentences that try to give orders. Nil if its title does.
+    static func inert(_ entry: MemoEntry) -> MemoEntry? {
+        guard !isDirective(entry.title) else { return nil }
+        guard isDirective(entry.title + " " + entry.content) else { return entry }
+        var copy = entry
+        copy.content = entry.content.components(separatedBy: .newlines).map { line in
+            line.replacingOccurrences(of: #"([。！？!?；;]|\.\s)"#, with: "$1\n", options: .regularExpression)
+                .components(separatedBy: .newlines).filter { !isDirective($0) }.joined()
+        }.filter { !$0.isEmpty }.joined(separator: "\n")
+        return copy.content.isEmpty || isDirective(copy.content.split(whereSeparator: \.isWhitespace).joined(separator: " ")) ? nil : copy
     }
 }

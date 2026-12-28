@@ -15,6 +15,7 @@ struct NiuMemoPage: View {
     @State private var callPreferencesEnabled = false
     @State private var hasCallDraft = false
     @State private var localChoices = false
+    @State private var callNotesEnabled = false
     @State private var diagnostic: String?
     @State private var seatPreview: String?
     @State private var onlyPersonal = false
@@ -196,7 +197,7 @@ struct NiuMemoPage: View {
         VStack(alignment: .leading, spacing: 16) {
             FlightSection(footer: "Works in every call mode. Changing workspaces or reauthorizing turns this off.") {
                 callSwitch("Use NiuMemo during calls", icon: "books.vertical", id: "memo.call.enabled", value: callMemoryEnabled) {
-                    setCallMemory($0, sharePreferences: false)
+                    setCallMemory($0, sharePreferences: false, notes: false)
                 }
                 FlightRow(title: "Speech language", icon: "waveform") {
                     Picker("Speech language", selection: $speechLanguage) {
@@ -242,6 +243,13 @@ struct NiuMemoPage: View {
                     : "Share a relevant seat or coffee preference with your selected AI, which may be a remote provider.") {
                     callSwitch("Use preferences for tasks", icon: "wand.and.stars", id: "memo.call.preferences", value: callPreferencesEnabled) {
                         setCallMemory(true, sharePreferences: $0)
+                    }
+                }
+                if brain == .mix {
+                    FlightSection(footer: "For tasks such as “book the Tokyo hotel from last time”, your AI’s provider gets up to five short notes per request, without health, money or contact details. It can have your name, email, phone or address typed on a page without being told them, but it sees the screen afterwards. NiuDive asks first unless you mentioned them.") {
+                        callSwitch("Let your AI use my notes", icon: "text.book.closed", id: "memo.call.notes", value: callNotesEnabled) {
+                            setCallMemory(true, sharePreferences: callPreferencesEnabled, notes: $0)
+                        }
                     }
                 }
             }
@@ -496,15 +504,17 @@ struct NiuMemoPage: View {
         callPreferencesEnabled = callMemoryEnabled && client.sharePreferences
         seatPreview = nil
         localChoices = callMemoryEnabled && client.localChoices
+        callNotesEnabled = callMemoryEnabled && client.shareNotes
         diagnostic = callMemoryEnabled ? client.lastTurnDiagnostic : nil
         if !client.canPersonal { onlyPersonal = false }
         hasCallDraft = callMemoryEnabled && client.canWrite && client.pendingCallDraft != nil
     }
 
-    private func setCallMemory(_ enabled: Bool, sharePreferences: Bool, choices: Bool? = nil) {
+    private func setCallMemory(_ enabled: Bool, sharePreferences: Bool, choices: Bool? = nil, notes: Bool? = nil) {
         guard !blocked, scene == .active, !accountBusy, let workspace else { return }
         do {
-            try client.setCallMemory(enabled, in: workspace, sharePreferences: sharePreferences, localChoices: choices ?? localChoices)
+            try client.setCallMemory(enabled, in: workspace, sharePreferences: sharePreferences, localChoices: choices ?? localChoices,
+                                     shareNotes: notes ?? callNotesEnabled)
             problem = nil
         } catch {
             problem = error.localizedDescription

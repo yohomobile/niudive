@@ -256,7 +256,7 @@ struct MindTrail {
     static func reads(_ words: String) -> Whole {
         let plain = words.lowercased().filter { $0.isLetter || $0 == " " }.split(separator: " ").joined(separator: " ")
         if ["hang up", "end the call", "end call", "stop the call", "goodbye", "bye", "bye bye", "stop listening", "stop mobile dive"].contains(plain) { return .hangUp }
-        let stops = ["stop", "stop it", "stop that", "no stop", "no no", "cancel", "cancel that", "never mind", "nevermind", "forget it"]
+        let stops = StopWords.english
         if stops.contains(plain) { return .stop }
         // "Tap on the letter A. No, stop."
         let last = words.split { ".!?".contains($0) }.last { $0.contains(where: \.isLetter) }.map { OwnerWords.plain(String($0)).joined(separator: " ") } ?? ""

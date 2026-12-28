@@ -122,7 +122,8 @@ enum MemoVoiceIntent: Equatable {
             return .preference(chinese(lower) ? "机票 座位" : "flight seat")
         }
         if matches(lower, bookingAction), hasTopic(hotels, in: lower, words: words) {
-            return .preference(chinese(lower) ? "酒店" : "hotel")
+            let place = focus(question).first { chinese($0) == chinese(lower) }
+            return .preference(bounded([chinese(lower) ? "酒店" : "hotel", place].compactMap { $0 }))
         }
         if matches(lower, usualAction) {
             let topics = preferences.filter { hasTopic($0, in: lower, words: words) }
@@ -150,7 +151,7 @@ enum MemoVoiceIntent: Equatable {
         return !containsSensitive(entry.content.split(whereSeparator: \.isWhitespace).joined(separator: " "))
     }
 
-    private static func containsSensitive(_ text: String) -> Bool {
+    static func containsSensitive(_ text: String) -> Bool {
         let lower = normalized(text)
         return matches(lower, sensitivePatterns)
     }
@@ -161,7 +162,7 @@ enum MemoVoiceIntent: Equatable {
 
     static func reply(_ found: [MemoEntry], question: String, focus: String? = nil) -> String {
         let zh = chinese(question)
-        guard let item = found.first(where: safeForPlayback) else {
+        guard let item = found.lazy.compactMap(MemoPrivacy.playable).first else {
             return zh ? "没查到匹配的已批准记忆。" : "No approved memory matched your search."
         }
         var sentences: [String] = []
@@ -212,7 +213,7 @@ enum MemoVoiceIntent: Equatable {
         for entry in entries {
             let title = entry.title.split(whereSeparator: \.isWhitespace).joined(separator: " ")
             guard !entry.stale, !entry.disputed, !title.isEmpty, title.count <= 60,
-                  safeForPlayback(entry), seen.insert(normalized(title)).inserted else { continue }
+                  MemoPrivacy.playable(entry) != nil, seen.insert(normalized(title)).inserted else { continue }
             titles.append(title)
             if titles.count == 3 { break }
         }

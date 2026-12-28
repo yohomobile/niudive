@@ -71,6 +71,10 @@ import AVFAudio
     private var capture:PhoneCapture?
     private var session:(any PhoneCall)?
     private var callMemo: MemoConversation?
+    /// While the owner has it stopped, `deliver` lets nothing through.
+    private let latch=StopLatch()
+    private let gate=SpendGate(),pages=SpendReader()
+    private var deaf:Bool {voice.deaf}
     @Published private(set) var memoryStatus = ""
     @Published private(set) var localAnswer: String?
     var nativeConversation: Bool { (session as? PhoneSession)?.localVoice != nil }
@@ -119,7 +123,7 @@ import AVFAudio
     }
     private func dial()->any PhoneCall {
         switch brain {
-        case .skydive:return PhoneSession(callMemory: callMemo)
+        case .skydive:return PhoneSession(callMemory: callMemo, latch: latch)
         case .mix:return RouterCall(setup:.saved)
         case .phone:
             MindLog.began("\(FlightReport.heading(nil)) · \(FlightReport.device) · \(PhoneMind.shared.facts) · \(MindLog.vitals())")
@@ -182,25 +186,53 @@ import AVFAudio
         goBack()
     }
     private func choose(_ id:UUID,_ yes:Bool){
-        guard phase == .live,ask?.id==id else {return}
-        session?.answer(id,yes)
+        guard phase == .live,let question=ask,question.id==id else {return}
         askedAt=now
         voice.stop()
         ask=nil
         desk.withdraw()
+        guard gate.answer(id,yes) else {
+            session?.answer(id,yes)
+            return
+        }
+        // Skydive plans on its own, so it is told. `RouterCall` waits for this by itself.
+        guard !latch.stopped,let rtc=session as? PhoneSession else {return}
+        let zh=MemoVoiceIntent.chinese(question.text)
+        _=rtc.say(yes ? (zh ? "我同意。现在点“\(gate.button)”。":"Yes. Tap “\(gate.button)” now.")
+                      : (zh ? "我不同意。不要点“\(gate.button)”，停在这里。":"No. Don’t tap “\(gate.button)”. Stop here."))
     }
     @discardableResult func reply(_ words:String)->Bool {
         guard phase == .live else { return false }
         if let route = (session as? PhoneSession)?.localVoice {
-            guard ask == nil else { return false }
+            guard ask == nil || StopWords.stops(words) else { return false }
             voice.stop()
             return route.accept(words, typed: true)
+        }
+        // Without call memory the app hears nothing itself, so typed words are all it has.
+        if session is PhoneSession {
+            gate.hear(words)
+            if StopWords.stops(words) {halt(typed:words);return true}
         }
         guard session?.say(words)==true else {return false}
         askedAt=now
         voice.stop()
         goBack()
         return true
+    }
+    /// A typed stop when only Skydive hears the owner. What was planned is void,
+    /// and nothing moves while Skydive takes it in. It can't last, because the
+    /// owner's next spoken request wouldn't reach this app to end it.
+    private func halt(typed words:String){
+        let id=ticket
+        latch.stop();gate.stop()
+        (session as? PhoneSession)?.fence()
+        _=session?.say(words)
+        askedAt=now
+        voice.stop()
+        Task {
+            try? await Task.sleep(for:.seconds(4))
+            if ticket==id {latch.release()}
+        }
     }
     /// Back to where Skydive was working, once the owner has answered here.
     private func goBack(){
@@ -645,6 +677,7 @@ import AVFAudio
         throw FlightFault.panelOpen
     }
     private func present(_ id:UUID,fromControl:Bool=false){
+        latch.release()
         let memory = MemoConversation(client: .shared)
         callMemo = memory.enabled ? memory : nil
         callMemo?.prepare()
@@ -770,6 +803,22 @@ import AVFAudio
                 guard let self, rtc?.awaitingReply == true, let at = self.phoneQuestionAt else { return false }
                 return self.now - at < 60
             }
+            route.stopped = { [weak self, weak rtc] words in
+                guard let self, let rtc, self.session === rtc, self.ticket == id else { return }
+                self.askedAt = self.now
+                self.phoneQuestionAt = nil
+                if let ask = self.ask { self.choose(ask.id, false) }
+                self.gate.stop()
+                self.voice.stop()
+                // What was planned already is void. Skydive is told, so that it plans no more.
+                rtc.fence()
+                _ = rtc.say(MemoVoiceIntent.chinese(words) ? "停止操作，等我说继续。" : "Stop. Do nothing until I say continue.")
+                var stage = CallStage()
+                stage.begin("", at: Date())
+                stage.turn(.stopped, "", at: Date())
+                self.activity.show(stage)
+            }
+            route.said = { [weak self] words in self?.gate.hear(words) }
             route.heard = { [weak self] in
                 guard let self else { return }
                 self.askedAt = self.now
@@ -811,8 +860,16 @@ import AVFAudio
                 self.finish(.session("Voice input stopped. Check the speech language in Library before calling again."), code: "voice-unavailable")
             }
         }
+        gate.onClosed={ [weak self] request in
+            guard let self,self.ask?.id==request.id else {return}
+            self.ask=nil
+            self.desk.withdraw()
+        }
         if let router = service as? RouterCall {
+            router.spending = gate
             router.memory = callMemo
+            _ = callMemo?.prefetch { _ in }
+            router.latch = latch
             router.onMemorySpeech = { [weak self, weak router] line in
                 guard let self, let router, self.session === router, self.ready(id),
                       self.ask == nil, !Task.isCancelled else { return }
@@ -835,7 +892,11 @@ import AVFAudio
             case .review:self.notices.issue("Skydive skipped a step it isn’t allowed to take. Tell it what to do instead.")
             }
         }
-        service.onFrame={ [weak self] in if self?.ticket==id {self?.frames+=1} }
+        service.onFrame={ [weak self] in
+            guard let self,self.ticket==id else {return}
+            self.frames+=1
+            self.pages.saw(self.capture?.latestFrame)
+        }
         (service as? RouterCall)?.controls={ [weak self] in await self?.driver?.controls() }
         (service as? RouterCall)?.onStage={ [weak self] in if self?.ticket==id {self?.activity.show($0)} }
         service.onError={ [weak self,weak service] reason in
@@ -843,13 +904,10 @@ import AVFAudio
         }
         service.onHangup={ [weak self] in if self?.ticket==id {self?.finish(nil,code:"hangup")} }
         service.onAsk={ [weak self] request in
-            guard let self,self.ticket==id,self.phase == .live else {return false}
-            (self.session as? PhoneSession)?.localVoice?.interrupt()
-            if self.voice.readingMemory { self.voice.stop() }
-            self.ask=request
-            self.speak("Is this OK? "+request.text)
-            if self.app.applicationState != .active,await !self.desk.show(request) {await self.comeForward()}
-            return self.ticket==id
+            guard let self else {return false}
+            // One question at a time. The one it replaces wasn't allowed.
+            if let own=self.gate.pending {self.gate.answer(own.id,false)}
+            return await self.put(request,id)
         }
         service.onAsked={ [weak self] request in
             guard let self,self.ask?.id==request.id || self.ask==nil else {return}
@@ -863,6 +921,16 @@ import AVFAudio
             guard let self else {throw CancellationError()}
             return try await self.deliver(action,id:id)
         }
+    }
+    /// Only a tap on the screen or the notification answers.
+    private func put(_ request:OwnerAsk,_ id:UUID) async->Bool {
+        guard ticket==id,phase == .live else {return false}
+        (session as? PhoneSession)?.localVoice?.interrupt()
+        if voice.readingMemory { voice.stop() }
+        ask=request
+        speak("Is this OK? "+request.text)
+        if app.applicationState != .active,await !desk.show(request) {await comeForward()}
+        return ticket==id
     }
     /// Seconds before each try. The first is at once, so a short drop goes unnoticed.
     private static let pauses=[0.0,1,2,4,8]
@@ -882,7 +950,7 @@ import AVFAudio
         askedAt=max(askedAt,service.busyAt)
         lineUp = .infinity
         link?.mark("rejoin",note:code)
-        ask=nil;desk.withdraw()
+        ask=nil;desk.withdraw();gate.withdraw()
         let next=dial()
         next.resume(after:service)
         service.close()
@@ -1101,6 +1169,50 @@ import AVFAudio
 
     private func deliver(_ command:Gesture,id:UUID) async throws ->Bool {
         guard ticket==id else {return false}
+        // Nothing moves that the owner couldn't stop: not while half a "stop"
+        // is being heard, nor while the microphone is off for a private answer.
+        let seen=revision,patience=now+8
+        while deaf || (latch.blocks && !latch.stopped),now<patience {
+            try await Task.sleep(for:.milliseconds(20))
+            try check(id)
+        }
+        guard !latch.blocks else {return refuse("stopped by the owner")}
+        var spends=false
+        let point=command.touch
+        if point != nil || command.submits,var picture=capture?.latestFrame {
+            func read(_ image:CGImage) async ->String? {
+                guard let point else {return await pages.submits(on:image,holding:gate.holding)}
+                return await pages.button(at:point,on:image,holding:gate.holding)
+            }
+            func same(_ old:CGImage,_ new:CGImage)->Bool {point.map {pages.same(old,new,at:$0)} ?? pages.still(old,new)}
+            var button=await read(picture),looks=1
+            try check(id)
+            // Something else may have come under the finger meanwhile.
+            while let newer=capture?.latestFrame,!same(picture,newer) {
+                guard looks<4 else {return refuse("the screen keeps changing there")}
+                looks+=1
+                picture=newer
+                button=await read(picture)
+                try check(id)
+            }
+            if let button,!command.drags || SpendWords.slides(button) {
+                spends=true
+                switch gate.judge(button) {
+                case .go:break
+                case .ask(let request):
+                    Task {
+                        if await !put(request,id) {gate.answer(request.id,false)}
+                        try? await Task.sleep(for:.seconds(SpendGate.patience+1))
+                        // Nobody answered. Reading this closes the question.
+                        if ticket==id {_=gate.waiting}
+                    }
+                    return refuse("asks the owner before “\(button)”")
+                case .waiting:return refuse("waits for the owner’s answer")
+                case .no:return refuse("the owner said no")
+                }
+            }
+        }
+        guard revision==seen || command.navigation else {return refuse("another app came to the front")}
         // An app too busy to say it is in front holds up the taps. Leaving it is
         // safe wherever the phone is, and often the only way on.
         func open()->Bool {command.navigation ? mediaReady(id):ready(id)}
@@ -1129,7 +1241,10 @@ import AVFAudio
         // again here cost up to 0.95 s in front of a tap on a heavy web page.
         let deadline=origin+(command.navigation ? 4.5:1.55)
         guard now<deadline,open(),revision==view,service.alive else {return refuse("late \(now>=deadline), ready \(open()), other app in front \(revision != view)")}
+        guard !latch.blocks else {return refuse("stopped by the owner")}
         if command.navigation {arriving=deadline}
+        // Used even if it isn't certain that the tap arrived. Better asked twice than paid twice.
+        if spends {gate.used()}
         let sent=await driver.issue(command,app:requested,before:deadline)
         try check(id)
         guard sent == .sent else {arriving=0;return refuse("iOS controls answered \(sent)")}
@@ -1170,6 +1285,7 @@ import AVFAudio
         }
         callMemo?.end()
         callMemo = nil
+        gate.reset();pages.close()
         localAnswer = nil
         phoneQuestionAt = nil
         memoryStatus = ""

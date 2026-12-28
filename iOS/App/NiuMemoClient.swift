@@ -10,7 +10,7 @@ struct MemoWorkspace: Decodable, Identifiable, Hashable {
 struct MemoEntry: Decodable, Identifiable, Hashable {
     let id: UUID
     let title: String
-    let content: String
+    var content: String
     let stale: Bool
     let disputed: Bool
     var version: Int?
@@ -127,13 +127,16 @@ enum MemoProposalReceipt { case pending, duplicate, needsReview }
     var callWorkspaceID: UUID? { callID == nil ? nil : tokens?.selectedWorkspaceID }
     var sharePreferences: Bool { callID != nil && tokens?.sharePreferences == true }
 
-    func setCallMemory(_ enabled: Bool, in workspace: MemoWorkspace, sharePreferences: Bool = false, localChoices: Bool = false) throws {
+    var shareNotes: Bool { callID != nil && tokens?.shareNotes == true }
+
+    func setCallMemory(_ enabled: Bool, in workspace: MemoWorkspace, sharePreferences: Bool = false, localChoices: Bool = false, shareNotes: Bool = false) throws {
         guard !connecting, !revoking, var saved = tokens, saved.selectedWorkspaceID == workspace.id
         else { throw MemoError.disconnected }
-        if enabled == (callID != nil), self.sharePreferences == (enabled && sharePreferences), self.localChoices == (enabled && localChoices) { return }
+        if enabled == (callID != nil), self.sharePreferences == (enabled && sharePreferences), self.localChoices == (enabled && localChoices), self.shareNotes == (enabled && shareNotes) { return }
         saved.callMemoryID = enabled ? UUID() : nil
         saved.sharePreferences = enabled && sharePreferences
         saved.localChoices = enabled && localChoices
+        saved.shareNotes = enabled && shareNotes
         try store.write(saved)
         if enabled, let id = saved.callMemoryID, var draft = callDraft, draft.id == callID {
             draft.id = id
@@ -167,6 +170,7 @@ enum MemoProposalReceipt { case pending, duplicate, needsReview }
         saved.callMemoryID = nil
         saved.sharePreferences = nil
         saved.localChoices = nil
+        saved.shareNotes = nil
         try store.write(saved)
         callDraft = nil
         tokens = saved
@@ -280,6 +284,7 @@ enum MemoProposalReceipt { case pending, duplicate, needsReview }
                 next.callMemoryID = tokens?.callMemoryID
                 next.sharePreferences = tokens?.sharePreferences
                 next.localChoices = tokens?.localChoices
+                next.shareNotes = tokens?.shareNotes
                 try await save(next)
                 return next
             } catch MemoError.disconnected {

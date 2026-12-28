@@ -16,6 +16,8 @@ struct MemoTokens: Codable {
     // Fresh opt-in per grant and workspace. A new ID also invalidates pending turns.
     var callMemoryID: UUID?
     var sharePreferences: Bool?
+    /// A few notes may go to the model that runs the phone.
+    var shareNotes: Bool?
 
     var clientID: String {
         if personalClient == true { return MemoAuthorization.personalClientID }
