@@ -149,7 +149,10 @@ import AVFAudio
     func foreground(){
         controls.publish()
         // The owner may be here to answer. The call goes on until they stop it.
-        if phase == .live {voice.begin(systemSpeech:capture?.systemSpeech ?? false)}
+        if phase == .live {
+            capture?.recoverPlayback()
+            voice.begin(systemSpeech:capture?.systemSpeech ?? false)
+        }
         guard phase == .idle,!signingIn else {return}
         account.restoreIfNeeded();signedIn=connected
         if let fault,fault.awaitsReturn,!(fault == .panelOpen && tries>2) {again(fault)}

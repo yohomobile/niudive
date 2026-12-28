@@ -4,6 +4,7 @@ import Observation
 
 @MainActor @Observable private final class MemoPlayback: NSObject, AVSpeechSynthesizerDelegate {
     var current: AVSpeechUtterance?
+    var mandarin: UUID?
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         Task { @MainActor in
             if current === utterance { current = nil }
@@ -13,7 +14,9 @@ import Observation
 
 @MainActor enum MemoSpeech {
     private static let playback = MemoPlayback()
-    static var speaking: Bool { playback.current != nil }
+    private static let mandarin = MandarinPlayback()
+    private static var synthesis: Task<Void, Never>?
+    static var speaking: Bool { playback.current != nil || playback.mandarin != nil }
     private static let speaker: AVSpeechSynthesizer = {
         let voice = AVSpeechSynthesizer()
         voice.usesApplicationAudioSession = false
@@ -23,6 +26,10 @@ import Observation
 
     static func stop() {
         guard speaking else { return }
+        synthesis?.cancel()
+        synthesis = nil
+        playback.mandarin = nil
+        mandarin.stop()
         playback.current = nil
         speaker.stopSpeaking(at: .immediate)
     }
@@ -38,6 +45,29 @@ import Observation
             text = zh ? "近期记忆有：" + titles.joined(separator: "、") : "Recent memories include " + titles.joined(separator: ", ")
         }
         stop()
+        if MemoVoiceIntent.chinese(text) {
+            let id = UUID()
+            playback.mandarin = id
+            synthesis = Task {
+                let voice = BetterVoice.shared
+                let available = voice.reads("zh")
+                let sounds = await voice.sounds(for: text, language: "zh")
+                guard !Task.isCancelled, playback.mandarin == id else { return }
+                synthesis = nil
+                if let sounds, mandarin.play(sounds, ended: { playback.mandarin = nil }) {
+                    voice.usedMandarinPack(fallback: nil)
+                } else {
+                    playback.mandarin = nil
+                    voice.usedMandarinPack(fallback: sounds != nil ? .playback : available ? .synthesis : .unavailable)
+                    speakWithSystem(text)
+                }
+            }
+            return
+        }
+        speakWithSystem(text)
+    }
+
+    private static func speakWithSystem(_ text: String) {
         let line = AVSpeechUtterance(string: text)
         if MemoVoiceIntent.chinese(text) {
             line.voice = AVSpeechSynthesisVoice(language: "zh-CN")

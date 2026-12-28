@@ -14,8 +14,8 @@ public actor MandarinVoice {
     }
 
     private let folder: URL
-    private var speaker = Speaker.zm009
     private var frontend: Frontend?
+    private var initialized = false
     private var warmed = Set<Speaker>()
     private lazy var manager = KokoroAneManager(
         variant: .mandarin,
@@ -29,29 +29,30 @@ public actor MandarinVoice {
     /// `folder` is the voice storage root passed to `MandarinVoiceFiles`.
     public init(_ folder: URL) { self.folder = folder }
 
-    /// Applies to the next reply. Both packs are installed with the Mandarin model.
-    public func setSpeaker(_ speaker: Speaker) { self.speaker = speaker }
-
-    public func load() async throws {
-        _ = try await prepare(speaker)
+    public func load(speaker: Speaker = .zm009) async throws {
+        guard !warmed.contains(speaker) else { return }
+        let frontend = try await prepare()
+        let samples = try await synthesize("你好。", with: speaker, using: frontend)
+        guard !samples.isEmpty else { throw CocoaError(.fileReadCorruptFile) }
+        warmed.insert(speaker)
     }
 
     /// A caller that stops speaking cancels its task. Any completed buffers are
     /// discarded if synthesis is interrupted before the final sentence.
-    public func sentenceSounds(for text: String) async throws -> [[Float]] {
+    public func sentenceSounds(for text: String, speaker: Speaker = .zm009) async throws -> [[Float]] {
         let sentences = Self.sentences(in: text)
         guard !sentences.isEmpty else { return [] }
-        let speaker = self.speaker
-        let frontend = try await prepare(speaker)
+        let frontend = try await prepare()
         var buffers = [[Float]]()
         for sentence in sentences {
             let samples = try await synthesize(sentence, with: speaker, using: frontend)
             if !samples.isEmpty { buffers.append(samples) }
         }
+        if !buffers.isEmpty { warmed.insert(speaker) }
         return buffers
     }
 
-    private func prepare(_ speaker: Speaker) async throws -> Frontend {
+    private func prepare() async throws -> Frontend {
         try Task.checkCancellation()
         let frontend: Frontend
         if let existing = self.frontend {
@@ -59,13 +60,12 @@ public actor MandarinVoice {
         } else {
             guard MandarinVoiceFiles.verified(in: folder) else { throw CocoaError(.fileReadCorruptFile) }
             frontend = try makeFrontend()
+            self.frontend = frontend
         }
-        if !warmed.contains(speaker) {
+        if !initialized {
             try await manager.initialize()
-            _ = try await synthesize("你好。", with: speaker, using: frontend)
-            warmed.insert(speaker)
+            initialized = true
         }
-        self.frontend = frontend
         return frontend
     }
 

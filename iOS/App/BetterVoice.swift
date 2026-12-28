@@ -4,6 +4,15 @@ import Observation
 import DiveVoice
 #endif
 
+enum MandarinTimbre: String, CaseIterable {
+    case male, female
+
+    var title: String { self == .male ? "Male" : "Female" }
+    #if canImport(DiveVoice)
+    var speaker: MandarinVoice.Speaker { self == .male ? .zm009 : .zf001 }
+    #endif
+}
+
 /// Downloads the on-device voices when spoken replies are turned on.
 /// The phone's own voice speaks while a voice pack is unavailable.
 @MainActor @Observable final class BetterVoice {
@@ -12,11 +21,31 @@ import DiveVoice
     private(set) var state = State.none
     /// The Mandarin pack, offered to everyone from Settings.
     private(set) var mandarinState = State.none
+    enum MandarinFallback {
+        case unavailable, synthesis, playback
+
+        var description: String {
+            switch self {
+            case .unavailable: "The Mandarin voice pack was unavailable."
+            case .synthesis: "The Mandarin voice pack couldn’t generate audio."
+            case .playback: "iOS didn’t allow playback from the voice pack."
+            }
+        }
+    }
     /// The last route chosen in this process. No utterance or history.
-    enum MandarinRoute { case pack, system }
+    enum MandarinRoute { case pack, system(MandarinFallback) }
     private(set) var lastMandarinRoute: MandarinRoute?
-    func usedMandarinPack(_ usedPack: Bool) {
-        lastMandarinRoute = usedPack ? .pack : .system
+    private(set) var mandarinTimbre = MandarinTimbre(rawValue: UserDefaults.standard.string(forKey: "flight.mandarinTimbre") ?? "") ?? .male
+    private var warmedMandarin = Set<MandarinTimbre>()
+    var mandarinPrepared: Bool { mandarinState == .ready && warmedMandarin.contains(mandarinTimbre) }
+    func selectMandarin(_ timbre: MandarinTimbre) {
+        guard mandarinTimbre != timbre else { return }
+        mandarinTimbre = timbre
+        UserDefaults.standard.set(timbre.rawValue, forKey: "flight.mandarinTimbre")
+        warm("zh")
+    }
+    func usedMandarinPack(fallback: MandarinFallback?) {
+        lastMandarinRoute = fallback.map(MandarinRoute.system) ?? .pack
     }
     /// False once it has taken the app down on this phone.
     @ObservationIgnored private var trusted = UserDefaults.standard.object(forKey: SpeechChoice.better) as? Bool ?? true
@@ -27,6 +56,7 @@ import DiveVoice
     @ObservationIgnored private lazy var trying = folder.appending(path: "trying")
     @ObservationIgnored private lazy var tryingMandarin = folder.appending(path: "trying-mandarin")
     @ObservationIgnored private lazy var voice = ReplyVoice(folder)
+    @ObservationIgnored private var warmingMandarin = Set<MandarinTimbre>()
     private static let mandarinTrustKey = SpeechChoice.better + ".mandarin"
     @ObservationIgnored private var mandarinTrusted = UserDefaults.standard.object(forKey: BetterVoice.mandarinTrustKey) as? Bool ?? true
     @ObservationIgnored private var voiceBusy = false
@@ -98,7 +128,35 @@ import DiveVoice
     }
     private func warm(_ language: String) {
         guard reads(language) else { return }
+        if language == "zh" {
+            let timbre = mandarinTimbre
+            guard !warmedMandarin.contains(timbre), warmingMandarin.insert(timbre).inserted else { return }
+            Task {
+                await claimVoice()
+                defer {
+                    warmingMandarin.remove(timbre)
+                    releaseVoice()
+                }
+                guard reads("zh") else { return }
+                if warmedMandarin.contains(timbre) { return }
+                do {
+                    try await withMandarinMarker { try await voice.load(language: "zh", speaker: timbre.speaker) }
+                    warmedMandarin.insert(timbre)
+                } catch {
+                    if !Task.isCancelled { mandarinState = .failed }
+                }
+            }
+            return
+        }
         Task { _ = await sounds(for: "", language: language) }
+    }
+
+    private func withMandarinMarker<T>(_ work: () async throws -> T) async throws -> T {
+        guard FileManager.default.createFile(atPath: tryingMandarin.path, contents: nil) else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        defer { try? FileManager.default.removeItem(at: tryingMandarin) }
+        return try await work()
     }
     /// Give each engine an exclusive turn so a crash leaves only its marker.
     private func claimVoice() async {
@@ -117,25 +175,29 @@ import DiveVoice
     }
     /// One buffer per Mandarin sentence, or one buffer for other voices.
     /// Nil when the phone's own voice should speak instead.
-    func sounds(for text: String, language: String) async -> [[Float]]? {
+    func sounds(for text: String, language: String, timbre: MandarinTimbre? = nil) async -> [[Float]]? {
         guard reads(language) else { return nil }
+        let timbre = timbre ?? mandarinTimbre
         await claimVoice()
         defer { releaseVoice() }
         guard !Task.isCancelled, reads(language) else { return nil }
-        let marker = language == "zh" ? tryingMandarin : trying
-        let marked = FileManager.default.createFile(atPath: marker.path, contents: nil)
-        guard language != "zh" || marked else { return nil }
-        defer { try? FileManager.default.removeItem(at: marker) }
         if language == "zh" {
             do {
-                if text.isEmpty { try await voice.load(language: language); return nil }
-                let sounds = try await voice.sentenceSounds(for: text)
-                return sounds.isEmpty ? nil : sounds
+                let sounds = try await withMandarinMarker {
+                    try await voice.sentenceSounds(for: text, speaker: timbre.speaker)
+                }
+                guard !sounds.isEmpty else { return nil }
+                warmedMandarin.insert(timbre)
+                return sounds
             } catch {
-                if !MandarinVoiceFiles.complete(in: folder) { mandarinState = .failed }
+                if !Task.isCancelled, !warmedMandarin.contains(timbre) || !MandarinVoiceFiles.complete(in: folder) {
+                    mandarinState = .failed
+                }
                 return nil
             }
         }
+        FileManager.default.createFile(atPath: trying.path, contents: nil)
+        defer { try? FileManager.default.removeItem(at: trying) }
         if text.isEmpty { try? await voice.load(); return nil }
         guard let sound = try? await voice.sound(for: text, language: language), !sound.isEmpty else { return nil }
         return [sound]
@@ -143,6 +205,8 @@ import DiveVoice
     #else
     private init() {}
     func downloadMandarin() {}
+    func reads(_ language: String) -> Bool { false }
+    func sounds(for text: String, language: String, timbre: MandarinTimbre? = nil) async -> [[Float]]? { nil }
     private func warm(_ language: String) {}
     private func fetch(_ progress: @escaping @Sendable (Double) -> Void) async throws {
         for step in 1...10 { try await Task.sleep(for: .milliseconds(150)); progress(Double(step) / 10) }
@@ -151,6 +215,7 @@ import DiveVoice
 
     /// Safe to call any time. It picks up where an earlier try stopped.
     func get() {
+        warm("zh")
         #if canImport(DiveVoice)
         getMandarin()
         #endif

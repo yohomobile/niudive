@@ -27,18 +27,14 @@ public actor ReplyVoice {
         ready = true
     }
 
-    public func load(language: String) async throws {
-        if language == "zh" { try await mandarin.load() }
+    public func load(language: String, speaker: MandarinVoice.Speaker = .zm009) async throws {
+        if language == "zh" { try await mandarin.load(speaker: speaker) }
         else if Self.speakers[language] != nil { try await load() }
     }
 
-    public func setMandarinSpeaker(_ speaker: MandarinVoice.Speaker) async {
-        await mandarin.setSpeaker(speaker)
-    }
-
     /// Mandarin PCM in sentence order, ready for the existing playback queue.
-    public func sentenceSounds(for text: String) async throws -> [[Float]] {
-        try await mandarin.sentenceSounds(for: text)
+    public func sentenceSounds(for text: String, speaker: MandarinVoice.Speaker = .zm009) async throws -> [[Float]] {
+        try await mandarin.sentenceSounds(for: text, speaker: speaker)
     }
 
     /// Mono sound at `sampleRate`.

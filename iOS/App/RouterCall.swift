@@ -1184,6 +1184,7 @@ import Foundation
         if let custom = endpoint {
             guard let address = custom.completions else { throw Refusal(status: 404) }
             request.url = address
+            request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
         }
         request.setValue("Bearer " + key, forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -1200,19 +1201,16 @@ import Foundation
                     let status = (response as? HTTPURLResponse)?.statusCode ?? 0
                     guard status == 200 else {
                         #if DEBUG
-                        var reply = Data()
-                        for try await byte in bytes { reply.append(byte); if reply.count > 600 { break } }
-                        // A provider may repeat the request in its answer.
-                        self?.note(self?.noted == true ? "HTTP \(status)" : "HTTP \(status) " + String(decoding: reply, as: UTF8.self))
+                        self?.note("HTTP \(status)")
                         #endif
                         throw Refusal(status: status)
                     }
                     for try await line in bytes.lines {
-                        guard line.hasPrefix("data: "), line != "data: [DONE]",
-                              let event = (try? JSONSerialization.jsonObject(with: Data(line.dropFirst(6).utf8))) as? [String: Any] else { continue }
+                        if CustomEndpoint.streamEnded(line) { break }
+                        guard let event = CustomEndpoint.streamEvent(line) else { continue }
                         if let error = event["error"] as? [String: Any] { throw Refusal(status: error["code"] as? Int ?? 500) }
                         if let cost = (event["usage"] as? [String: Any])?["cost"] as? Double { self?.spent += cost }
-                        let delta = ((event["choices"] as? [[String: Any]])?.first?["delta"]) as? [String: Any]
+                        let delta = CustomEndpoint.delta(event)
                         var piece = Piece(text: delta?["content"] as? String)
                         piece.calls = (delta?["tool_calls"] as? [[String: Any]] ?? []).map {
                             let function = $0["function"] as? [String: Any]

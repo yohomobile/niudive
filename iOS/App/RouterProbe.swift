@@ -44,13 +44,28 @@ enum RouterProbe {
             ["type": "text", "text": "Tap the 6." + (hands.pixels ? " The screen now, \(photo.width) by \(photo.height) pixels:" : " The screen now:")],
             ["type": "image_url", "image_url": ["url": "data:image/jpeg;base64," + photo.data.base64EncodedString()]],
         ] as [[String: Any]]]], hands: hands, folds: false)
+        if let custom {
+            // Use the same vision and tool payload as the call. Tool arguments
+            // can be split across several chunks.
+            var name = "", arguments = ""
+            let start = ContinuousClock.now
+            do {
+                try await custom.readStream(body, key: key) { delta in
+                    for call in delta["tool_calls"] as? [[String: Any]] ?? [] where (call["index"] as? Int ?? 0) == 0 {
+                        guard let function = call["function"] as? [String: Any] else { continue }
+                        name += function["name"] as? String ?? ""
+                        arguments += function["arguments"] as? String ?? ""
+                    }
+                    return true
+                }
+            } catch {
+                return .failed((error as? GlideError)?.message ?? CustomEndpoint.unreachable)
+            }
+            let spent = (ContinuousClock.now - start) / .seconds(1)
+            return keypadOutcome(name, arguments, pixels: hands.pixels, size: size, seconds: spent)
+        }
         body["stream"] = false
         var request = URLRequest(url: URL(string: "https://openrouter.ai/api/v1/chat/completions")!, timeoutInterval: 30)
-        // NiuDive custom endpoint: same request, its own address.
-        if let custom {
-            guard let address = custom.completions else { return .failed("The custom endpoint’s address isn’t valid.") }
-            request.url = address
-        }
         request.httpMethod = "POST"
         request.setValue("Bearer " + key, forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -59,13 +74,11 @@ enum RouterProbe {
         // So the time is the model's and not the first connection's.
         _ = await RouterCatalog.credit()
         let start = ContinuousClock.now
-        guard let (data, response) = try? await http.data(for: request) else { return .failed(custom == nil ? "No answer in time." : CustomEndpoint.unreachable) }
+        guard let (data, response) = try? await http.data(for: request) else { return .failed("No answer in time.") }
         let spent = (ContinuousClock.now - start) / .seconds(1)
         let answer = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 200, answer?["error"] == nil else {
-            // NiuDive custom endpoint: a refused key and a failed model test say so.
-            if custom != nil { return .failed(CustomEndpoint.trouble(status: status == 200 ? 500 : status, said: CustomEndpoint.said(data))) }
             // OpenRouter names the setting that didn't fit.
             if let words = (answer?["error"] as? [String: Any])?["message"] as? String, !words.isEmpty { return .failed("OpenRouter says: " + words.prefix(200)) }
             return .failed(RouterCall.Refusal(status: status == 200 ? 500 : status).fault.message)
@@ -73,8 +86,14 @@ enum RouterProbe {
         let message = (answer?["choices"] as? [[String: Any]])?.first?["message"] as? [String: Any]
         guard let call = (message?["tool_calls"] as? [[String: Any]])?.first?["function"] as? [String: Any],
               let name = call["name"] as? String, let arguments = call["arguments"] as? String else { return .missed }
-        func fits(_ pixels: Bool) -> Bool { right(name, arguments, size: pixels ? size : (1000, 1000)) }
-        return fits(hands.pixels) ? .hit(seconds: spent) : fits(!hands.pixels) ? .turned(pixels: !hands.pixels) : .missed
+        return keypadOutcome(name, arguments, pixels: hands.pixels, size: size, seconds: spent)
+    }
+
+    private static func keypadOutcome(_ name: String, _ arguments: String, pixels: Bool,
+                                      size: (Double, Double), seconds: Double) -> Outcome {
+        if right(name, arguments, size: pixels ? size : (1000, 1000)) { return .hit(seconds: seconds) }
+        if right(name, arguments, size: pixels ? (1000, 1000) : size) { return .turned(pixels: !pixels) }
+        return .missed
     }
     /// Whether a step lands on the six.
     static func right(_ name: String, _ arguments: String, size: (Double, Double) = (1000, 1000)) -> Bool {

@@ -10,3 +10,4 @@ trap 'rm -rf "$work"' EXIT
 } > "$work/Endpoint.swift"
 swiftc -swift-version 5 -parse-as-library "$work/Endpoint.swift" Tests/Flight/EndpointChecks.swift -o "$work/check"
 "$work/check"
+python3 Tests/Flight/EndpointGateway.py "$work/check"
