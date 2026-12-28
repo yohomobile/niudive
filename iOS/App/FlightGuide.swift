@@ -58,15 +58,14 @@ struct FlightGuide: View {
         }
         if fresh {
             return Page(title: device.title.isEmpty ? "Your iPhone,\nby voice" : device.title,
-                words: device.info.isEmpty ? "Say what you need. Skydive opens apps, taps and types for you." : device.info,
-                steps: ["**Pair.** Approve NiuDive in Settings.", "**Check.** Make sure it can tap and type.", "**Connect.** Sign in with ChatGPT."], now: 0,
-                note: "You need Wi-Fi. The pairing stays on this iPhone.")
+                words: device.info.isEmpty ? "To let NiuDive open apps and tap for you, pair this iPhone once. iOS will ask for your approval in Settings." : device.info,
+                note: "Use a trusted Wi-Fi network. Pairing stays on this iPhone.")
         }
         if offer {
             return Page(title: "One small download", words: "Apple’s control files let Skydive tap, type and switch apps. iOS needs them once.",
                 note: "20.5 MB from GitHub or jsDelivr. Apple gets device details to approve them.")
         }
-        if complete { return Page(title: "You’re all set", words: "Start a call, share your screen and say what you need.", note: "iOS asks for your screen and microphone every time.") }
+        if complete { return Page(title: "You’re all set", words: "Tap Done, then start a call. iOS asks for your screen and microphone each time.") }
         if verified {
             if model.brain == .phone { return local }
             return model.brain.routed
@@ -74,8 +73,8 @@ struct FlightGuide: View {
                 : Page(title: "Connect ChatGPT", words: "Your iPhone is ready. Skydive comes with ChatGPT Pro and Business Premium. Plus has a limited trial.",
                     note: "Independent app. Sign-in may say Codex.")
         }
-        return Page(title: "Check your iPhone", words: "Make sure Skydive can tap and type here.",
-            steps: ["Tap **Check connection**.", "If iOS asks to add a VPN, tap **Allow** and enter your passcode.", "Keep NiuDive open until it’s done."],
+        return Page(title: "Check your iPhone", words: "NiuDive checks that it can tap and type on this iPhone.",
+            steps: ["If iOS asks to add a VPN, tap **Allow** and enter your passcode.", "Keep NiuDive open until it’s done."],
             note: "The local VPN may disconnect yours. Setup may download 20.5 MB and send device details to Apple.")
     }
 
@@ -159,6 +158,7 @@ struct FlightGuide: View {
     private func details(_ page: Page) -> some View {
         VStack(alignment: .leading, spacing: 28) {
             FlightTitle(title: page.title, words: page.words)
+            if complete { FirstVoicePrompt(brain: model.brain) }
             if let progress = model.supportStep.progress { preparing(model.checked ? 1 : progress) }
             if fetching { MindProgress() }
             if !page.steps.isEmpty {
@@ -294,9 +294,28 @@ struct FlightGuide: View {
     }
 }
 
+struct FirstVoicePrompt: View {
+    let brain: Brain
+
+    private var example: LocalizedStringKey {
+        switch brain {
+        case .skydive: "“Open Calculator and multiply 47 by 29.”"
+        case .mix: "“Open Clock and show the World Clock.”"
+        case .phone: "“Open Display and Brightness settings.”"
+        }
+    }
+
+    var body: some View {
+        FlightSection {
+            FlightRow(title: "Try saying this after sharing starts", note: example, icon: "mic")
+        }
+        .accessibilityIdentifier("flight.first-request")
+    }
+}
+
 /// Everything about approving NiuDive in Settings, for setup and Help.
 enum Pairing {
-    static let steps = ["Open **Settings › Privacy & Security**.", "At the bottom, tap **Developer Mode**.", "Choose **NiuDive** and approve."]
+    static let steps = ["In **Settings › Privacy & Security**, open **Developer Mode**.", "Choose **NiuDive** and approve. Return here to continue."]
     static let missing = "Wait 10 seconds with NiuDive open. Then close Settings from the app switcher and open it again."
     static let restart = "Restart, unlock and tap **Turn On**. Then open NiuDive and pair again."
 

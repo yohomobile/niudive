@@ -1,0 +1,323 @@
+import Foundation
+
+struct MemoWorkspace: Decodable, Identifiable, Hashable {
+    let id: UUID
+    let name: String
+    let slug: String
+    let isDefault: Bool
+}
+
+struct MemoEntry: Decodable, Identifiable, Hashable {
+    let id: UUID
+    let title: String
+    let content: String
+    let stale: Bool
+    let disputed: Bool
+}
+
+enum MemoError: LocalizedError {
+    case authorization, disconnected, storage, unavailable, invalidReply, revokeFailed
+
+    var errorDescription: String? {
+        switch self {
+        case .authorization: "Couldn’t confirm your NiuMemo sign-in. Try connecting again."
+        case .disconnected: "NiuMemo access has ended. Connect again to search."
+        case .storage: "Couldn’t access your NiuMemo sign-in. Unlock your iPhone and try again."
+        case .unavailable: "Couldn’t reach NiuMemo. Check your connection and try again."
+        case .invalidReply: "NiuMemo couldn’t complete this request. Try again."
+        case .revokeFailed: "Couldn’t confirm revocation. Retry or revoke NiuDive in NiuMemo Connections."
+        }
+    }
+}
+
+private final class MemoRedirectPolicy: NSObject, URLSessionTaskDelegate {
+    func urlSession(_ session: URLSession, task: URLSessionTask,
+                    willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest,
+                    completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
+        completionHandler(nil)
+    }
+}
+
+enum MemoProposalReceipt { case pending, duplicate, needsReview }
+
+/// Read-only by default. The voice grant can additionally submit new drafts for review.
+@MainActor final class NiuMemoClient {
+    private let origin: URL?
+    private let store: any MemoTokenStore
+    private let browser: @MainActor (URL) async throws -> URL
+    private let http: URLSession
+    private var tokens: MemoTokens?
+    private var refreshing: Task<MemoTokens, Error>?
+    private var connecting = false
+    private var revoking = false
+    private var generation = 0
+    var connected: Bool { tokens != nil }
+    var reviewURL: URL? { origin?.appendingPathComponent("approvals") }
+    var canWrite: Bool { tokens?.voiceClient == true && tokens?.proposals == true }
+
+    func preferredWorkspace(in spaces: [MemoWorkspace]) -> MemoWorkspace? {
+        if spaces.count == 1 { return spaces.first }
+        return spaces.first { $0.id == tokens?.selectedWorkspaceID }
+    }
+
+    func selectWorkspace(_ workspace: MemoWorkspace) throws {
+        guard !revoking, !connecting, var saved = tokens else { throw MemoError.disconnected }
+        guard saved.selectedWorkspaceID != workspace.id else { return }
+        saved.selectedWorkspaceID = workspace.id
+        try store.write(saved)
+        tokens = saved
+    }
+
+    init(origin: URL?, store: any MemoTokenStore, configuration: URLSessionConfiguration = .ephemeral,
+         browser: @escaping @MainActor (URL) async throws -> URL) {
+        self.origin = origin
+        self.store = store
+        self.browser = browser
+        configuration.urlCache = nil
+        configuration.httpCookieStorage = nil
+        configuration.urlCredentialStorage = nil
+        http = URLSession(configuration: configuration, delegate: MemoRedirectPolicy(), delegateQueue: nil)
+    }
+
+    deinit { http.invalidateAndCancel() }
+
+    func restore() async throws -> [MemoWorkspace]? {
+        guard !connecting, !revoking else { throw CancellationError() }
+        if tokens == nil { tokens = try store.read() }
+        guard tokens != nil else { return nil }
+        return try await workspaces()
+    }
+
+    func connect(allowWriting: Bool = false) async throws -> [MemoWorkspace] {
+        guard !connecting, !revoking else { throw CancellationError() }
+        if !allowWriting || canWrite {
+            if let saved = try await restore() { return saved }
+        }
+        if tokens == nil { tokens = try store.read() }
+        if let refreshing { _ = try await refreshing.value }
+        guard let origin else { throw MemoError.unavailable }
+        connecting = true
+        defer { connecting = false }
+        let request = try MemoAuthorization(origin: origin, allowWriting: allowWriting)
+        let response = try await browser(request.url)
+        try Task.checkCancellation()
+        let code = try request.code(from: response)
+        var issued = try await exchange([
+            "grant_type": "authorization_code", "code": code,
+            "redirect_uri": MemoAuthorization.callback, "code_verifier": request.verifier
+        ], clientID: request.client)
+        if let previous = tokens {
+            // The owner can cancel an upgrade without losing the existing connection.
+            // Never leave an old grant behind after switching clients.
+            do { try await revokeGrant(previous) }
+            catch {
+                try? await revokeGrant(issued)
+                throw MemoError.revokeFailed
+            }
+            generation += 1
+            issued.selectedWorkspaceID = previous.selectedWorkspaceID
+        }
+        try await save(issued)
+        return try await workspaces()
+    }
+
+    /// Revoke the whole grant on the server before forgetting how to retry.
+    func revoke() async throws {
+        guard !revoking, !connecting else { throw CancellationError() }
+        revoking = true
+        generation += 1
+        defer { revoking = false }
+        if let refreshing { _ = await refreshing.result }
+        if tokens == nil { tokens = try store.read() }
+        guard let saved = tokens else { return }
+        do {
+            try await revokeGrant(saved)
+        } catch {
+            throw MemoError.revokeFailed
+        }
+        try forget()
+    }
+
+    private func revokeGrant(_ saved: MemoTokens) async throws {
+        _ = try await form("oauth/revoke", ["token": saved.refresh, "token_type_hint": "refresh_token"], clientID: saved.clientID)
+    }
+
+    private func forget() throws {
+        generation += 1
+        tokens = nil
+        try store.clear()
+    }
+
+    private func save(_ issued: MemoTokens) async throws {
+        do {
+            try store.write(issued)
+            tokens = issued
+        } catch {
+            // A rotated refresh token cannot be used twice. Retire the grant on storage failure.
+            try? await revokeGrant(issued)
+            try? forget()
+            throw MemoError.storage
+        }
+    }
+
+    private func currentTokens() async throws -> MemoTokens {
+        guard !revoking, let saved = tokens else { throw MemoError.disconnected }
+        if let refreshing { return try await refreshing.value }
+        guard saved.expires.timeIntervalSinceNow < 60 else { return saved }
+        // The server revokes a grant on refresh-token replay. All readers await one rotation.
+        let rotation = Task {
+            defer { refreshing = nil }
+            do {
+                var next = try await exchange(["grant_type": "refresh_token", "refresh_token": saved.refresh],
+                                              clientID: saved.clientID)
+                next.selectedWorkspaceID = tokens?.selectedWorkspaceID
+                try await save(next)
+                return next
+            } catch MemoError.disconnected {
+                try forget()
+                throw MemoError.disconnected
+            }
+        }
+        refreshing = rotation
+        return try await rotation.value
+    }
+
+    private struct Issued: Decodable {
+        let access_token, refresh_token, token_type, scope, client_id: String
+        let expires_in: Int
+    }
+
+    private func exchange(_ fields: [String: String], clientID: String) async throws -> MemoTokens {
+        guard let origin else { throw MemoError.unavailable }
+        var body = fields
+        body["resource"] = origin.appendingPathComponent("mcp").absoluteString
+        let data = try await form("oauth/token", body, clientID: clientID)
+        guard let issued = try? JSONDecoder().decode(Issued.self, from: data),
+              issued.client_id == clientID,
+              issued.token_type.lowercased() == "bearer", !issued.access_token.isEmpty,
+              !issued.refresh_token.isEmpty, issued.expires_in > 0 else { throw MemoError.authorization }
+        let scopes = Set(issued.scope.components(separatedBy: " "))
+        let voice = clientID == MemoAuthorization.voiceClientID
+        guard scopes == [MemoAuthorization.scope] ||
+                (voice && scopes == [MemoAuthorization.scope, MemoAuthorization.proposalScope])
+        else { throw MemoError.authorization }
+        return MemoTokens(access: issued.access_token, refresh: issued.refresh_token,
+                          expires: Date().addingTimeInterval(TimeInterval(issued.expires_in)),
+                          voiceClient: voice, proposals: scopes.contains(MemoAuthorization.proposalScope))
+    }
+
+    private func form(_ path: String, _ fields: [String: String], clientID: String) async throws -> Data {
+        guard let origin else { throw MemoError.unavailable }
+        var request = URLRequest(url: origin.appendingPathComponent(path), timeoutInterval: 18)
+        request.httpMethod = "POST"
+        request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+        var form = URLComponents()
+        form.queryItems = fields.map { URLQueryItem(name: $0.key, value: $0.value) } +
+            [URLQueryItem(name: "client_id", value: clientID)]
+        request.httpBody = form.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B").data(using: .utf8)
+        let (data, status) = try await send(request)
+        if fields["grant_type"] == "refresh_token", status == 400 || status == 401,
+           let error = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           error["error"] as? String == "invalid_grant" {
+            throw MemoError.disconnected
+        }
+        guard status == 200 else { throw MemoError.authorization }
+        return data
+    }
+
+    private func send(_ request: URLRequest) async throws -> (Data, Int) {
+        do {
+            let (data, response) = try await http.data(for: request)
+            guard let response = response as? HTTPURLResponse else { throw MemoError.unavailable }
+            return (data, response.statusCode)
+        } catch {
+            try Task.checkCancellation()
+            throw MemoError.unavailable
+        }
+    }
+
+    private static let version = "2025-11-25"
+
+    private func rpc(_ method: String, _ params: [String: Any], notification: Bool = false) async throws -> Data {
+        guard let origin else { throw MemoError.unavailable }
+        let current = generation
+        let session = try await currentTokens()
+        try Task.checkCancellation()
+        guard current == generation, !revoking else { throw CancellationError() }
+        var request = URLRequest(url: origin.appendingPathComponent("mcp"), timeoutInterval: 18)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("application/json, text/event-stream", forHTTPHeaderField: "Accept")
+        request.setValue("Bearer " + session.access, forHTTPHeaderField: "Authorization")
+        request.setValue(Self.version, forHTTPHeaderField: "MCP-Protocol-Version")
+        var payload: [String: Any] = ["jsonrpc": "2.0", "method": method, "params": params]
+        let id = UUID().uuidString
+        if !notification { payload["id"] = id }
+        request.httpBody = try JSONSerialization.data(withJSONObject: payload)
+        let (data, status) = try await send(request)
+        try Task.checkCancellation()
+        guard current == generation, tokens?.access == session.access, !revoking else { throw CancellationError() }
+        if status == 401 {
+            try forget()
+            throw MemoError.disconnected
+        }
+        if notification, status == 202 { return data }
+        guard status == 200,
+              let reply = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              reply["jsonrpc"] as? String == "2.0", reply["id"] as? String == id,
+              reply["error"] == nil, let result = reply["result"] as? [String: Any],
+              result["isError"] as? Bool != true else { throw MemoError.invalidReply }
+        return try JSONSerialization.data(withJSONObject: result)
+    }
+
+    private struct ToolResult<Output: Decodable>: Decodable { let structuredContent: Output }
+    private struct Spaces: Decodable { let workspaces: [MemoWorkspace] }
+    private struct Matches: Decodable { let memories: [MemoEntry] }
+    private struct Detail: Decodable { let memory: MemoEntry }
+
+    private func call<Output: Decodable>(_ name: String, _ arguments: [String: Any],
+                                         as type: Output.Type) async throws -> Output {
+        let data = try await rpc("tools/call", ["name": name, "arguments": arguments])
+        guard let result = try? JSONDecoder().decode(ToolResult<Output>.self, from: data)
+        else { throw MemoError.invalidReply }
+        return result.structuredContent
+    }
+
+    private func workspaces() async throws -> [MemoWorkspace] {
+        let data = try await rpc("initialize", [
+            "protocolVersion": Self.version, "capabilities": [String: String](),
+            "clientInfo": ["name": "NiuDive", "version": Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"]
+        ])
+        guard let hello = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              hello["protocolVersion"] as? String == Self.version else { throw MemoError.invalidReply }
+        _ = try await rpc("notifications/initialized", [:], notification: true)
+        return try await call("workspace_list", [:], as: Spaces.self).workspaces
+    }
+
+    func search(_ query: String, in workspace: MemoWorkspace) async throws -> [MemoEntry] {
+        let args: [String: Any] = ["workspace": workspace.id.uuidString.lowercased(), "query": query, "limit": 20]
+        return try await call("memory_search", args, as: Matches.self).memories
+    }
+
+    private struct Proposal: Decodable { let status: String }
+
+    func propose(title: String, content: String, in workspace: MemoWorkspace) async throws -> MemoProposalReceipt {
+        guard connected else { throw MemoError.disconnected }
+        guard canWrite else { throw MemoError.authorization }
+        let args = ["workspace": workspace.id.uuidString.lowercased(), "title": title,
+                    "content": content, "category": "note"]
+        switch try await call("memory_propose", args, as: Proposal.self).status {
+        case "pending": return .pending
+        case "skipped_duplicate": return .duplicate
+        case "resolution_required": return .needsReview
+        default: throw MemoError.invalidReply
+        }
+    }
+
+    func get(_ id: UUID, in workspace: MemoWorkspace) async throws -> MemoEntry {
+        let args = ["workspace": workspace.id.uuidString.lowercased(), "id": id.uuidString.lowercased()]
+        let entry = try await call("memory_get", args, as: Detail.self).memory
+        guard entry.id == id else { throw MemoError.invalidReply }
+        return entry
+    }
+}

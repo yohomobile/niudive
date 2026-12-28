@@ -8,6 +8,7 @@ struct StartSkydive: AppIntent {
     static let description = IntentDescription("Starts a call from the app you’re in. During a call, it ends the call.")
     /// Unfinished setup or no Wi-Fi brings the app to the front.
     static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
+    @available(macOS 27.0, *)
     static var allowedExecutionTargets: IntentExecutionTargets { .main }
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
@@ -24,6 +25,22 @@ struct StartSkydive: AppIntent {
 extension StartSkydive: AudioRecordingIntent, AudioPlaybackIntent, LiveActivityIntent {}
 #endif
 
+/// Siri only opens a new foreground voice turn. No terms, speech or memory
+/// contents travel through the shortcut and it never toggles a call.
+struct AskNiuMemo: AppIntent {
+    static let title: LocalizedStringResource = "Ask NiuMemo"
+    static let description = IntentDescription("Open NiuDive and speak a memory question or dictate a draft.")
+    static var supportedModes: IntentModes { .foreground(.immediate) }
+    @available(macOS 27.0, *)
+    static var allowedExecutionTargets: IntentExecutionTargets { .main }
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
+
+    @MainActor func perform() async throws -> some IntentResult {
+        CallRequest.shared.ask(.memo)
+        return .result()
+    }
+}
+
 struct DiveShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
@@ -31,13 +48,18 @@ struct DiveShortcuts: AppShortcutsProvider {
             phrases: ["Start \(.applicationName)", "Start a call with \(.applicationName)", "Talk to \(.applicationName)"],
             shortTitle: "Start a Call",
             systemImageName: "mic.fill")
+        AppShortcut(
+            intent: AskNiuMemo(),
+            phrases: ["Ask NiuMemo in \(.applicationName)", "Search memories with \(.applicationName)"],
+            shortTitle: "Ask NiuMemo",
+            systemImageName: "books.vertical")
     }
     static let shortcutTileColor: ShortcutTileColor = .navy
 }
 
 /// Carries a press to the home screen, which may still be opening.
 @MainActor @Observable final class CallRequest {
-    enum Action { case toggle, start }
+    enum Action { case toggle, start, memo }
     static let shared = CallRequest()
     private(set) var asked: ContinuousClock.Instant?
     private var action: Action = .toggle

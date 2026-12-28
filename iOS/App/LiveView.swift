@@ -24,7 +24,7 @@ struct LiveView: View {
     @State private var micDenied = AVAudioApplication.shared.recordPermission == .denied
 
     private enum Panel: Identifiable {
-        case settings, help, options, router, mind
+        case settings, help, options, router, mind, memo, memoVoice
         var id: Self { self }
     }
 
@@ -105,6 +105,7 @@ struct LiveView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 header.padding(.leading, 22).padding(.trailing, 12).padding(.top, 6)
+                if idle { memoShortcuts.padding(.horizontal, 22).padding(.top, 6) }
                 if guided {
                     FlightGuide(
                         model: model, device: setup,
@@ -152,7 +153,7 @@ struct LiveView: View {
                 case .settings:
                     SettingsPage(
                         paired: setup.paired, signedIn: model.signedIn, canSignIn: setup.paired && (model.readyForLogin || model.brain.own),
-                        brain: model.brain, use: model.use,
+                        canOpenMemo: model.phase == .idle, brain: model.brain, use: model.use,
                         go: { step in
                             afterSheet = step
                             sheet = nil
@@ -165,6 +166,12 @@ struct LiveView: View {
                         sheet = nil
                     }, connect: connectRouter, paste: pasteKey, close: { sheet = nil })
                 case .router: RouterPage(connect: connectRouter, paste: pasteKey, close: { sheet = nil })
+                case .memo, .memoVoice:
+                    NavigationStack {
+                        NiuMemoPage(available: idle, startVoice: panel == .memoVoice, close: { sheet = nil })
+                    }
+                    .foregroundStyle(FlightPalette.ink).tint(FlightPalette.ink)
+                    .presentationDragIndicator(.visible)
                 }
             }
         }
@@ -254,6 +261,23 @@ struct LiveView: View {
             .buttonStyle(FlightIconButton()).accessibilityLabel(name).accessibilityIdentifier(id)
     }
 
+    private var memoShortcuts: some View {
+        HStack(spacing: 0) {
+            Button { sheet = .memo } label: {
+                Label("NiuMemo", systemImage: "books.vertical")
+                    .font(.subheadline.weight(.medium))
+                    .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                    .padding(.horizontal, 16).contentShape(Rectangle())
+            }
+            .buttonStyle(RowButton()).accessibilityIdentifier("flight.memo")
+            Divider().frame(height: 24)
+            Button { sheet = .memoVoice } label: { Image(systemName: "mic") }
+                .buttonStyle(FlightIconButton()).padding(.horizontal, 5)
+                .accessibilityLabel("Use voice with NiuMemo").accessibilityIdentifier("flight.memo.voice")
+        }
+        .flightCard(radius: 17).frame(maxWidth: 520).frame(maxWidth: .infinity)
+    }
+
     /// The panel covers the lower part of the screen, so its steps go on top.
     private var sharing: Bool { model.phase == .sharing || !model.todo.isEmpty }
 
@@ -335,7 +359,7 @@ struct LiveView: View {
                 spoken(said).accessibilityIdentifier("flight.said")
             } else {
                 FlightTitle(title: headline, words: detail)
-                if settled && !model.checked { Prompts() }
+                if settled && !model.checked { FirstVoicePrompt(brain: model.brain) }
                 if interrupted, let fault = model.fault {
                     FaultSteps(fault: fault).padding(.top, 14)
                     HStack(spacing: 18) {
@@ -441,6 +465,12 @@ struct LiveView: View {
 
     /// Control Center, the Action button or Siri. Unfinished setup just stays on screen.
     private func pressed(_ action: CallRequest.Action) async {
+        if action == .memo {
+            guard idle, scene == .active, UIApplication.shared.isProtectedDataAvailable,
+                  sheet == nil, page == nil, !showTest else { return }
+            sheet = .memoVoice
+            return
+        }
         if live {
             if action == .toggle { model.stop() }
             return
@@ -481,24 +511,6 @@ struct LiveView: View {
 /// The steps in iOS's own sharing panel.
 enum SharePanel {
     static let steps = ["Turn on **Microphone**.", "Choose **Share Entire Screen**.", "Tap outside the panel to close it."]
-}
-
-/// Something to say, one idea at a time.
-private struct Prompts: View {
-    @State private var index = 0
-    @Environment(\.accessibilityReduceMotion) private var reduced
-    var body: some View {
-        Text("Try “\(Suggestion.all[index].words)”").font(.title3).foregroundStyle(FlightPalette.detail).lineSpacing(2)
-            .id(index).transition(.opacity)
-            // Room for the longest, so nothing jumps.
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .topLeading).fixedSize(horizontal: false, vertical: true)
-            .task {
-                guard !reduced else { return }
-                while (try? await Task.sleep(for: .seconds(4))) != nil {
-                    withAnimation(.easeInOut(duration: 0.5)) { index = (index + 1) % Suggestion.all.count }
-                }
-            }
-    }
 }
 
 /// Replies out loud, beside the button that starts a call.

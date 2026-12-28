@@ -17,6 +17,7 @@ struct SettingsPage: View {
     let paired: Bool
     let signedIn: Bool
     let canSignIn: Bool
+    var canOpenMemo = true
     let brain: Brain
     let use: (Brain) -> Void
     let go: (SettingsStep) -> Void
@@ -52,6 +53,10 @@ struct SettingsPage: View {
                     FlightRow(title: "Your AI", icon: "sparkles") { RowArrow(value: "\(brain.title)") }
                 }
                 .buttonStyle(RowButton()).accessibilityIdentifier("settings.brain")
+                NavigationLink { NiuMemoPage(available: canOpenMemo) } label: {
+                    FlightRow(title: "NiuMemo", icon: "books.vertical") { RowArrow(value: "Beta") }
+                }
+                .buttonStyle(RowButton()).disabled(!canOpenMemo).accessibilityIdentifier("settings.memo")
                 KeyboardChoice()
                 Switch(title: "Speak replies", icon: "speaker.wave.2", on: $speaks).accessibilityIdentifier("flight.speak")
                 if speaks { Switch(title: "Listen while speaking", icon: "ear", on: $listens) }

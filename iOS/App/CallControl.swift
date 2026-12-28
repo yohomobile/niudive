@@ -32,6 +32,7 @@ struct DiveControlIntent: AppIntent {
     static let title: LocalizedStringResource = "NiuDive"
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static var supportedModes: IntentModes { .background }
+    @available(macOS 27.0, *)
     static var allowedExecutionTargets: IntentExecutionTargets { .main }
     static var isDiscoverable: Bool { false }
     @Parameter(title: "Call") var target: CallDestination

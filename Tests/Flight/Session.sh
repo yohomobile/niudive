@@ -27,3 +27,6 @@ swiftc -swift-version 5 -parse-as-library iOS/App/{Brain,SessionNotices}.swift T
 } > "$work/Recovery.swift"
 swiftc -swift-version 5 -parse-as-library iOS/App/{LaunchName,OwnerWords,Direct,PhoneMove,PhoneSetting,Channel,ControlRecovery,TypingLayout,FlightPolicy,FlightOpening,Brain,SessionNotices,ScreenPose}.swift "$work/Recovery.swift" -o "$work/recovery"
 "$work/recovery"
+# Real OAuth and MCP client, with an in-memory vault and an offline URL protocol.
+swiftc -swift-version 5 -parse-as-library iOS/App/{NiuMemoAccount,NiuMemoClient,MemoVoiceIntent}.swift Tests/Flight/NiuMemo.swift -o "$work/memo"
+"$work/memo"

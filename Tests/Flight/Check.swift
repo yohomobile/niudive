@@ -159,6 +159,97 @@ import XCTest
         XCTAssertTrue(button(app, "flight.keyboard").label.contains("On-screen keyboard"))
     }
 
+    func testNiuMemoReadAndWorkspace() {
+        let app = open("--test-paired", "--test-signed-in")
+        button(app, "flight.memo").tap()
+        XCTAssertFalse(app.textFields["memo.query"].exists)
+        button(app, "memo.connect").tap()
+        let workspace = button(app, "memo.workspace")
+        XCTAssertFalse(app.textFields["memo.query"].exists, "A workspace must be chosen even when OAuth supplies a default.")
+        workspace.tap()
+        button(app, "Lab (lab)").tap()
+        visible(app, "Recent approved memories")
+        searchMemo(app, for: "trip")
+        button(app, "memo.result").tap()
+        XCTAssertTrue(app.staticTexts["memo.content"].waitForExistence(timeout: 5))
+        visible(app, "A synthetic itinerary for UI checks.")
+        button(app, "memo.search.back").tap()
+        XCTAssertTrue(app.buttons["memo.result"].exists)
+        button(app, "memo.workspace").tap()
+        button(app, "Sandbox (sandbox)").tap()
+        visible(app, "No approved memories yet")
+        XCTAssertFalse(app.buttons["memo.result"].exists)
+        XCTAssertFalse(app.staticTexts["memo.content"].exists)
+        searchMemo(app, for: "trip")
+        visible(app, "No matches")
+        button(app, "memo.done").tap()
+        button(app, "flight.memo").tap()
+        // Remember the last authorized choice rather than preferring the default on return.
+        visible(app, "No approved memories yet")
+        XCTAssertTrue(button(app, "memo.workspace").label.contains("Sandbox"))
+    }
+
+    func testNiuMemoHomeVoice() {
+        let app = open("--test-memo-single")
+        XCTAssertTrue(app.buttons["flight.pair"].exists)
+        button(app, "flight.memo.voice").tap()
+        button(app, "memo.connect").tap()
+        visible(app, "Recent approved memories")
+        XCTAssertFalse(app.staticTexts["Search results"].exists, "Do not start recording after consent.")
+        button(app, "memo.done").tap()
+        button(app, "flight.memo.voice").tap()
+        visible(app, "Search results")
+        XCTAssertEqual(app.textFields["memo.query"].value as? String, "Where is my test itinerary?")
+        XCTAssertTrue(app.buttons["memo.result"].exists)
+    }
+
+    func testNiuMemoVoiceDraft() {
+        let app = open("--test-memo-single", "--test-memo-remember")
+        button(app, "flight.memo").tap()
+        button(app, "memo.connect").tap()
+        visible(app, "Recent approved memories")
+        XCTAssertFalse(app.buttons["memo.new"].exists, "Reading is the default permission.")
+        button(app, "memo.enable.write").tap()
+        XCTAssertTrue(app.buttons["memo.new"].waitForExistence(timeout: 5))
+        button(app, "memo.voice.fixture").tap()
+        let editor = app.textViews["memo.draft.content"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        XCTAssertEqual(editor.value as? String, "The synthetic flight boards at noon on January 15, 2027.")
+        XCTAssertFalse(app.buttons["memo.draft.submit"].exists)
+        button(app, "memo.draft.review").tap()
+        visible(app, "The synthetic flight boards at noon on January 15, 2027.")
+        XCTAssertFalse(app.staticTexts["memo.notice"].exists)
+        button(app, "memo.draft.submit").tap()
+        visible(app, "Proposal submitted. Your memory will appear after approval.")
+        XCTAssertTrue(app.links["memo.review.web"].exists || app.buttons["memo.review.web"].exists)
+    }
+
+    func testNiuMemoRevoke() {
+        let app = open("--test-paired", "--test-signed-in")
+        button(app, "flight.settings").tap()
+        button(app, "settings.memo").tap()
+        button(app, "memo.connect").tap()
+        button(app, "memo.disconnect").tap()
+        button(app, "Cancel").tap()
+        button(app, "memo.workspace").tap()
+        button(app, "Lab (lab)").tap()
+        searchMemo(app, for: "revoked")
+        visible(app, "NiuMemo access was revoked. Connect again to continue.")
+        XCTAssertFalse(app.textFields["memo.query"].exists)
+        button(app, "memo.connect").tap()
+        button(app, "memo.disconnect").tap()
+        button(app, "Disconnect").tap()
+        button(app, "memo.connect")
+        XCTAssertFalse(app.buttons["memo.workspace"].exists)
+    }
+
+    private func searchMemo(_ app: XCUIApplication, for query: String) {
+        let field = app.textFields["memo.query"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText(query + "\n")
+    }
+
     /// The choice, what it means and the model behind it have to agree.
     func testChoosingYourAI() {
         let app = open("--test-paired", "--test-signed-in")
