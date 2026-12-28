@@ -18,7 +18,7 @@ struct FaultDetailsButton: View {
         Button { showing = true } label: {
             HStack(spacing: 6) {
                 Text("Details")
-                Text(fault.label).foregroundStyle(FlightPalette.detail)
+                Text(verbatim: fault.label).fontWeight(.regular)
             }
         }
         .buttonStyle(FlightTextButton())
@@ -34,7 +34,7 @@ struct FaultSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var copied = false
     var body: some View {
-        FlightPage(title: "\(fault.label)", id: "flight.fault.done", close: { dismiss() }) {
+        FlightPage(title: "\(fault.label)", id: "flight.fault.done", titled: false, close: { dismiss() }) {
             FlightTitle(title: fault.title, words: fault.message)
             FlightSection {
                 Link(destination: fault.link) {
@@ -47,7 +47,7 @@ struct FaultSheet: View {
                     ? "What you said, each step it took, setup steps, times, iPhone model and iOS version. Never pictures or accounts. Nothing is sent unless you share it."
                     : "Setup steps, counts, sound levels, screen sizes, iPhone model and iOS version. Never names, accounts or what was on screen. Nothing is sent unless you share it.") {
                 ScrollView(.horizontal) {
-                    Text(verbatim: report).font(.caption.monospaced()).lineSpacing(4).textSelection(.enabled).padding(18)
+                    Text(verbatim: report).font(.caption.monospaced()).lineSpacing(4).textSelection(.enabled).padding(.vertical, 9)
                         .accessibilityIdentifier("flight.fault.report")
                 }
                 .scrollIndicators(.hidden)

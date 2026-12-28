@@ -8,7 +8,7 @@ struct RouterPage: View {
     let paste: (String) async -> String?
     let close: () -> Void
     var body: some View {
-        FlightPage(title: "OpenRouter", id: "router.done", close: close) { RouterWords() } bottom: { RouterButtons(connect: connect, paste: paste) }
+        FlightPage(title: "OpenRouter", id: "router.done", titled: false, close: close) { RouterWords() } bottom: { RouterButtons(connect: connect, paste: paste) }
     }
 }
 struct RouterWords: View {
@@ -28,7 +28,7 @@ struct RouterButtons: View {
     var body: some View {
         VStack(spacing: 6) {
             if let trouble {
-                Text(trouble).font(.subheadline.weight(.medium)).multilineTextAlignment(.center).padding(.bottom, 4)
+                Text(trouble.local).font(.subheadline.weight(.medium)).foregroundStyle(FlightPalette.stop).multilineTextAlignment(.center).padding(.bottom, 4)
                     .accessibilityIdentifier("router.trouble")
             }
             Button("Connect OpenRouter", action: connect).buttonStyle(FlightButton()).accessibilityIdentifier("router.connect")

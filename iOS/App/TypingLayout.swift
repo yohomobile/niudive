@@ -17,6 +17,25 @@ struct TypingLayout: Decodable, Identifiable, Sendable {
         return maps.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }()
 
+    /// The likeliest match for a keyboard bought where this iPhone's language is
+    /// spoken. Only offered. Its owner still picks.
+    static var suggested: Self { suggested(for: Locale.preferredLanguages.first ?? "en") }
+    static func suggested(for language: String) -> Self {
+        let locale = Locale(identifier: language), code = locale.language.languageCode?.identifier ?? "en"
+        var names = [String]()
+        if let region = locale.region?.identifier { names.append("\(code)-\(region)") }
+        if let script = locale.language.script?.identifier { names.append("\(code)-\(script)") }
+        names.append(code == "no" ? "nb" : code)
+        // The plain name is the older F keyboard.
+        if code == "tr" { return selected("tr-t-k0-osx-qwerty-var") }
+        for name in names {
+            if let found = layouts.first(where: { $0.id == "\(name)-t-k0-osx" })
+                ?? layouts.first(where: { $0.id.hasPrefix("\(name)-t-k0-osx") }) { return found }
+        }
+        // Chinese, Japanese and the rest are typed on a US keyboard, or near it.
+        return selected(defaultID)
+    }
+
     static func selected(_ id: String) -> Self {
         layouts.first { $0.id == id } ?? screen
     }

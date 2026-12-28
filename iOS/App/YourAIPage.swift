@@ -9,12 +9,12 @@ struct YourAIPage: View {
 
     var body: some View {
         ChoicePage(title: "Your AI") {
-            FlightSection(footer: brain == .skydive ? "OpenAI hears you and sees your screen." : nil, inset: 18) {
-                Pick(title: "Skydive", note: "With your ChatGPT plan", chosen: brain == .skydive) { use(.skydive) }.accessibilityIdentifier("ai.skydive")
+            FlightSection(footer: brain == .skydive ? "OpenAI hears you and sees your screen. Changes apply from the next call." : "Changes apply from the next call.") {
+                Pick(title: "Skydive", note: "With your ChatGPT plan. Easiest.", icon: "sparkle", chosen: brain == .skydive) { use(.skydive) }.accessibilityIdentifier("ai.skydive")
                 if PhoneMind.shared.present {
-                    Pick(title: "Local", note: "On this iPhone. Free and private, experimental", chosen: brain == .phone) { use(.phone) }.accessibilityIdentifier("ai.phone")
+                    Pick(title: "Local", note: "On this iPhone. Free and private, experimental", icon: "iphone", chosen: brain == .phone) { use(.phone) }.accessibilityIdentifier("ai.phone")
                 }
-                Pick(title: "OpenRouter", note: "Models you choose, experimental", chosen: brain == .mix) { use(.mix) }.accessibilityIdentifier("ai.mix")
+                Pick(title: "OpenRouter", note: "Models you choose, experimental", icon: "point.topleft.down.to.point.bottomright.curvepath", chosen: brain == .mix) { use(.mix) }.accessibilityIdentifier("ai.mix")
             }
             if brain == .mix { MixSections(setup: $setup) }
             if brain == .phone { MindSections() }
@@ -29,7 +29,7 @@ private struct MixSections: View {
     @State private var last = RouterTally.last
 
     var body: some View {
-        FlightSection(footer: footer) { Tradeoff(setup: $setup).padding(18) }
+        FlightSection(footer: footer) { Tradeoff(setup: $setup) }
         FlightSection {
             NavigationLink { HandsPage(hands: $setup.hands) } label: {
                 FlightRow(title: "Sees and taps", icon: "hand.tap") { RowArrow(value: "\(setup.hands.name)") }
@@ -82,14 +82,14 @@ private struct Tradeoff: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(title).font(.title3.weight(.semibold)).tracking(-0.4)
+            Text(title).font(.title3.weight(.bold))
             VStack(spacing: 6) {
                 Slider(value: place, in: 0...2, step: 1) { Text("Speed or accuracy") } minimumValueLabel: {
-                    Image(systemName: "hare.fill")
+                    Image(systemName: "hare")
                 } maximumValueLabel: {
                     Image(systemName: "scope")
                 }
-                .tint(FlightPalette.ink).opacity(setup.preset == nil ? 0.45 : 1).accessibilityIdentifier("ai.tradeoff")
+                .tint(FlightPalette.blue).opacity(setup.preset == nil ? 0.45 : 1).accessibilityIdentifier("ai.tradeoff")
                 .accessibilityValue(Text(title))
                 HStack { Text("Faster"); Spacer(); Text("More accurate") }.font(.caption).foregroundStyle(FlightPalette.detail)
             }
@@ -136,7 +136,7 @@ private struct EarsPage: View {
     @Binding var ears: RouterSetup.Ears
     var body: some View {
         ChoicePage(title: "Hears you") {
-            FlightSection(footer: "Both understand many languages.", inset: 18) {
+            FlightSection(footer: "Both understand many languages.") {
                 ForEach(RouterSetup.Ears.allCases) { option in
                     Pick(title: "\(option.name)", note: option.foresees ? "Can tell when you’re about to finish" : "Waits until you’ve finished",
                         chosen: option == ears) { ears = option }
@@ -158,24 +158,25 @@ private struct HandsPage: View {
     }
     var body: some View {
         ChoicePage(title: "Sees and taps") {
+            FindField(prompt: "Search models", text: $query, id: "ai.find").padding(.bottom, -14)
             if query.isEmpty {
-                FlightSection(title: "Tested on an iPhone screen", footer: "Time a step, tests passed, cost a request.", inset: 18) {
+                FlightSection(title: "Tested on an iPhone screen", footer: "Time a step, tests passed, cost a request.") {
                     ForEach(RouterModel.tested) { model in row(model) }
                 }
             }
             if !RouterModel.tested.contains(where: { $0.id == hands.id }), query.isEmpty {
-                FlightSection(title: "Your pick", inset: 18) { row(hands) }
+                FlightSection(title: "Your pick") { row(hands) }
             }
-            FlightSection(title: "Everything else on OpenRouter", footer: "Not tested by us. Some will miss.", inset: 18) {
+            FlightSection(title: "Everything else on OpenRouter", footer: "Not tested by us. Some will miss.") {
                 if found.isEmpty {
                     Text(failed ? "Couldn’t load the list. Check your connection." : others.isEmpty ? "Loading…" : "No match.")
-                        .font(.subheadline).foregroundStyle(FlightPalette.detail).padding(18).frame(maxWidth: .infinity, alignment: .leading)
+                        .font(.subheadline).foregroundStyle(FlightPalette.detail).padding(.vertical, 9).frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     ForEach(found.prefix(query.isEmpty ? 12 : 40)) { model in row(model) }
                 }
             }
         }
-        .searchable(text: $query, prompt: "Search models")
+        .scrollDismissesKeyboard(.immediately)
         .task {
             guard others.isEmpty else { return }
             do { others = try await RouterCatalog.models(); failed = others.isEmpty } catch { failed = true }
@@ -188,26 +189,5 @@ private struct HandsPage: View {
         [model.maker, model.pace.map(ModelPrice.seconds), model.passed.map { "\($0) of \(RouterModel.trials)" },
          model.each.map { (model.pace == nil && $0 >= 1 ? "about " : "") + ModelPrice.words($0) }]
             .compactMap { $0 }.joined(separator: " · ")
-    }
-}
-
-private struct Pick: View {
-    let title: LocalizedStringKey
-    let note: LocalizedStringKey
-    let chosen: Bool
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.body)
-                    Text(note).font(.footnote).foregroundStyle(FlightPalette.detail)
-                }
-                .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
-                if chosen { Image(systemName: "checkmark").font(.body.weight(.semibold)) }
-            }
-            .padding(.horizontal, 18).padding(.vertical, 13).contentShape(Rectangle())
-        }
-        .buttonStyle(RowButton()).accessibilityAddTraits(chosen ? .isSelected : [])
     }
 }

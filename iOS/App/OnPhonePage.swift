@@ -14,7 +14,7 @@ struct MindSections: View {
     private let mind = PhoneMind.shared
     @State private var removing = false
     var body: some View {
-        FlightSection(footer: footer) { status.padding(18) }
+        FlightSection(footer: footer) { status }
         if mind.state == .ready, !mind.settling {
             FlightSection(footer: "It always thinks when it gets stuck.") {
                 Switch(title: "Think before every step", icon: "brain", on: Binding(get: { mind.thinks }, set: { mind.thinks = $0 }))
@@ -24,7 +24,7 @@ struct MindSections: View {
                     }
                 }
                 .buttonStyle(RowButton()).disabled(mind.testing).accessibilityIdentifier("mind.test")
-                Button { removing = true } label: { FlightRow(title: "Remove it", note: "Frees the storage", icon: "trash") {} }
+                Button { removing = true } label: { FlightRow(title: "Remove it", note: "Frees the storage", icon: "trash") {}.foregroundStyle(FlightPalette.stop) }
                     .buttonStyle(RowButton()).disabled(mind.testing).accessibilityIdentifier("mind.remove")
                     .confirmationDialog("Remove the AI from this iPhone?", isPresented: $removing, titleVisibility: .visible) {
                         Button("Remove", role: .destructive) { mind.remove() }
@@ -54,14 +54,14 @@ struct MindSections: View {
         case .ready where mind.again != nil:
             working("Setting up again")
         case .ready:
-            Label { Text("Ready. Nothing leaves this iPhone.") } icon: { Image(systemName: "checkmark.circle.fill") }
+            Label { Text("Ready. Nothing leaves this iPhone.") } icon: { Image(systemName: "checkmark.circle.fill").foregroundStyle(FlightPalette.good) }
                 .font(.headline).frame(maxWidth: .infinity, alignment: .leading)
         case .downloading:
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Text("Downloading").font(.headline)
                     Spacer()
-                    Button("Stop") { mind.stop() }.font(.subheadline.weight(.medium)).accessibilityIdentifier("mind.stop")
+                    Button("Stop") { mind.stop() }.font(.body.weight(.semibold)).foregroundStyle(FlightPalette.blue).accessibilityIdentifier("mind.stop")
                 }
                 MindProgress()
             }

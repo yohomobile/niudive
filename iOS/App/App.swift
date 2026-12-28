@@ -119,7 +119,7 @@ struct FlightView: View {
                 }
                 .padding(.bottom, 14).frame(height: available)
             }
-            .padding(.horizontal, 22)
+            .padding(.horizontal, 20)
             .frame(width: space.size.width, height: space.size.height)
         }
         .foregroundStyle(FlightPalette.ink)

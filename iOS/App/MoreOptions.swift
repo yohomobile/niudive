@@ -12,6 +12,8 @@ struct MoreOptions: View {
 
     var body: some View {
         FlightPage(title: "More options", id: "options.done", close: close) {
+            Text("ChatGPT with Skydive is the easiest. These two work without a ChatGPT plan.").foregroundStyle(FlightPalette.detail).lineSpacing(2)
+                .fixedSize(horizontal: false, vertical: true).padding(.bottom, -14)
             FlightSection {
                 NavigationLink { LocalOffer(start: local) } label: {
                     FlightRow(title: "Local", note: mind.present ? "Runs on this iPhone. Free and private." : "Needs an iPhone with 8 GB of memory.", icon: "iphone") {
@@ -20,9 +22,9 @@ struct MoreOptions: View {
                 }
                 .buttonStyle(RowButton()).disabled(!mind.present).accessibilityIdentifier("options.local")
                 NavigationLink {
-                    ChoicePage(title: "OpenRouter") { RouterWords() } bottom: { RouterButtons(connect: connect, paste: paste) }
+                    ChoicePage(title: "OpenRouter", titled: false) { RouterWords() } bottom: { RouterButtons(connect: connect, paste: paste) }
                 } label: {
-                    FlightRow(title: "OpenRouter", note: "Runs a model you choose. Pay as you go.", icon: "slider.horizontal.3") { RowArrow() }
+                    FlightRow(title: "OpenRouter", note: "Runs a model you choose. Pay as you go.", icon: "point.topleft.down.to.point.bottomright.curvepath") { RowArrow() }
                 }
                 .buttonStyle(RowButton()).accessibilityIdentifier("options.router")
             }
@@ -36,7 +38,7 @@ private struct LocalOffer: View {
     let start: () -> Void
     private let mind = PhoneMind.shared
     var body: some View {
-        ChoicePage(title: "Local") {
+        ChoicePage(title: "Local", titled: false) {
             FlightTitle(title: "An AI that stays on your iPhone", words: "Free, without an account. Experimental.")
             FlightSection {
                 FlightRow(title: "Good at", note: "Short requests that name what’s on screen, like “Go to Night Shift.”", icon: "checkmark")
@@ -69,7 +71,7 @@ private struct Comparison: View {
     @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
-        FlightSection(title: "How they compare", footer: "Local and OpenRouter are experimental.", inset: 18) {
+        FlightSection(title: "How they compare", footer: "Local and OpenRouter are experimental.") {
             if type.isAccessibilitySize {
                 // Columns would leave room for a few letters each.
                 ForEach(Self.ways) { way in
@@ -79,14 +81,14 @@ private struct Comparison: View {
                             VStack(alignment: .leading, spacing: 4) { label(fact.title); cell(fact, way) }
                         }
                     }
-                    .padding(18).frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {
                 line { way in Text(way.name).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8) }
                     .accessibilityHidden(true)
                 ForEach(Self.facts, id: \.title) { fact in
                     VStack(alignment: .leading, spacing: 7) {
-                        label(fact.title).padding(.horizontal, 18).accessibilityHidden(true)
+                        label(fact.title).accessibilityHidden(true)
                         columns { way in cell(fact, way) }
                     }
                     .padding(.vertical, 13)
@@ -103,13 +105,12 @@ private struct Comparison: View {
         Fact(title: "Accuracy", bars: \.accuracy), Fact(title: "Speed", bars: \.speed), Fact(title: "Cost", words: \.cost),
         Fact(title: "Sees your screen", words: \.sees), Fact(title: "Limits", words: \.limit),
     ]
-    private func label(_ words: String) -> some View { Text(words).font(.caption).foregroundStyle(FlightPalette.detail) }
+    private func label(_ words: String) -> some View { Text(words.local).font(.caption).foregroundStyle(FlightPalette.detail) }
     private func line(@ViewBuilder _ content: @escaping (Way) -> some View) -> some View { columns(content).padding(.vertical, 14) }
     private func columns(@ViewBuilder _ content: @escaping (Way) -> some View) -> some View {
         HStack(alignment: .top, spacing: 12) {
             ForEach(Self.ways) { way in content(way).frame(maxWidth: .infinity, alignment: .leading) }
         }
-        .padding(.horizontal, 18)
     }
     @ViewBuilder private func cell(_ fact: Fact, _ way: Way) -> some View {
         if let bars = fact.bars {
@@ -121,7 +122,7 @@ private struct Comparison: View {
             .frame(minHeight: 14)
             .accessibilityElement(children: .ignore).accessibilityLabel("\(way.name), \(fact.title): \(way[keyPath: bars]) of 4")
         } else if let words = fact.words {
-            Text(way[keyPath: words]).font(.footnote).fixedSize(horizontal: false, vertical: true)
+            Text(way[keyPath: words].local).font(.footnote).fixedSize(horizontal: false, vertical: true)
                 .accessibilityLabel("\(way.name), \(fact.title): \(way[keyPath: words])")
         }
     }

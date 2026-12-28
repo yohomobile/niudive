@@ -220,15 +220,15 @@ struct CustomEndpointPage: View {
     @State private var checking = false
 
     var body: some View {
-        ChoicePage(title: "Custom endpoint") {
-            FlightTitle(title: "Custom endpoint (OpenAI-compatible)",
+        ChoicePage(title: "Custom endpoint", titled: false) {
+            FlightTitle(title: "Custom endpoint",
                         words: "A provider’s own API, such as DeepSeek, Kimi or GLM, or a relay with its own key. Experimental.")
             FlightSection(title: "Base URL", footer: "Up to the version, such as https://api.deepseek.com/v1. Requests go to …/chat/completions.") {
                 field("https://api.example.com/v1", text: $base, id: "custom.base")
             }
             FlightSection(title: "API key", footer: "Kept in this iPhone’s Keychain, apart from an OpenRouter key. Sent only to this address.") {
                 SecureField("Paste the key", text: $key).textInputAutocapitalization(.never).autocorrectionDisabled()
-                    .font(.body.monospaced()).padding(.horizontal, 18).frame(minHeight: 54).accessibilityIdentifier("custom.key")
+                    .font(.body.monospaced()).padding(.horizontal, 18).flightField().accessibilityIdentifier("custom.key")
             }
             FlightSection(title: "Model ID", footer: "It has to see pictures and use tools. Test it under Your AI, Advanced.") {
                 field("deepseek-chat", text: $model, id: "custom.model")
@@ -239,7 +239,7 @@ struct CustomEndpointPage: View {
         } bottom: {
             VStack(spacing: 6) {
                 if let trouble {
-                    Text(trouble).font(.subheadline.weight(.medium)).multilineTextAlignment(.center).padding(.bottom, 4)
+                    Text(trouble.local).font(.subheadline.weight(.medium)).foregroundStyle(FlightPalette.stop).multilineTextAlignment(.center).padding(.bottom, 4)
                         .accessibilityIdentifier("custom.trouble")
                 }
                 Button(checking ? "Checking…" : "Save and use", action: save).buttonStyle(FlightButton()).disabled(checking)
@@ -251,7 +251,7 @@ struct CustomEndpointPage: View {
     }
     private func field(_ prompt: String, text: Binding<String>, id: String) -> some View {
         TextField(prompt, text: text).font(.body.monospaced()).textInputAutocapitalization(.never).autocorrectionDisabled()
-            .keyboardType(.URL).padding(.horizontal, 18).frame(minHeight: 54).accessibilityIdentifier(id)
+            .keyboardType(.URL).padding(.horizontal, 18).flightField().accessibilityIdentifier(id)
     }
     private func save() {
         let endpoint: CustomEndpoint

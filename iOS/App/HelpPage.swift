@@ -44,7 +44,7 @@ struct Topic: Identifiable {
 struct TopicPage: View {
     let topic: Topic
     var body: some View {
-        ChoicePage(title: "") {
+        ChoicePage(title: "", titled: false) {
             FlightTitle(title: topic.title, words: topic.words)
             if !topic.steps.isEmpty { FlightSteps(steps: topic.steps) }
             if topic.id == "approve" { Pairing.Help() }
@@ -53,7 +53,7 @@ struct TopicPage: View {
                     ForEach(topic.ways, id: \.icon) { FlightRow(title: $0.title, note: $0.note, icon: $0.icon) }
                 }
             }
-            if !topic.note.isEmpty { Text(topic.note).foregroundStyle(FlightPalette.detail).lineSpacing(3) }
+            if !topic.note.isEmpty { Text(topic.note.local).foregroundStyle(FlightPalette.detail).lineSpacing(2).fixedSize(horizontal: false, vertical: true) }
         }
     }
 }
@@ -71,7 +71,7 @@ enum StartWay: String, CaseIterable, Identifiable {
     }
     var icon: String {
         switch self {
-        case .action: "button.programmable"
+        case .action: "button.vertical.left.press"
         case .control: "switch.2"
         case .siri: "waveform"
         }
@@ -83,54 +83,125 @@ enum StartWay: String, CaseIterable, Identifiable {
         case .siri: "Start with Siri"
         }
     }
-    var steps: [String] {
+    var words: String {
         switch self {
-        case .action: ["Open **Settings › Action Button**.", "Swipe to **Controls**.", "Choose **NiuDive**."]
-        case .control: ["Open Control Center and tap **+**.", "Tap **Add a Control**.", "Choose **NiuDive**."]
-        case .siri: ["Say **“Hey Siri, start NiuDive.”**", "Choose **Share Entire Screen**.", "Start talking."]
+        case .action: "For iPhones with an Action button, above the volume buttons."
+        case .control: "Then one tap starts a call, in any app."
+        case .siri: "Nothing to set up. It works in any app."
         }
     }
-    var note: String {
+    var steps: [String] {
         switch self {
-        case .action: "Then press it in any app to start a call, and again to end it."
-        case .control: "Then tap it in any app to start a call, and again to end it."
-        case .siri: "Nothing to set up. It works in any app."
+        case .action: ["Open **Settings › Action Button**.", "Swipe to **Controls**.", "Tap **Choose a Control**, then pick **NiuDive**.", "**Press and hold** the button to start a call, and again to end it."]
+        case .control: ["Swipe down from the **top-right corner** of the screen.", "Tap **+** at the top left, then **Add a Control**.", "Search for **NiuDive** and tap it."]
+        case .siri: ["Say **“Hey Siri, start NiuDive.”**", "Choose **Share Entire Screen**.", "Start talking."]
         }
     }
 }
 struct StartWayPage: View {
     let way: StartWay
     var body: some View {
-        ChoicePage(title: "") {
-            Image(systemName: way.icon).font(.system(size: 34, weight: .regular)).frame(height: 44).accessibilityHidden(true)
-            FlightTitle(title: way.title)
+        ChoicePage(title: way.name, titled: false) {
+            FlightTitle(title: way.title, words: way.words)
+            StartPicture(way: way).frame(maxWidth: .infinity).dynamicTypeSize(.large).accessibilityHidden(true)
             FlightSteps(steps: way.steps)
-            Text(way.note).foregroundStyle(FlightPalette.detail).lineSpacing(3)
         }
+    }
+}
+
+/// Where to look, drawn. Gold is what to press.
+private struct StartPicture: View {
+    let way: StartWay
+    private static let metal = FlightPalette.shade(0xC9CCD6)
+    var body: some View {
+        switch way {
+        case .action: side
+        case .control: center
+        case .siri: ask
+        }
+    }
+    private var side: some View {
+        VStack(spacing: 12) {
+            HStack(alignment: .top, spacing: 0) {
+                VStack(spacing: 14) {
+                    Capsule().fill(FlightPalette.gold).frame(width: 18, height: 28)
+                    VStack(spacing: 7) { ForEach(0..<2, id: \.self) { _ in Capsule().fill(Self.metal).frame(width: 18, height: 40) } }
+                }
+                .padding(.top, 24).frame(width: 56, height: 182, alignment: .top)
+                .overlay { Capsule().strokeBorder(FlightPalette.ink, lineWidth: 1.5) }
+                VStack(alignment: .leading, spacing: 0) {
+                    pointer { Text("Action button").font(.callout.weight(.bold)); Text("The small one on top").font(.footnote).foregroundStyle(FlightPalette.detail) }
+                        .frame(height: 44)
+                    pointer { Text("Volume buttons").font(.subheadline).foregroundStyle(FlightPalette.detail) }.frame(height: 44).padding(.top, 34)
+                }
+                .padding(.top, 16)
+            }
+            Text("Left side of your iPhone").font(.footnote.weight(.semibold)).foregroundStyle(FlightPalette.detail)
+        }
+        // The buttons are on this side of every iPhone, whichever way its owner reads.
+        .environment(\.layoutDirection, .leftToRight)
+    }
+    private func pointer(@ViewBuilder _ words: () -> some View) -> some View {
+        HStack(spacing: 8) {
+            Rectangle().fill(Self.metal).frame(width: 34, height: 1.5).padding(.leading, -8)
+            VStack(alignment: .leading, spacing: 1, content: words).fixedSize()
+        }
+    }
+    private var center: some View {
+        let quiet = Color.white.opacity(0.16)
+        return VStack(spacing: 14) {
+            HStack(spacing: 10) {
+                Image(systemName: "plus").font(.title3.weight(.medium)).foregroundStyle(.white).frame(width: 42, height: 42)
+                    .overlay { Circle().strokeBorder(FlightPalette.gold, lineWidth: 3) }
+                Text("Tap +").font(.subheadline.weight(.semibold)).foregroundStyle(FlightPalette.gold)
+                Spacer()
+            }
+            HStack(spacing: 14) {
+                Circle().fill(quiet).frame(width: 56, height: 56)
+                Circle().fill(quiet).frame(width: 56, height: 56)
+                Image(.niuMark).resizable().scaledToFit().padding(12).frame(width: 56, height: 56).background(.white, in: Circle())
+                    .overlay { Circle().strokeBorder(FlightPalette.gold, lineWidth: 3).padding(-4) }
+            }
+            HStack(spacing: 14) {
+                Capsule().fill(quiet).frame(width: 126, height: 56)
+                Circle().fill(quiet).frame(width: 56, height: 56)
+            }
+        }
+        .padding(20).frame(maxWidth: 300)
+        .background(FlightPalette.shade(0x2B2D36), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+    }
+    private var ask: some View {
+        VStack(spacing: 18) {
+            Text("“Hey Siri, start NiuDive.”").font(.headline).padding(.horizontal, 24).frame(minHeight: 54)
+                .background(.white, in: Capsule()).shadow(color: .black.opacity(0.12), radius: 14, y: 5)
+            Text("Share Entire Screen").font(.subheadline.weight(.semibold)).frame(minWidth: 240, minHeight: 48)
+                .overlay { Capsule().strokeBorder(FlightPalette.gold, lineWidth: 3) }
+        }
+        .padding(.vertical, 6)
     }
 }
 
 struct HelpPage: View {
     let close: () -> Void
     var body: some View {
-        FlightPage(title: "How it works", large: true, close: close) {
+        FlightPage(title: "How it works", close: close) {
             FlightSteps(steps: [
-                "**Start.** Tap Start Skydive, turn on Microphone and choose Share Entire Screen.",
+                "**Start.** Tap Start a Call, turn on Microphone and choose Share Entire Screen.",
                 "**Talk.** Say what you need. Skydive taps and types while you watch.",
                 "**Stop.** Tap the sharing indicator at the top of the screen, or come back here.",
             ])
-            FlightSection(title: "Try saying", inset: 18) {
+            FlightSection(title: "Try saying") {
                 ForEach(Suggestion.all) { FlightRow(title: "“\($0.words)”") }
             }
             topics("During a call", Topic.talk)
             topics("Setup", Topic.setup)
-            FlightSection(footer: "Every problem shows a code, such as MD-31. Look it up here.", inset: 18) {
+            FlightSection(footer: "Every problem shows a code, such as MD-31. Look it up here.") {
                 Link(destination: FlightFault.guide) { FlightRow(title: "Fix a problem") { RowArrow(leaves: true) } }.buttonStyle(RowButton())
             }
         }
     }
     private func topics(_ title: LocalizedStringKey, _ list: [Topic]) -> some View {
-        FlightSection(title: title, inset: 18) {
+        FlightSection(title: title) {
             ForEach(list) { topic in
                 NavigationLink { TopicPage(topic: topic) } label: { FlightRow(title: topic.question) { RowArrow() } }
                     .buttonStyle(RowButton()).accessibilityIdentifier("help." + topic.id)

@@ -8,14 +8,14 @@ struct AdvancedPage: View {
     var body: some View {
         ChoicePage(title: "Advanced") {
             OwnModel(setup: $setup)
-            FlightSection(title: "Settings", inset: 18) {
+            FlightSection(title: "Settings") {
                 Option(title: "Thinking", choice: $setup.tuning.thinking, choices: [(.off, "Off")] + [
                     (.minimal, "Minimal"), (.low, "Low"), (.medium, "Medium"), (.high, "High")])
                 Option(title: "Picture size", choice: $setup.tuning.side, choices: [(768, "Small"), (1024, "Medium"), (1536, "Large")])
                 Option(title: "Tap positions", choice: $setup.tuning.pixels, choices: [(true, "Pixels"), (false, "Thousandths")])
                 Option(title: "Temperature", choice: $setup.tuning.temperature, choices: [0, 0.3, 0.7, 1].map { ($0, $0.formatted()) })
             }
-            FlightSection(title: "Timing", inset: 18) {
+            FlightSection(title: "Timing") {
                 Switch(title: "Start before I finish", note: "Opens apps as you name them", on: $setup.eager)
                 Switch(title: "Instant commands", note: "Such as “Open Maps”, in English", on: $setup.instant)
             }
@@ -29,7 +29,7 @@ struct AdvancedPage: View {
                 Button("Reset settings") {
                     withAnimation { setup.tuning = .init(); setup.eager = true; setup.instant = true }
                 }
-                .buttonStyle(FlightButton(.quiet)).accessibilityIdentifier("ai.reset")
+                .buttonStyle(FlightTextButton()).accessibilityIdentifier("ai.reset")
             }
         }
         .scrollDismissesKeyboard(.interactively)
@@ -61,32 +61,32 @@ private struct OwnModel: View {
     private var current: RouterModel { CustomEndpoint.active?.hands ?? setup.hands }
 
     var body: some View {
-        FlightSection(title: "Model", footer: "It has to see pictures and use tools.", inset: 18) {
+        FlightSection(title: "Model", footer: "It has to see pictures and use tools.") {
             HStack(spacing: 10) {
                 TextField("maker/model", text: $name).font(.body.monospaced()).focused($writing)
                     .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL).submitLabel(.done)
                     .onSubmit { if fresh { look() } }
                     .accessibilityLabel("Model name").accessibilityIdentifier("ai.model")
                 if fresh {
-                    Button("Use", action: look).font(.body.weight(.semibold)).foregroundStyle(FlightPalette.ink)
+                    Button("Use", action: look).font(.body.weight(.semibold)).foregroundStyle(FlightPalette.blue)
                         .disabled(state == .looking).accessibilityIdentifier("ai.model.use")
                 }
             }
-            .padding(.horizontal, 18).frame(minHeight: 58)
+            .padding(.horizontal, 18).flightField()
             HStack(spacing: 10) {
                 note.font(.subheadline).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
                 if state == .looking || state == .testing { ProgressView() }
                 else if state == .unknown { action("Use anyway") { take(.named(typed)) } }
                 else if !fresh { action("Test", test).accessibilityIdentifier("ai.model.test") }
             }
-            .padding(.horizontal, 18).padding(.vertical, 8).frame(minHeight: 58)
+            .padding(.vertical, 6).frame(minHeight: 44)
         }
         .onAppear { name = current.id }
         .onDisappear { work?.cancel() }
         .onChange(of: name) { if state != .looking { state = .none } }
     }
     private func action(_ title: LocalizedStringKey, _ run: @escaping () -> Void) -> some View {
-        Button(title, action: run).font(.body.weight(.semibold)).foregroundStyle(FlightPalette.ink).frame(minHeight: 44)
+        Button(title, action: run).font(.body.weight(.semibold)).foregroundStyle(FlightPalette.blue).frame(minHeight: 44)
     }
     private var note: Text {
         switch state {
@@ -96,7 +96,7 @@ private struct OwnModel: View {
             // NiuDive custom endpoint: there is no list to look in.
             (CustomEndpoint.active != nil ? Text("Custom endpoints have no model list. Use it, then Test.")
                 : Text("OpenRouter lists no such model that sees and uses tools.")).foregroundStyle(FlightPalette.detail)
-        case .said(let words, let good): Text(words).foregroundStyle(good ? FlightPalette.good : FlightPalette.ink)
+        case .said(let words, let good): Text(words).foregroundStyle(good ? FlightPalette.good : FlightPalette.stop)
         case .none: Text(fresh ? "Not in use yet" : "In use: \(current.name)").foregroundStyle(FlightPalette.detail)
         }
     }
@@ -154,7 +154,7 @@ private struct Option<Value: Hashable>: View {
             }
             .labelsHidden().pickerStyle(.menu).tint(choice == nil ? FlightPalette.detail : FlightPalette.ink)
         }
-        .padding(.leading, 18).padding(.trailing, 8).frame(minHeight: 54)
+        .frame(minHeight: 54)
     }
 }
 
@@ -168,6 +168,6 @@ private struct Words: View {
             .font(code ? .callout.monospaced() : .body)
             .textInputAutocapitalization(code ? .never : .sentences).autocorrectionDisabled(code)
             .keyboardType(code ? .asciiCapable : .default)
-            .padding(.horizontal, 18).padding(.vertical, 14).accessibilityIdentifier(id)
+            .padding(.horizontal, 18).padding(.vertical, 14).flightField().accessibilityIdentifier(id)
     }
 }

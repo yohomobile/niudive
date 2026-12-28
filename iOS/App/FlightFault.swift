@@ -185,7 +185,7 @@ extension FlightFault {
                 "Tap **Try again**."], fix: .prepare)
     static let denied = Self(code: 47, title: "Apple didn’t approve this version",
         message: "Apple’s server declined these control files for this iPhone.",
-        steps: ["Look for a newer NiuDive in TestFlight.",
+        steps: ["Look for a newer NiuDive.",
                 "On an iOS beta, support may arrive after Apple’s next release."], fix: .prepare)
     static let install = Self(code: 48, title: "iOS didn’t install the controls",
         message: "Apple approved the files, but iOS didn’t confirm the installation.",
@@ -266,7 +266,7 @@ extension FlightFault {
                         "Other account? Sign out in NiuDive’s settings and connect again."], trace: trouble.note, trouble: trouble)
         case .setup:
             message = "Skydive didn’t accept how NiuDive started the call."
-            steps = ["Update NiuDive in **TestFlight**, then try again.",
+            steps = ["Update NiuDive, then try again.",
                      "Up to date already? Tap **Details** and send the report."]
         case .expired:
             message = "The call reached the longest time Skydive allows."

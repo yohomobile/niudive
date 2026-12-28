@@ -18,9 +18,11 @@ struct LiveView: View {
     @AppStorage(SpeechChoice.speaks) private var speaks = false
     @State private var pendingCheck = false
     @State private var draft = ""
-    /// Whole spins of the cloud, one for each tap.
+    /// Whole spins of the logo, one for each tap.
     @State private var turns = 0.0
     @FocusState private var writing: Bool
+    @State private var inset: CGFloat = 34
+    @State private var approval = Approval.settings
     @State private var micDenied = AVAudioApplication.shared.recordPermission == .denied
 
     private enum Panel: Identifiable {
@@ -104,34 +106,38 @@ struct LiveView: View {
     private var home: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                header.padding(.leading, 22).padding(.trailing, 12).padding(.top, 6)
+                header.padding(.leading, 20).padding(.trailing, 16).padding(.top, 2)
                 if guided {
                     FlightGuide(
-                        model: model, device: setup,
+                        model: model, device: setup, approval: $approval, inset: inset,
                         finish: {
                             pendingCheck = false
                             model.dismissError()
                             completedSetup = true
                         }, test: { showTest = true }, router: { sheet = .router }, more: { sheet = .options })
                 } else {
-                    if idle, !interrupted { MakerPills().padding(.horizontal, 22).padding(.top, 8) }
-                    // Without the room, the same page scrolls.
+                    // Without the room the logo shrinks, then the page scrolls.
                     ViewThatFits(in: .vertical) {
-                        stage(airy: true)
-                        ScrollView { stage(airy: false) }
-                            .scrollBounceBehavior(.basedOnSize).defaultScrollAnchor(sharing ? .top : .bottom, for: .alignment).fadesBelow()
+                        stage(logo: logo)
+                        stage(logo: min(logo, 120))
+                        ScrollView { stage(logo: min(logo, 96)) }.scrollBounceBehavior(.basedOnSize).fadesBelow()
                     }
                     .frame(maxWidth: 520, maxHeight: .infinity)
-                    VStack(spacing: 14) {
+                    .contentShape(Rectangle()).onTapGesture { writing = false }
+                    .padding(.bottom, tone == nil ? 0 : FlightWater.rise)
+                    VStack(spacing: 12) {
                         action
-                        if !typeSize.isAccessibilitySize { disclosure }
+                        if !typeSize.isAccessibilitySize { disclosure(tone?.note ?? FlightPalette.detail) }
                     }
-                    .frame(maxWidth: 480)
-                    .padding(.horizontal, 22).padding(.top, 14).padding(.bottom, 14)
+                    .frame(maxWidth: 480).frame(maxWidth: .infinity)
+                    .padding(.horizontal, 20).padding(.bottom, writing ? 10 : inset > 0 ? 0 : 16)
+                    .onWater(tone)
                 }
             }
             .foregroundStyle(FlightPalette.ink)
+            .backgroundPreferenceValue(FlightLevelKey.self) { FlightWater(level: $0, paused: paused) }
             .background { FlightPalette.ground.ignoresSafeArea() }
+            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { inset = $0 }
             .animation(reduced ? nil : .smooth(duration: 0.32), value: model.phase)
             .toolbar(.hidden, for: .navigationBar)
             // The touch probe requires its window's root controller to be free
@@ -216,31 +222,37 @@ struct LiveView: View {
 
     private var header: some View {
         HStack(spacing: 0) {
-            HStack(spacing: 6) {
-                FlightPointer().fill(FlightPalette.ink).frame(width: 17, height: 17).accessibilityHidden(true)
-                Text("NiuDive").font(.headline).tracking(-0.3)
-                    .lineLimit(1).minimumScaleFactor(0.72).accessibilityAddTraits(.isHeader)
+            if guided && setup.pairing && setup.listed {
+                Button(approval.back == nil ? "Cancel" : "Back", systemImage: "chevron.backward") {
+                    if let back = approval.back { approval = back } else { setup.stop() }
+                }
+                .labelStyle(.iconOnly).buttonStyle(FlightToolButton()).glassEffect(.regular.interactive(), in: Circle())
+                .accessibilityIdentifier(approval.back == nil ? "flight.stop" : "flight.back")
             }
             Spacer(minLength: 8)
             if live {
                 HStack(spacing: 7) {
                     Circle().fill(FlightPalette.stop).frame(width: 8, height: 8).accessibilityHidden(true)
-                    Text(elapsed).font(.subheadline.weight(.medium)).monospacedDigit()
+                    Text(elapsed).font(.subheadline.weight(.semibold)).monospacedDigit()
                 }
-                .padding(.trailing, 10).accessibilityElement(children: .combine).accessibilityLabel("Call time \(elapsed)")
+                .padding(.horizontal, 14).frame(minHeight: 36).glassEffect(.regular, in: Capsule())
+                .accessibilityElement(children: .combine).accessibilityLabel("Call time \(elapsed)")
             }
             if idle {
-                ShareLink(item: Maker.site) { Image(systemName: "square.and.arrow.up") }
-                    .buttonStyle(FlightIconButton()).accessibilityLabel("Share NiuDive").accessibilityIdentifier("flight.share")
-                tool("Help", "questionmark", id: "flight.help") { sheet = .help }
-                tool("Settings", "gearshape", id: "flight.settings") { sheet = .settings }
-                if canSkip {
-                    tool("Close setup", "xmark", id: "flight.skip") {
-                        pendingCheck = false
-                        model.dismissError()
-                        completedSetup = true
+                HStack(spacing: 0) {
+                    ShareLink(item: Maker.site) { Image(systemName: "square.and.arrow.up") }
+                        .buttonStyle(FlightToolButton()).accessibilityLabel("Share NiuDive").accessibilityIdentifier("flight.share")
+                    tool("Help", "questionmark.circle", id: "flight.help") { sheet = .help }
+                    tool("Settings", "gearshape", id: "flight.settings") { sheet = .settings }
+                    if canSkip {
+                        tool("Close setup", "xmark", id: "flight.skip") {
+                            pendingCheck = false
+                            model.dismissError()
+                            completedSetup = true
+                        }
                     }
                 }
+                .padding(.horizontal, 3).glassEffect(.regular.interactive(), in: Capsule())
             }
         }
         .frame(minHeight: 44).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -251,42 +263,78 @@ struct LiveView: View {
     }
     private func tool(_ name: LocalizedStringKey, _ icon: String, id: String, perform: @escaping () -> Void) -> some View {
         Button(action: perform) { Image(systemName: icon) }
-            .buttonStyle(FlightIconButton()).accessibilityLabel(name).accessibilityIdentifier(id)
+            .buttonStyle(FlightToolButton()).accessibilityLabel(name).accessibilityIdentifier(id)
     }
 
     /// The panel covers the lower part of the screen, so its steps go on top.
     private var sharing: Bool { model.phase == .sharing || !model.todo.isEmpty }
 
-    @ViewBuilder private func stage(airy: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if sharing {
-                FlightTitle(title: headline).padding(.bottom, 28)
-                FlightSteps(steps: model.todo.isEmpty ? SharePanel.steps : model.todo, now: model.todo.isEmpty ? 0 : model.todoNow)
-                if airy { Spacer(minLength: 0) }
-            } else {
-                if airy { Spacer(minLength: 8) }
-                if !typeSize.isAccessibilitySize || live { orb.frame(maxWidth: .infinity) }
-                if airy { Spacer(minLength: 8) }
-                message.padding(.top, airy ? 0 : 28)
-                if typeSize.isAccessibilitySize { disclosure.padding(.top, 20) }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 24).padding(.top, sharing ? 28 : 12).padding(.bottom, 12)
+    /// The first page: nothing going on, nothing to fix.
+    private var resting: Bool { settled && answer == nil && !model.checked }
+    /// The water says whose turn it is. While the owner types there is none.
+    private var tone: FlightTone? {
+        if live { return model.ask != nil ? .gold : writing ? nil : .blue }
+        if !idle { return .blue }
+        if interrupted || micDenied { return .gold }
+        return answer != nil || model.checked ? .green : .blue
+    }
+    private var logo: CGFloat {
+        if sharing || interrupted { return 0 }
+        if typeSize.isAccessibilitySize { return live ? 96 : 0 }
+        return resting ? 190 : live && model.ask == nil && said == nil ? 180 : 132
     }
 
-    private var orb: some View {
-        let size: CGFloat = typeSize.isAccessibilitySize ? 96 : answer != nil || said != nil || model.ask != nil ? 132 : interrupted ? 0 : 216
-        return FlightCloud(level: level, live: live, moving: !idle, paused: paused)
+    private func stage(logo: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // Old and new words share one place, so nothing jumps between them.
+            ZStack(alignment: .topLeading) {
+                Group {
+                    if sharing {
+                        VStack(alignment: .leading, spacing: 26) {
+                            FlightTitle(title: headline)
+                            FlightSteps(steps: model.todo.isEmpty ? SharePanel.steps : model.todo, now: model.todo.isEmpty ? 0 : model.todoNow)
+                        }
+                    } else {
+                        message
+                    }
+                }
+                .id(scenery)
+                .transition(reduced ? .opacity : .asymmetric(
+                    insertion: .opacity.combined(with: .offset(y: 16)).animation(FlightMotion.travel(0.45).delay(0.22)),
+                    removal: .opacity.animation(.easeOut(duration: 0.2))))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Spacer(minLength: 16)
+            orb(logo)
+            Spacer(minLength: 16)
+            if resting { Prompts().padding(.bottom, 16) }
+            if typeSize.isAccessibilitySize { disclosure(FlightPalette.detail).padding(.bottom, 16) }
+        }
+        .animation(reduced ? nil : FlightMotion.travel(0.85), value: scenery)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 20).padding(.top, 22)
+    }
+    /// Changes whenever the page says something else.
+    private var scenery: String {
+        if let answer { return "answer" + answer }
+        if let ask = model.ask, live { return "ask" + ask.text }
+        if let said { return "said" + said }
+        return headline
+    }
+
+    private func orb(_ size: CGFloat) -> some View {
+        let glow: FlightTone? = live ? (model.ask == nil ? .blue : .gold) : !idle ? .blue : model.checked ? .green : nil
+        return FlightLogo(level: level, live: live, glow: glow, paused: paused)
             .frame(width: size, height: size).opacity(size == 0 ? 0 : 1)
             .contentShape(Circle())
             .rotationEffect(.degrees(turns * 360))
             .onTapGesture {
+                writing = false
                 reset()
                 withAnimation(reduced ? nil : .spring(duration: 0.7, bounce: 0.32)) { turns += 1 }
             }
             .sensoryFeedback(.impact(weight: .light), trigger: turns)
-            .modifier(FlightBob(on: idle && !interrupted && !paused))
+            .frame(maxWidth: .infinity)
     }
     /// Put away the last answer, error or check and return to "Ready when you are".
     private func reset() {
@@ -302,7 +350,7 @@ struct LiveView: View {
             if interrupted, let fault = model.fault { return fault.title }
             if micDenied { return "Turn on the microphone" }
             if model.checked { return "Connection works" }
-            return "Ready when you are"
+            return model.signedIn ? "Say it.\nIt taps." : "Ready when you are"
         case .waking, .connecting: return model.checking ? "Checking your iPhone" : "Getting ready"
         case .sharing: return "Share your screen"
         case .live: return model.ask == nil ? "Listening" : "Allow this step?"
@@ -316,7 +364,8 @@ struct LiveView: View {
         if interrupted { return model.fault?.message ?? "" }
         if !model.status.isEmpty && model.phase != .idle { return model.status }
         switch model.phase {
-        case .idle: return micDenied ? "\(model.brain.name) needs to hear you." : model.checked ? "\(model.brain.name) can control this iPhone. The local VPN is off again." : ""
+        case .idle: return micDenied ? "\(model.brain.name) needs to hear you." : model.checked ? "\(model.brain.name) can control this iPhone. The local VPN is off again."
+            : model.signedIn ? "Ask out loud. NiuDive opens apps, types and taps for you." : "Connect the account that runs the AI, then start talking."
         case .live: return "Use any app. Come back here to reply or stop."
         case .waking, .connecting, .testing: return "Keep NiuDive open."
         case .sharing, .stopping: return ""
@@ -327,34 +376,48 @@ struct LiveView: View {
             if let answer {
                 spoken(answer).accessibilityAction(named: "Clear answer", reset).accessibilityIdentifier("flight.answer")
             } else if let ask = model.ask, live {
-                FlightTitle(title: headline)
+                FlightTitle(title: headline, size: 36)
                 Text(verbatim: ask.text).font(.title3).lineSpacing(3).privacySensitive()
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("flight.ask")
             } else if let said {
                 spoken(said).accessibilityIdentifier("flight.said")
             } else {
-                FlightTitle(title: headline, words: detail)
-                if settled && !model.checked { Prompts() }
+                if resting { opening } else { FlightTitle(title: headline, words: detail, size: live ? 40 : 34) }
                 if interrupted, let fault = model.fault {
-                    FaultSteps(fault: fault).padding(.top, 14)
+                    FaultSteps(fault: fault).padding(.top, 10)
                     HStack(spacing: 18) {
                         FaultDetailsButton(fault: fault, report: model.report)
                         Button("Dismiss", action: model.dismissError)
                             .buttonStyle(FlightTextButton()).accessibilityIdentifier("flight.dismiss")
                     }
-                    .padding(.leading, -6).padding(.top, 6)
+                    .padding(.leading, -6)
                 }
             }
         }
     }
+    /// The first words anyone sees. The full stop is the logo's gold dot.
+    private var opening: some View {
+        let words = headline.local
+        let dot = words.hasSuffix(".")
+        return VStack(alignment: .leading, spacing: 12) {
+            (Text(verbatim: dot ? String(words.dropLast()) : words) + Text(verbatim: dot ? "." : "").foregroundStyle(FlightPalette.gold))
+                .modifier(FlightBig(48)).accessibilityLabel(words).accessibilityAddTraits(.isHeader)
+            Text(detail.local).font(.body).foregroundStyle(FlightPalette.detail).lineSpacing(2).frame(maxWidth: 270, alignment: .leading)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
     /// Short answers are big. Long ones are for reading.
     private func spoken(_ words: String) -> some View {
-        Text(verbatim: words)
-            .font(words.count > 160 ? .body : words.count > 60 ? .title2.weight(.semibold) : .largeTitle.weight(.semibold))
-            .tracking(words.count > 160 ? 0 : -0.6).lineSpacing(words.count > 160 ? 4 : 1)
-            .textSelection(.enabled).privacySensitive()
-            .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+        Group {
+            if words.count > 60 {
+                Text(verbatim: words).font(words.count > 160 ? .body : .title2.weight(.bold)).lineSpacing(words.count > 160 ? 4 : 1)
+            } else {
+                Text(verbatim: words).modifier(FlightBig(34, weight: .bold))
+            }
+        }
+        .textSelection(.enabled).privacySensitive()
+        .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var answering: some View {
@@ -365,33 +428,35 @@ struct LiveView: View {
                 .onChange(of: draft) { _, text in
                     if text.hasSuffix("\n") { send() }
                 }
-                .padding(.leading, 20).padding(.vertical, 17)
+                .padding(.leading, 20).padding(.vertical, 15)
                 .accessibilityIdentifier("flight.reply")
             Button(action: send) {
                 Image(systemName: "arrow.up").font(.system(size: 16, weight: .bold))
-                    .foregroundStyle(empty ? FlightPalette.detail : FlightPalette.ground)
-                    .frame(width: 38, height: 38).background(empty ? FlightPalette.soft : FlightPalette.ink, in: Circle())
-                    .frame(width: 58, height: 56).contentShape(Rectangle())
+                    .foregroundStyle(.white)
+                    .frame(width: 40, height: 40).background(empty ? FlightPalette.shade(0xB9BCC4) : FlightPalette.blue, in: Circle())
+                    .frame(width: 52, height: 52).contentShape(Rectangle())
             }
             .disabled(empty)
             .accessibilityLabel("Send").accessibilityIdentifier("flight.send")
         }
-        .flightCard(radius: 29)
+        .flightField(height: 52)
     }
 
     @ViewBuilder private var action: some View {
         if live, model.ask != nil {
-            HStack(spacing: 10) {
+            let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+            row {
                 Button("Don’t Allow") { model.allow(false) }.buttonStyle(FlightButton(.quiet)).accessibilityIdentifier("flight.deny")
-                Button("Allow") { model.allow(true) }.buttonStyle(FlightButton()).accessibilityIdentifier("flight.allow")
+                Button("Allow") { model.allow(true) }.buttonStyle(FlightButton(.allow)).accessibilityIdentifier("flight.allow")
             }
-            Button("Stop \(model.brain.name)", action: model.stop).buttonStyle(FlightTextButton(color: FlightPalette.stop))
-                .accessibilityIdentifier("flight.stop")
+            primary("Stop \(model.brain.name)", id: "stop", tone: .stop, perform: model.stop)
         } else if live {
             answering
-            primary("Stop \(model.brain.name)", id: "stop", tone: .stop, perform: model.stop)
+            if !writing { primary("Stop \(model.brain.name)", id: "stop", tone: .stop, perform: model.stop) }
+        } else if model.phase == .stopping {
+            Color.clear.frame(height: 50)
         } else if !idle {
-            primary("Cancel", id: "stop", tone: .quiet) {
+            primary("Cancel", id: "stop") {
                 if setup.pairing || setup.busy {
                     setup.stop()
                 } else if model.signingIn {
@@ -399,7 +464,7 @@ struct LiveView: View {
                 } else {
                     model.stop()
                 }
-            }.disabled(model.phase == .stopping || model.supportStep == .installing)
+            }.disabled(model.supportStep == .installing)
         } else if interrupted, let fault = model.fault, fault.fix == .appSettings {
             primary("Open Settings", id: "settings.open", perform: AppSettings.open)
         } else if interrupted, let fault = model.fault, fault.fix == .pair {
@@ -410,18 +475,25 @@ struct LiveView: View {
             primary("Open Settings", id: "microphone", perform: AppSettings.open)
         } else {
             HStack(spacing: 10) {
-                primary(interrupted ? "Try again" : model.brain.own ? "Start talking" : "Start Skydive", id: "start", perform: model.start)
+                primary(interrupted ? "Try again" : model.brain.own ? "Start talking" : "Start a Call", id: "start", icon: "mic", perform: model.start)
                 if !interrupted { SpeakButton() }
             }
         }
     }
-    private func primary(_ name: String, id: String, tone: FlightButton.Tone = .primary, perform: @escaping () -> Void) -> some View {
-        Button(name, action: perform).buttonStyle(FlightButton(tone)).accessibilityIdentifier("flight." + id)
+    private func primary(_ name: String, id: String, tone: FlightButton.Tone = .primary, icon: String? = nil, perform: @escaping () -> Void) -> some View {
+        Button(action: perform) {
+            HStack(spacing: 8) {
+                if let icon { Image(systemName: icon).accessibilityHidden(true) }
+                Text(name.local)
+            }
+        }
+        .buttonStyle(FlightButton(tone)).accessibilityIdentifier("flight." + id)
     }
-    @ViewBuilder private var disclosure: some View {
+    @ViewBuilder private func disclosure(_ color: Color) -> some View {
         if settled {
-            Text(voiceNote ?? who)
-                .font(.footnote).foregroundStyle(FlightPalette.detail).lineSpacing(2).multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .center)
+            Text((voiceNote ?? who).local)
+                .font(.caption).foregroundStyle(color).lineSpacing(1).multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .center)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: typeSize.isAccessibilitySize ? .leading : .center)
         }
     }
@@ -488,10 +560,11 @@ private struct Prompts: View {
     @State private var index = 0
     @Environment(\.accessibilityReduceMotion) private var reduced
     var body: some View {
-        Text("Try “\(Suggestion.all[index].words)”").font(.title3).foregroundStyle(FlightPalette.detail).lineSpacing(2)
+        Text("Try “\(Suggestion.all[index].words.local)”").font(.subheadline).foregroundStyle(FlightPalette.detail).lineSpacing(2)
+            .multilineTextAlignment(.center)
             .id(index).transition(.opacity)
             // Room for the longest, so nothing jumps.
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .topLeading).fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, minHeight: 42, alignment: .bottom).fixedSize(horizontal: false, vertical: true)
             .task {
                 guard !reduced else { return }
                 while (try? await Task.sleep(for: .seconds(4))) != nil {
@@ -508,7 +581,7 @@ private struct SpeakButton: View {
         Button { speaks.toggle() } label: {
             Image(systemName: speaks ? "speaker.wave.2.fill" : "speaker.slash").contentTransition(.symbolEffect(.replace))
         }
-        .buttonStyle(FlightIconButton(filled: true, size: 58))
+        .buttonStyle(FlightRoundButton())
         .sensoryFeedback(.selection, trigger: speaks)
         .task(id: speaks) { if speaks { BetterVoice.shared.get() } }
         .accessibilityLabel("Speak replies").accessibilityValue(speaks ? "On" : "Off").accessibilityAddTraits(.isToggle)
@@ -516,29 +589,6 @@ private struct SpeakButton: View {
     }
 }
 
-/// Whoever likes it finds its maker here. Hidden during a call and beside a problem.
-private struct MakerPills: View {
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { pills }
-            VStack(alignment: .leading, spacing: 0) { pills }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading).dynamicTypeSize(...DynamicTypeSize.accessibility1)
-    }
-    @ViewBuilder private var pills: some View {
-        Link(destination: Maker.x) { pill("Follow me on X") { Image(.xLogo).resizable().frame(width: 12, height: 12) } }.accessibilityIdentifier("flight.x")
-        Link(destination: Maker.coffee) { pill("Buy me a coffee") { Image(systemName: "cup.and.saucer.fill").font(.system(size: 13)) } }.accessibilityIdentifier("flight.coffee")
-    }
-    private func pill(_ words: LocalizedStringKey, @ViewBuilder icon: () -> some View) -> some View {
-        HStack(spacing: 7) {
-            icon().accessibilityHidden(true)
-            Text(words).font(.subheadline.weight(.medium)).lineLimit(1)
-        }
-        .foregroundStyle(FlightPalette.ink)
-        .padding(.horizontal, 14).frame(minHeight: 34).background(FlightPalette.soft, in: Capsule())
-        .frame(minHeight: 44).contentShape(Rectangle())
-    }
-}
 enum Maker {
     static let x = URL(string: "https://x.com/xiongmaoasu")!
     static let coffee = URL(string: "https://buy.stripe.com/28EeVdgx83lS7Z64haeZ201")!

@@ -30,6 +30,15 @@ import XCTest
     func visible(_ app: XCUIApplication, _ text: String, _ why: String = "") {
         XCTAssertTrue(app.staticTexts[text].firstMatch.waitForExistence(timeout: 8), why.isEmpty ? text : why)
     }
+    /// On a busy Mac the Simulator drops a quick drag now and then, even on a
+    /// bare system slider. So drag again, but only pass once the words change.
+    func slide(_ app: XCUIApplication, _ name: String, to place: CGFloat, until text: String) {
+        for _ in 0..<3 {
+            app.sliders[name].adjust(toNormalizedSliderPosition: place)
+            if app.staticTexts[text].firstMatch.waitForExistence(timeout: 4) { return }
+        }
+        XCTFail("\(name) never reached \(text)")
+    }
     func capture(_ app: XCUIApplication, _ name: String) {
         let image = XCTAttachment(data: app.screenshot().pngRepresentation, uniformTypeIdentifier: "public.png")
         image.name = "flight-" + name
@@ -146,7 +155,7 @@ import XCTest
         let app = open("--test-paired", "--test-signed-in")
         button(app, "flight.settings").tap()
         button(app, "flight.keyboard").tap()
-        let search = app.searchFields.firstMatch
+        let search = app.textFields["keyboard.find"].firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         search.tap()
         search.typeText("Turkish")
@@ -155,7 +164,7 @@ import XCTest
         button(app, "Turkish Q (PC)").tap()
         XCTAssertTrue(button(app, "flight.keyboard").label.contains("Turkish Q (PC)"))
         button(app, "flight.keyboard").tap()
-        button(app, "On-screen keyboard").tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Tap the keys you see")).firstMatch.tap()
         XCTAssertTrue(button(app, "flight.keyboard").label.contains("On-screen keyboard"))
     }
 
@@ -164,15 +173,13 @@ import XCTest
         let app = open("--test-paired", "--test-signed-in")
         button(app, "flight.settings").tap()
         button(app, "settings.brain").tap()
-        visible(app, "OpenAI hears you and sees your screen.")
+        visible(app, "OpenAI hears you and sees your screen. Changes apply from the next call.")
         capture(app, "ai-skydive")
         button(app, "ai.mix").tap()
         visible(app, "Balanced")
         capture(app, "ai-mix")
-        app.sliders["ai.tradeoff"].adjust(toNormalizedSliderPosition: 0)
-        visible(app, "Fastest")
-        app.sliders["ai.tradeoff"].adjust(toNormalizedSliderPosition: 1)
-        visible(app, "Most careful")
+        slide(app, "ai.tradeoff", to: 0, until: "Fastest")
+        slide(app, "ai.tradeoff", to: 1, until: "Most careful")
         app.swipeUp()
         capture(app, "ai-mix-lower")
         button(app, "ai.hands").tap()
@@ -240,7 +247,7 @@ import XCTest
         defer { app.terminate() }
         if app.buttons["flight.skip"].exists { button(app,"flight.skip").tap() }
         if app.buttons["flight.dismiss"].exists {button(app,"flight.dismiss").tap()}
-        visible(app,"Ready when you are")
+        visible(app,"Say it.\nIt taps.")
         button(app,"flight.start")
         capture(app,"ready")
         button(app,"flight.start").tap()
