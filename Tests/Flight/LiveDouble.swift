@@ -140,6 +140,7 @@ enum MindLog { static func add(_ words: String) {}; static func woke() {} }
     var canAskMemo: Bool { false }
     func askCallMemo() {}
     func cancelCallMemo() {}
+    func memoSceneChanged(_ scene: ScenePhase) {}
     let account = OfflineAccount()
     let controls = CallControlSync(save: { _ in true }, reload: {}, requestIdleRead: { false }, idleWasRead: { true }, retry: {})
     @Published var phase: SoloPhase = .idle

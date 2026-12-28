@@ -83,6 +83,7 @@ struct LiveView: View {
             }
             .onChange(of: scene) { _, phase in
                 if phase != .active { model.cancelCallMemo() }
+                model.memoSceneChanged(phase)
                 if phase == .active { micDenied = AVAudioApplication.shared.recordPermission == .denied }
                 // Loading takes up to 18 seconds, so it begins before the call does.
                 if model.brain == .phone, idle {
@@ -474,7 +475,7 @@ struct LiveView: View {
     /// Who gets the screen and the voice.
     private var who: String {
         switch model.brain {
-        case .skydive: "OpenAI sees your screen and hears you during a call."
+        case .skydive: "OpenAI sees your screen. With call memory on, iPhone transcribes speech, NiuMemo gets searches and Skydive gets regular commands as text. Otherwise OpenAI hears your voice."
         case .mix: "\(RouterSetup.saved.hands.maker) gets your screen. Call memory uses iPhone transcription and sends searches to NiuMemo. Standard OpenRouter calls use ElevenLabs for speech."
         case .phone: "Your screen and voice stay on this iPhone. If you enable call memory, NiuMemo receives relevant text searches."
         }

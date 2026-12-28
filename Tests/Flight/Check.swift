@@ -225,7 +225,7 @@ import XCTest
     }
 
     func testNiuMemoCallMemoryConsent() {
-        let app = open("--test-paired", "--test-signed-in")
+        let app = open("--test-paired", "--test-signed-in", "-brain", "mix")
         button(app, "flight.memo").tap()
         button(app, "memo.connect").tap()
         XCTAssertFalse(app.switches["memo.call.enabled"].exists)
@@ -249,6 +249,17 @@ import XCTest
         button(app, "memo.workspace").tap()
         button(app, "Sandbox (sandbox)").tap()
         XCTAssertEqual(memoSwitch(app, "memo.call.enabled").value as? String, "0")
+        XCTAssertFalse(app.switches["memo.call.preferences"].exists)
+    }
+
+    func testNiuMemoSkydiveNeedsOnlyCallMemoryConsent() {
+        let app = open("--test-memo-single", "-brain", "skydive")
+        button(app, "flight.memo").tap()
+        button(app, "memo.connect").tap()
+        let useMemory = memoSwitch(app, "memo.call.enabled")
+        XCTAssertEqual(useMemory.value as? String, "0")
+        useMemory.tap()
+        XCTAssertEqual(useMemory.value as? String, "1")
         XCTAssertFalse(app.switches["memo.call.preferences"].exists)
     }
 

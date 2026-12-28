@@ -128,6 +128,29 @@ private final class MemoStub: URLProtocol, @unchecked Sendable {
 
     static func checkConversationRouting() {
         let route = MemoVoiceIntent.route
+        let statusQuestions = [
+            "你有权限访问我的记忆吗？", "你有没有连接到我的记忆库？", "你能读取到我的记忆吗？",
+            "你能读到我连接的记忆吗？", "你可以看到我的记忆吗？", "你能看到我的NiuMemo吗", "我的记忆有没有连接",
+            "你可以访问记忆库吗？", "你能读到，我连着的记忆吗？", "你看得到我连接的记忆吗？",
+            "你能看到我的牛 Memo 吗？", "NiU me mo，你可以看得到我的链接的记忆吗？",
+            "Can you access my saved memories?", "Could you see my linked memories right now?", "Is my NiuMemo connected?"
+        ]
+        for question in statusQuestions {
+            precondition(route(question, nil) == .status, question)
+            precondition(MemoVoiceIntent.isMemoryRequest(question), question)
+        }
+        for question in ["你读取一下我的记忆", "我的记忆库里存了什么？", "读一下我连接的记忆内容", "查一下我有哪些记忆", "我保存了哪些记忆", "读我的记忆",
+                         "What do you remember about me?", "What’s in my saved memories?",
+                         "Read my saved memories aloud", "List my recent memories"] {
+            precondition(route(question, nil) == .recent, question)
+            precondition(MemoVoiceIntent.isMemoryRequest(question), question)
+        }
+        precondition(route("Can you access my saved memories about coffee?", nil) == .lookup("coffee"))
+        precondition(route("牛 Memo，查一下记忆里上次东京的酒店", nil) == .lookup("东京 酒店"))
+        precondition(route("读一下我连接的记忆内容，再发送给朋友", nil) == nil)
+        precondition(MemoVoiceIntent.isMemoryRequest("读一下我连接的记忆内容，再发送给朋友"))
+        precondition(route("What memories about my password did I save?", nil) == nil)
+        precondition(route("Can you see my camera?", nil) == nil)
         precondition(route("帮我订机票", nil) == .preference("机票 座位"))
         precondition(route("Book me a flight to Shanghai tomorrow", nil) == .preference("flight seat"))
         precondition(route("按照我平时的习惯点咖啡", nil) == .preference("咖啡"))

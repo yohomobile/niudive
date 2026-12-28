@@ -9,10 +9,11 @@ protocol VoiceInput: AnyObject {
 final class RemoteVoice: VoiceInput {
     enum Event: Equatable { case enable(Bool), sample(Data), stop }
     private(set) var events: [Event] = []
+    var onSample: (() -> Void)?
     var deliveredFrames: UInt { UInt(events.count) }
     var droppedFrames: UInt { 0 }
 
-    func pushPCM(_ pcm: Data) { events.append(.sample(pcm)) }
+    func pushPCM(_ pcm: Data) { events.append(.sample(pcm)); onSample?() }
     func enable(_ on: Bool) { events.append(.enable(on)) }
     func stop() { events.append(.stop) }
 }
@@ -75,7 +76,88 @@ final class RemoteVoice: VoiceInput {
         replacement.pushPCM(normal)
         precondition(nextRemote.events.last == .sample(normal))
         precondition(!remote.events.contains(.sample(privateWords)) && !nextRemote.events.contains(.sample(privateWords)))
+        await checkAutomatic(normal: normal, privateWords: privateWords, silent: silent)
+        checkGateSerialization(normal: normal, privateWords: privateWords, silent: silent)
         await PrivateSessionHarness.check()
-        print("Skydive private mic: normal passthrough, remote silence, private capture, stale turn rejection and safe rejoin passed")
+        print("Skydive mic: direct and automatic routes, exclusive private capture, drain, stop and safe rejoin passed")
+    }
+
+    private static func checkAutomatic(normal: Data, privateWords: Data, silent: Data) async {
+        let remote = RemoteVoice(), local = RemoteVoice()
+        var now = 1.0
+        let audio = MemoSkydiveInput(remote: remote, local: local, enable: remote.enable, stop: remote.stop, clock: { now })
+
+        audio.pushPCM(normal)
+        precondition(remote.events.isEmpty && local.events.isEmpty && audio.suppressing)
+        audio.arm()
+        audio.pushPCM(normal)
+        precondition(remote.events == [.enable(true), .sample(silent)] && local.events == [.sample(normal)])
+
+        let turn = audio.begin()!
+        var samples = turn.audio.makeAsyncIterator()
+        audio.pushPCM(privateWords)
+        let spoken = await samples.next()
+        precondition(spoken == privateWords && local.events == [.sample(normal)] && remote.events.last == .sample(silent))
+
+        audio.endSamples(turn.id)
+        audio.pushPCM(privateWords)
+        let finished = await samples.next()
+        precondition(finished == nil && local.events == [.sample(normal)])
+
+        audio.end(turn.id)
+        audio.pushPCM(privateWords)
+        precondition(local.events == [.sample(normal)] && remote.events.last == .sample(silent))
+        now += 1
+        audio.pushPCM(normal)
+        precondition(local.events == [.sample(normal), .sample(normal)] && remote.events.last == .sample(silent))
+
+        let nextRemote = RemoteVoice(), nextLocal = RemoteVoice()
+        let replacement = MemoSkydiveInput(remote: nextRemote, local: nextLocal, enable: nextRemote.enable,
+            stop: nextRemote.stop, clock: { now })
+        if audio.suppressing { replacement.drainAfterRejoin() }
+        audio.stop()
+        audio.arm()
+        audio.pushPCM(privateWords)
+        precondition(audio.begin() == nil && !audio.suppressing && remote.events.last == .stop)
+        precondition(local.events == [.sample(normal), .sample(normal)])
+
+        replacement.arm()
+        replacement.pushPCM(privateWords)
+        precondition(nextLocal.events.isEmpty && nextRemote.events.last == .sample(silent))
+        now += 1
+        replacement.pushPCM(normal)
+        precondition(nextLocal.events == [.sample(normal)] && nextRemote.events.last == .sample(silent))
+        let sent = (remote.events + nextRemote.events).compactMap { event -> Data? in
+            if case .sample(let pcm) = event { return pcm }
+            return nil
+        }
+        precondition(!sent.isEmpty && sent.allSatisfy { $0 == silent })
+    }
+
+    private static func checkGateSerialization(normal: Data, privateWords: Data, silent: Data) {
+        let remote = RemoteVoice(), local = RemoteVoice()
+        let audio = MemoSkydiveInput(remote: remote, local: local, enable: remote.enable, stop: remote.stop)
+        let localStarted = DispatchSemaphore(value: 0), localMayFinish = DispatchSemaphore(value: 0)
+        let gateRequested = DispatchSemaphore(value: 0), gateReady = DispatchSemaphore(value: 0)
+        local.onSample = { [weak audio] in
+            precondition(audio?.suppressing == true, "Local callbacks must not hold the audio state lock")
+            localStarted.signal()
+            precondition(localMayFinish.wait(timeout: .now() + 2) == .success)
+        }
+        audio.arm()
+        DispatchQueue.global().async { audio.pushPCM(normal) }
+        precondition(localStarted.wait(timeout: .now() + 2) == .success)
+        DispatchQueue.global().async {
+            gateRequested.signal()
+            precondition(audio.begin() != nil)
+            gateReady.signal()
+        }
+        precondition(gateRequested.wait(timeout: .now() + 2) == .success)
+        precondition(gateReady.wait(timeout: .now() + 0.05) == .timedOut)
+        localMayFinish.signal()
+        precondition(gateReady.wait(timeout: .now() + 2) == .success)
+        audio.pushPCM(privateWords)
+        precondition(local.events == [.sample(normal)] && remote.events.last == .sample(silent))
+        audio.stop()
     }
 }

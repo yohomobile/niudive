@@ -66,9 +66,23 @@ final class PhoneEars: CallEars, @unchecked Sendable {
     private static let turn = NSLock()
     nonisolated(unsafe) private static var leaving: Task<Void, Never>?
 
+    // A canceled foreground turn may still be exiting its recognition loop.
+    // Automatic opening waits for that loop and then for analyzer shutdown.
+    nonisolated(unsafe) private static var privateExit: Task<Void, Never>?
+    static func waitForPrivateExit(_ task: Task<Void, Never>) {
+        turn.withLock { privateExit = task }
+    }
+
+    static func waitForClose() async {
+        await turn.withLock { leaving }?.value
+    }
+
     func open() async throws {
-        await Self.turn.withLock { Self.leaving }?.value
+        await Self.turn.withLock { Self.privateExit }?.value
+        await Self.waitForClose()
+        try Task.checkCancellation()
         try await Self.install(speechLocale)
+        try Task.checkCancellation()
         let transcriber = await Self.transcriber(speechLocale)
         guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]),
               let own = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 16_000, channels: 1, interleaved: true) else {
@@ -79,7 +93,9 @@ final class PhoneEars: CallEars, @unchecked Sendable {
         let converter = format == own ? nil : AVAudioConverter(from: own, to: format)
         lock.withLock { self.analyzer = analyzer; self.format = format; self.converter = converter; self.sound = sound }
         try await analyzer.prepareToAnalyze(in: format)
+        try Task.checkCancellation()
         try await analyzer.start(inputSequence: stream)
+        try Task.checkCancellation()
         reader = Task { [weak self] in
             do {
                 for try await result in transcriber.results { self?.heard(String(result.text.characters), until: result.range.end.seconds, final: result.isFinal) }
@@ -94,7 +110,7 @@ final class PhoneEars: CallEars, @unchecked Sendable {
                 // Its last guess becomes certain, usually within a tenth of a second.
                 try? await analyzer.finalize(through: nil)
                 let limit = Self.now + 0.35
-                while !self.lock.withLock({ self.loose.isEmpty }), Self.now < limit { try? await Task.sleep(for: .milliseconds(15)) }
+                while !Task.isCancelled, !self.lock.withLock({ self.loose.isEmpty }), Self.now < limit { try? await Task.sleep(for: .milliseconds(15)) }
                 self.close(guess)
             }
         }
@@ -183,7 +199,10 @@ final class PhoneEars: CallEars, @unchecked Sendable {
         sound?.finish()
         report.finish()
         reader?.cancel()
-        guard let analyzer else { return }
+        if let analyzer { Self.retire(analyzer) }
+    }
+
+    static func retire(_ analyzer: SpeechAnalyzer) {
         Self.turn.withLock {
             let before = Self.leaving
             Self.leaving = Task { await before?.value; await analyzer.cancelAndFinishNow() }

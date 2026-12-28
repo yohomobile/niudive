@@ -82,7 +82,7 @@ import NaturalLanguage
         player = nil
     }
 
-    func say(_ text: String) {
+    func say(_ text: String, forceMute: Bool = false) {
         guard !readingMemory, SpeechChoice.aloud else { return }
         prepare()
         if !systemSpeech && (engine?.isRunning != true || player?.isPlaying != true) {
@@ -95,7 +95,7 @@ import NaturalLanguage
         turn?.cancel()
         if !more { hush() }
         // A system-managed voice may be using a different output route.
-        let inEar = !systemSpeech && Self.inEar, open = inEar || SpeechChoice.open
+        let inEar = !systemSpeech && Self.inEar, open = !forceMute && (inEar || SpeechChoice.open)
         microphone.speaking(muted: !open)
         // Asked, not told, when it ends. A missed callback would leave
         // Skydive deaf for the rest of the call.

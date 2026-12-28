@@ -2,6 +2,12 @@ import Foundation
 
 /// Deliberately returns a result after cancellation. The production gate must
 /// discard it independently of the recognizer and of the next private turn.
+enum PhoneEars {
+    static func waitForPrivateExit(_ task: Task<Void, Never>) {
+        precondition(task.isCancelled)
+    }
+}
+
 @MainActor enum MemoSkydiveSpeech {
     static var waiting: [CheckedContinuation<String?, Never>] = []
 

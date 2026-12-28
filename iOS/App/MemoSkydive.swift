@@ -2,7 +2,7 @@ import Foundation
 
 enum MemoSkydiveStatus: Equatable { case preparing, listening, processing, unavailable, finished }
 
-/// Skydive and NiuMemo never receive the same microphone samples during a private turn.
+/// Skydive gets silence during a private turn, and throughout a locally transcribed call.
 final class MemoSkydiveInput: VoiceInput, @unchecked Sendable {
     struct Turn {
         let id: UUID
@@ -10,10 +10,14 @@ final class MemoSkydiveInput: VoiceInput, @unchecked Sendable {
     }
 
     private let remote: any VoiceInput
+    private let local: (any VoiceInput)?
     private let enableRemote: (Bool) -> Void
     private let stopRemote: () -> Void
     private let clock: () -> Double
     private let lock = NSLock()
+    /// A local consumer can run its converter without holding the audio state
+    /// lock. Entering a private turn waits for that earlier delivery to finish.
+    private let localDelivery = NSRecursiveLock()
     private var armed = false
     private var stopped = false
     private var turn: UUID?
@@ -22,9 +26,11 @@ final class MemoSkydiveInput: VoiceInput, @unchecked Sendable {
     private var silentUntil = 0.0
     private static let drain = 0.35
 
-    init(remote: any VoiceInput, enable: @escaping (Bool) -> Void, stop: @escaping () -> Void,
+    init(remote: any VoiceInput, local: (any VoiceInput)? = nil,
+         enable: @escaping (Bool) -> Void, stop: @escaping () -> Void,
          clock: @escaping () -> Double = { ProcessInfo.processInfo.systemUptime }) {
         self.remote = remote
+        self.local = local
         enableRemote = enable
         stopRemote = stop
         self.clock = clock
@@ -32,7 +38,7 @@ final class MemoSkydiveInput: VoiceInput, @unchecked Sendable {
 
     var deliveredFrames: UInt { remote.deliveredFrames }
     var droppedFrames: UInt { remote.droppedFrames }
-    var suppressing: Bool { lock.withLock { turn != nil || clock() < silentUntil } }
+    var suppressing: Bool { lock.withLock { !stopped && (local != nil || turn != nil || clock() < silentUntil) } }
 
     func arm() {
         lock.withLock {
@@ -43,16 +49,18 @@ final class MemoSkydiveInput: VoiceInput, @unchecked Sendable {
     }
 
     func begin() -> Turn? {
-        lock.withLock {
-            guard armed, !stopped, turn == nil, clock() >= silentUntil else { return nil }
-            let id = UUID()
-            let (audio, sink) = AsyncStream<Data>.makeStream(bufferingPolicy: .bufferingNewest(16))
-            // SoloAudio disabling clears queued data and waits for an in-flight frame.
-            enableRemote(false)
-            turn = id
-            self.sink = sink
-            enableRemote(true)
-            return Turn(id: id, audio: audio)
+        localDelivery.withLock {
+            lock.withLock {
+                guard armed, !stopped, turn == nil, clock() >= silentUntil else { return nil }
+                let id = UUID()
+                let (audio, sink) = AsyncStream<Data>.makeStream(bufferingPolicy: .bufferingNewest(16))
+                // SoloAudio disabling clears queued data and waits for an in-flight frame.
+                enableRemote(false)
+                turn = id
+                self.sink = sink
+                enableRemote(true)
+                return Turn(id: id, audio: audio)
+            }
         }
     }
 
@@ -75,32 +83,46 @@ final class MemoSkydiveInput: VoiceInput, @unchecked Sendable {
     }
 
     func drainAfterRejoin() {
-        lock.withLock { silentUntil = max(silentUntil, clock() + Self.drain) }
+        localDelivery.withLock {
+            lock.withLock { silentUntil = max(silentUntil, clock() + Self.drain) }
+        }
     }
 
     func stop() {
-        lock.withLock {
-            guard !stopped else { return }
-            stopped = true
-            armed = false
-            stopRemote()
-            sink?.finish()
-            sink = nil
-            turn = nil
+        localDelivery.withLock {
+            lock.withLock {
+                guard !stopped else { return }
+                stopped = true
+                armed = false
+                stopRemote()
+                sink?.finish()
+                sink = nil
+                turn = nil
+            }
         }
     }
 
     func pushPCM(_ pcm: Data) {
+        guard let local else { _ = route(pcm); return }
+        localDelivery.withLock {
+            if route(pcm) { local.pushPCM(pcm) }
+        }
+    }
+
+    /// Returns true only when the configured automatic recognizer may receive this frame.
+    private func route(_ pcm: Data) -> Bool {
         lock.withLock {
-            guard armed, !stopped else { return }
+            guard armed, !stopped else { return false }
             if turn != nil || clock() < silentUntil {
                 // CaptureAudio limits each piece to 960 samples. Bound this
                 // buffer independently so malformed input cannot linger here.
                 if pcm.count <= 1920, pcm.count.isMultiple(of: 2) { sink?.yield(pcm) }
                 remote.pushPCM(Data(count: pcm.count))
-            } else {
-                remote.pushPCM(pcm)
+                return false
             }
+            let onPhone = local != nil
+            remote.pushPCM(onPhone ? Data(count: pcm.count) : pcm)
+            return onPhone
         }
     }
 }
@@ -121,6 +143,8 @@ import Speech
     }
 
     static func listen(to audio: AsyncStream<Data>, onReady: () -> Void) async throws -> String? {
+        await PhoneEars.waitForClose()
+        try Task.checkCancellation()
         let language = UserDefaults.standard.string(forKey: "NiuMemoSpeechLanguage") ?? ""
         let preferred = language.isEmpty ? Locale.current : Locale(identifier: language)
         guard SpeechTranscriber.isAvailable,
@@ -139,7 +163,7 @@ import Speech
         let (samples, sampleSink) = AsyncStream<AnalyzerInput>.makeStream(bufferingPolicy: .bufferingNewest(24))
         defer {
             sampleSink.finish()
-            Task { await analyzer.cancelAndFinishNow() }
+            PhoneEars.retire(analyzer)
         }
         try await analyzer.prepareToAnalyze(in: format)
         try Task.checkCancellation()

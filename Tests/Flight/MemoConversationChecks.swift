@@ -19,6 +19,9 @@ private final class ConversationProvider: URLProtocol, @unchecked Sendable {
     static let second = MemoWorkspace(id: UUID(), name: "Second", slug: "second", isDefault: false)
 
     @MainActor static var calls: [String] = []
+    @MainActor static var queries: [String] = []
+    @MainActor static var available = [first, second]
+    @MainActor static var workspaceStatus = 200
     @MainActor static var nextRows: [[String: Any]] = []
     @MainActor static var holdNextSearch = false
     @MainActor static var held: ConversationProvider?
@@ -58,7 +61,8 @@ private final class ConversationProvider: URLProtocol, @unchecked Sendable {
             Self.calls.append(name)
             switch name {
             case "workspace_list":
-                let spaces = [Self.first, Self.second].map { workspace -> [String: Any] in
+                guard Self.workspaceStatus == 200 else { respond(Self.workspaceStatus); return }
+                let spaces = Self.available.map { workspace -> [String: Any] in
                     ["id": workspace.id.uuidString, "name": workspace.name, "slug": workspace.slug,
                      "isDefault": workspace.isDefault]
                 }
@@ -67,6 +71,7 @@ private final class ConversationProvider: URLProtocol, @unchecked Sendable {
                 let arguments = parameters["arguments"] as! [String: Any]
                 let workspace = arguments["workspace"] as? String
                 precondition([Self.first, Self.second].contains { $0.id.uuidString.lowercased() == workspace })
+                Self.queries.append(arguments["query"] as! String)
                 if Self.holdNextSearch {
                     Self.holdNextSearch = false
                     Self.held = self
@@ -133,6 +138,9 @@ private extension InputStream {
 
     private static func client(proposals: Bool = true) throws -> NiuMemoClient {
         ConversationProvider.calls = []
+        ConversationProvider.queries = []
+        ConversationProvider.available = [first, second]
+        ConversationProvider.workspaceStatus = 200
         ConversationProvider.nextRows = []
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [ConversationProvider.self]
@@ -157,7 +165,10 @@ private extension InputStream {
         let readOnly = try client(proposals: false)
         let disabled = MemoConversation(client: readOnly)
         let noConsent = await disabled.respond(to: tokyo)
-        precondition(!disabled.enabled && noConsent == nil && ConversationProvider.calls.isEmpty)
+        precondition(!disabled.enabled && noConsent?.continueTask == false && disabled.status == .off)
+        precondition(ConversationProvider.calls.isEmpty)
+        let ordinaryWhileOff = await disabled.respond(to: "Open Safari")
+        precondition(ordinaryWhileOff == nil && ConversationProvider.calls.isEmpty)
         do {
             try readOnly.setCallMemory(true, in: second)
             preconditionFailure("Call memory requires an explicitly selected workspace")
@@ -280,7 +291,58 @@ private extension InputStream {
         precondition(call.status == .unavailable)
         let afterRevoke = ConversationProvider.calls.count
         let refused = await call.respond(to: tokyo)
-        precondition(refused == nil && ConversationProvider.calls.count == afterRevoke)
+        precondition(refused?.continueTask == false && call.status == .unavailable)
+        precondition(ConversationProvider.calls.count == afterRevoke)
+    }
+
+    private static func connectionAndRecentPreviews() async throws {
+        let client = try client()
+        try client.setCallMemory(true, in: first)
+        let call = MemoConversation(client: client)
+        ConversationProvider.nextRows = [
+            entry("Coffee order", "A synthetic hot oat latte detail"),
+            entry("Do not read my password", "Sensitive fixture, never speak this"),
+            entry("Discarded notes", "Outdated fixture", stale: true),
+            entry("Alternative itinerary", "Disputed fixture", disputed: true),
+            entry("Account details", "A synthetic password example"),
+            entry(String(repeating: "Long title ", count: 8), "Oversize fixture"),
+            entry("Travel plans", "A synthetic hotel location"),
+            entry("Packing list", "A synthetic packing item"),
+            entry("Fourth safe title", "Beyond the preview limit")
+        ]
+
+        let status = await call.respond(to: "你能读到我连接的记忆吗？")
+        let secondStatus = await call.respond(to: "Can you access my saved memories?")
+        precondition(status?.speech.contains("已连接") == true && secondStatus?.speech.contains("Yes.") == true)
+        precondition(status?.continueTask == false && secondStatus?.continueTask == false && call.status == .ready)
+        precondition(ConversationProvider.calls.filter { $0 == "workspace_list" }.count == 2)
+        precondition(ConversationProvider.queries.isEmpty)
+
+        let recent = await call.respond(to: "读一下我连接的记忆内容")
+        precondition(recent?.speech == "近期的记忆标题有：Coffee order、Travel plans、Packing list。")
+        precondition(call.status == .matched(3) && recent?.continueTask == false && recent?.preference == nil)
+        precondition(ConversationProvider.calls.filter { $0 == "workspace_list" }.count == 3 && ConversationProvider.queries == [""])
+
+        let named = await call.respond(to: "Can you access my saved memories about coffee?")
+        precondition(named?.speech == "A synthetic hot oat latte detail" && named?.continueTask == false)
+        precondition(ConversationProvider.queries.last?.contains("coffee") == true)
+
+        ConversationProvider.available = [second]
+        let notMember = await call.respond(to: "我的记忆有没有连接")
+        precondition(notMember?.speech.contains("暂时无法") == true && call.status == .unavailable)
+        ConversationProvider.available = [first, second]
+        let restored = await call.respond(to: "你可以访问记忆库吗？")
+        precondition(restored?.speech.contains("已连接") == true)
+
+        ConversationProvider.workspaceStatus = 401
+        let revoked = await call.respond(to: "你能看到我的NiuMemo吗")
+        precondition(revoked?.speech.contains("暂时无法") == true && call.status == .unavailable && !client.connected)
+        let afterRevoke = ConversationProvider.calls.count
+        let noPreview = await call.respond(to: "我保存了哪些记忆")
+        precondition(noPreview?.speech.contains("暂时无法") == true && noPreview?.continueTask == false)
+        let noPreference = await call.respond(to: "Order my usual coffee")
+        precondition(noPreference?.speech.contains("couldn’t access") == true && noPreference?.continueTask == false)
+        precondition(ConversationProvider.calls.count == afterRevoke)
     }
 
     static func main() async throws {
@@ -288,6 +350,7 @@ private extension InputStream {
         try await privacyAndHints()
         try await followUpAndSuperseding()
         try await workspaceSwitchAndRevocation()
+        try await connectionAndRecentPreviews()
         print("Memo conversation offline checks passed")
     }
 }

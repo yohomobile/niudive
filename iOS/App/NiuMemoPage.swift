@@ -7,6 +7,7 @@ struct NiuMemoPage: View {
     var close: (() -> Void)?
     @Environment(\.isSceneCaptured) private var captured
     @Environment(\.scenePhase) private var scene
+    @AppStorage("brain") private var brain = Brain.skydive
     @FocusState private var searchFocused: Bool
     @State private var workspaces: [MemoWorkspace]?
     @State private var workspace: MemoWorkspace?
@@ -156,15 +157,21 @@ struct NiuMemoPage: View {
 
     private var callMemorySettings: some View {
         VStack(alignment: .leading, spacing: 16) {
-            FlightSection(footer: "For this workspace only. Local, OpenRouter and custom calls use on-device speech and send relevant searches to NiuMemo. Replies play aloud with the call mic muted, even if Speak replies is off.") {
+            FlightSection(footer: "Works in every call mode. Changing workspaces or reauthorizing turns this off.") {
                 callSwitch("Use NiuMemo during calls", icon: "books.vertical", id: "memo.call.enabled", value: callMemoryEnabled) {
                     setCallMemory($0, sharePreferences: false)
                 }
             }
-            Text("Try “What’s my coffee order?” here first to set up speech. During a Skydive call, open NiuDive and tap Ask NiuMemo before speaking.")
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Your iPhone transcribes speech on-device and sends relevant searches to NiuMemo. Memory replies play aloud with the call mic muted.")
+                if brain == .skydive {
+                    Text("Skydive receives ordinary commands as text and still sees your shared screen. You can also tap Ask NiuMemo during a call.")
+                }
+                Text("Choose your speech language above. To test it during a call, ask “Can you access my memories?”")
+            }
                 .font(.footnote).foregroundStyle(FlightPalette.detail).padding(.horizontal, 18)
-            if callMemoryEnabled {
-                FlightSection(footer: "This setting lets NiuDive share only a seat or coffee hint with the AI you chose, including a remote provider, when it’s relevant to your task.") {
+            if callMemoryEnabled && brain != .skydive {
+                FlightSection(footer: "Share a relevant seat or coffee preference with your selected AI, which may be a remote provider.") {
                     callSwitch("Use preferences for tasks", icon: "wand.and.stars", id: "memo.call.preferences", value: callPreferencesEnabled) {
                         setCallMemory(true, sharePreferences: $0)
                     }

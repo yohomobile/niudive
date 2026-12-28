@@ -2,6 +2,8 @@ import Foundation
 import NaturalLanguage
 
 enum MemoTurn: Equatable {
+    case status
+    case recent
     case lookup(String)
     case preference(String)
     case remember(String)
@@ -23,9 +25,12 @@ enum MemoVoiceIntent: Equatable {
         let separators = spaces.union(CharacterSet(charactersIn: ",，。:：!?！？.、"))
         var words = text.trimmingCharacters(in: separators)
         guard !words.isEmpty else { return nil }
-        for lead in ["hey niumemo", "hey niu memo", "niumemo", "niu memo", "please", "请", "請"] {
+        if let address = memoryAddress(in: words) {
+            words = String(words[address.upperBound...]).trimmingCharacters(in: separators)
+        }
+        for lead in ["please", "请", "請"] {
             if let range = words.range(of: lead, options: [.anchored, .caseInsensitive]),
-               !lead.last!.isASCII || range.upperBound == words.endIndex || !words[range.upperBound].isLetter || (lead.hasSuffix("memo") && !words[range.upperBound].isASCII) {
+               !lead.last!.isASCII || range.upperBound == words.endIndex || !words[range.upperBound].isLetter {
                 words = String(words[range.upperBound...]).trimmingCharacters(in: separators)
             }
         }
@@ -44,8 +49,15 @@ enum MemoVoiceIntent: Equatable {
         return words.isEmpty ? nil : .search(words)
     }
 
+    private static let memoryName = #"(?:niu[\s-]*me[\s-]*mo|(?:[牛纽紐]牛?|尼[乌烏])\s*memo|[牛纽紐](?:米莫|米默|咪莫|迷莫|米摩|密莫))"#
+
+    private static func memoryAddress(in words: String) -> Range<String.Index>? {
+        words.range(of: #"^\s*(?:(?:hey|hi|hello)[\s,]+|[嘿嗨][\s,，、]*)?"# + memoryName + #"(?![a-z])"#,
+                    options: [.regularExpression, .caseInsensitive])
+    }
+
     private static func addressed(_ words: String) -> Bool {
-        matches(normalized(words), #"^\s*(?:hey\s+)?niu\s*memo(?![a-z])"#)
+        memoryAddress(in: words) != nil
     }
 
     static func isMemoryRequest(_ text: String) -> Bool {
@@ -54,6 +66,10 @@ enum MemoVoiceIntent: Equatable {
         if case .remember = intent { return true }
         guard case .search(let words) = intent else { return false }
         let lower = normalized(words)
+        let firstClause = lower.range(of: secondaryAction, options: .regularExpression)
+            .map { String(lower[..<$0.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters)) }
+            ?? lower
+        if overview(firstClause) != nil { return true }
         if explicitRecall(lower) { return true }
         return sensitive(words) && matches(lower, #"^(?:(?:what|where|show|tell|find|get|retrieve|recall|do you remember)\b.*\b(?:my|our|saved)\b|(?:帮我|幫我)?(?:查|找|取回|读取|讀取|给我|給我|告诉我|告訴我|显示|顯示)|.*(?:是什么|是什麼|是多少|在哪|多少|吗|嗎))"#)
     }
@@ -66,6 +82,7 @@ enum MemoVoiceIntent: Equatable {
         guard case .search(let question) = intent else { return nil }
         let lower = normalized(question)
         guard !matches(lower, secondaryAction) else { return nil }
+        if let overview = overview(lower) { return overview }
         if let facet = followUp(lower), let following, !sensitive(following) {
             let context = keywords(following).filter { term in !facets.flatMap(\.aliases).contains(term) }
             guard !context.isEmpty else { return nil }
@@ -125,6 +142,20 @@ enum MemoVoiceIntent: Equatable {
         }
         if found.count > 1 && !inCall { sentences.append(zh ? "屏幕上还有其他匹配结果。" : "There are more matches on screen.") }
         return sentences.joined(separator: " ")
+    }
+
+    /// A broad request gets an overview, with no body text, identifiers, or long titles.
+    static func recentTitles(_ entries: [MemoEntry]) -> [String] {
+        var seen: Set<String> = []
+        var titles: [String] = []
+        for entry in entries {
+            let title = entry.title.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+            guard !entry.stale, !entry.disputed, !title.isEmpty, title.count <= 60,
+                  !sensitive(entry.title), !sensitive(entry.content), seen.insert(normalized(title)).inserted else { continue }
+            titles.append(title)
+            if titles.count == 3 { break }
+        }
+        return titles
     }
 
     // The server searches any term. Keep names, places and dates alongside a
@@ -196,15 +227,33 @@ enum MemoVoiceIntent: Equatable {
     ]
 
     private static let recallPatterns = [
-        #"^(?:look up|search|check|find|read|show)\b.*\b(?:memor(?:y|ies)|what i (?:said|saved|noted|wrote)|my notes)\b"#,
+        #"^(?:(?:can|could|would) you )?(?:look up|search|check|find|read|show|see|access)\b.*\b(?:memor(?:y|ies)|what i (?:said|saved|noted|wrote)|my notes)\b"#,
         #"^recall\b|\b(?:do you remember|in my memor(?:y|ies)|from my (?:memor(?:y|ies)|notes))\b"#,
         #"^(?:what|which|where|when|how|who)\b.*\b(?:remember|memory|memories|last time|last trip|my usual|my preferences?|did (?:i|we) (?:say|save|note|write|book|stay|order|choose|do)|was my)\b"#,
         #"^what(?:'s| is) (?:on )?my (?:project number|usual order|coffee order|hotel|itinerary|packing list|flight number|seat preference)\b"#,
-        #"^(?:帮我|幫我)?(?:查一下|查询|查詢|搜一下|搜索|查|找|翻).*(?:记忆|記憶|笔记|筆記)"#,
+        #"^(?:帮我|幫我|你(?:能|可以))?(?:查一下|查询|查詢|搜一下|搜索|查|找|翻|读一下|讀一下|读取|讀取|看到|访问|訪問|存取).*(?:记忆|記憶|笔记|筆記)"#,
         #"^(?:(?:我|我们|我們)的?)?(?:(?:周|週|星期)[一二三四五六日天]的?)?(?:行程|打包清单|打包清單|座位偏好)(?:是什么|是什麼|有哪些|有什么|有什麼|怎么安排|怎麼安排)"#,
         #"^(?:我|我们|我們)的(?:常喝的|常点的|常點的)?(?:咖啡|拿铁|拿鐵)(?:怎么|怎麼|如何)(?:点|點|喝|订|訂)"#,
         #"^(?:回忆|回憶|还记得|還記得|你记得|你記得)"#,
         #"(?:(?:我|我们|我們).*(?:上次|之前|以前|昨天|平时|平時|记过|記過|记录过|記錄過)|^(?:上次|之前|昨天)).*(?:什么|什麼|哪里|哪裡|在哪|哪家|哪个|哪個|多少|几点|幾點|吗|嗎|呢)"#
+    ]
+    private static let statusPatterns = [
+        #"^(?:你|您)?(?:现在|現在|目前)?(?:有(?:没有|沒有)?权限|有(?:没有|沒有)?權限|能不能|可以|能|有没有|有沒有|是否|已经|已經)(?:查到|查看|读取到|讀取到|读到|讀到|访问|訪問|连接|連接|连上|連上|接入)(?:了|到)?(?:我的?)?(?:连接的|連接的|已连接的|已連接的)?(?:记忆|記憶|niumemo)(?:库|庫)?(?:的?内容|的?內容)?(?:了|成功)?(?:吗|嗎|么|麼|呢)?$"#,
+        #"^(?:can|could|may|do) (?:you|i) (?:currently |now )?(?:have access to|read|see|view|access|use) (?:any of |the |my |our )?(?:saved |linked |connected |stored |approved )?(?:memor(?:y|ies)(?: library)?|memo library|niumemo)(?: (?:right )?now| yet| here)?$"#,
+        #"^(?:is|are) (?:the |my |our )?(?:saved |linked |connected )?(?:memor(?:y|ies)(?: library)?|memo library|niumemo) (?:currently )?(?:connected|linked|available|accessible)(?: (?:right )?now| yet| here)?$"#,
+        #"^(?:你|您)?(?:现在|現在)?(?:能不能|可不可以|能够|能夠|能|可以|是否能)(?:读得到|讀得到|读到|讀到|读得出|讀得出|读|讀|读取|讀取|看得到|看得见|看得見|看到|看见|看見|看|访问|訪問|存取|读得了|讀得了)(?:我|我們|我们)?(?:的)?(?:已经|已經|已)?(?:连接|連接|链接|鏈接|联接|聯接|连结|連結|连着|連著|接入|关联|關聯|保存|存下|存的)?(?:的)?(?:记忆|記憶)(?:库|庫|内容|內容)?(?:吗|嗎|么|麼|呢)?$"#,
+        #"^(?:你|您)?(?:现在|現在)?(?:能不能|可不可以|能够|能夠|能|可以|是否能)(?:读到|讀到|读取|讀取|看得到|看得见|看得見|看到|看见|看見|看|访问|訪問|存取)(?:我|我們|我们)?(?:的)?\s*niumemo\s*(?:吗|嗎|么|麼|呢)?$"#,
+        #"^(?:你|您)?(?:现在|現在)?(?:读得到|讀得到|读到|讀到|看得到|看得见|看得見|看到|访问|訪問|存取)(?:我(?:的)?)?(?:(?:连接|連接|链接|鏈接|连着|連著|保存)的?)?(?:记忆(?:库)?|記憶(?:庫)?|\s*niumemo\s*)(?:吗|嗎|么|麼)$"#,
+        #"^(?:我|我们|我們)?(?:的)?(?:记忆(?:库)?|記憶(?:庫)?|niumemo)(?:现在|現在)?(?:有没有(?:连接|链接|连上|接入|关联)|有沒有(?:連接|鏈接|連上|接入|關聯)|(?:是否|已经|已經)?(?:连接|連接|链接|鏈接|连上|連上|接入|关联|關聯)(?:了)?(?:吗|嗎|么|麼|呢))$"#
+    ]
+    private static let recentPatterns = [
+        #"^(?:(?:请|請|你|您|帮我|幫我|麻烦你|麻煩你)\s*)*(?:读|讀|读取|讀取|查看|列出|说说|說說|念|查)(?:一下|一遍|一下子)?(?:我(?:的)?)?(?:连接的|連接的|保存的|最近的)?(?:记忆|記憶|niumemo)(?:库|庫)?(?:的?内容|的?內容|列表)?(?:吧|好吗|好嗎)?$"#,
+        #"^(?:我(?:的)?)?(?:连接的|連接的)?(?:记忆|記憶|niumemo)(?:库|庫)?(?:里|裡|里面|裡面|中)?(?:保存了|存了|记录了|記錄了|有)(?:什么|什麼|哪些)(?:记忆|記憶|内容|內容|记录|記錄)?(?:吗|嗎|呢)?$"#,
+        #"^what (?:do you remember(?: about me)?|(?:memories )?(?:did i save|have i saved)|(?:saved )?memories (?:do i have|are saved))$"#,
+        #"^what(?:'s| is) in (?:the |my |our )(?:recent |saved |linked |connected )?memor(?:y|ies)$|^tell me (?:everything |all )you remember about me$"#,
+        #"^(?:(?:can|could|would) you )?(?:read(?: out)?|list|show(?: me)?|tell me|preview|browse) (?:some of |a few of |all of |all )?(?:the |my |our )?(?:recent |saved |linked |connected |approved )?(?:memor(?:y|ies)(?: contents?)?|what i (?:saved|remembered)|what you remember about me)(?: aloud)?$"#,
+        #"^(?:帮我|幫我|你能|你可以)?(?:读一下|讀一下|读一读|讀一讀|念一下|念一念|查一下|看一下|看看|列出|列一下|浏览|瀏覽|告诉我|告訴我|读|讀|查|看)(?:我|我们|我們)?(?:的)?(?:连接|連接|链接|鏈接|联接|聯接|连着|連著|接入|保存|最近)?(?:的)?(?:记忆|記憶)(?:内容|內容|列表|有哪些|里有什么|裡有什麼)?(?:吗|嗎|呢)?$"#,
+        #"^(?:查一下|看一下|看看|告诉我|告訴我|列出|列一下)?(?:我|我们|我們)(?:目前|现在|現在|之前)?(?:(?:有|保存了|存了|记了|記了|记下了|記下了|保存过|保存過)(?:哪些|什么|什麼|些|几条|幾條)(?:条|條)?(?:记忆|記憶)(?:吗|嗎|呢)?|(?:保存|记|記)了些什么)$"#
     ]
     private static let sensitivePatterns = [
         #"\b(?:credentials?|passwords?|passphrases?|passcodes?|api[\s_-]*keys?|(?:access|refresh|session|auth|bearer|personal[ -]access)[\s_-]*tokens?|secret[\s_-]*keys?|private[\s_-]*keys?)\b"#,
@@ -233,10 +282,12 @@ enum MemoVoiceIntent: Equatable {
         "a", "about", "an", "and", "are", "as", "at", "can", "check", "could", "did", "do", "does", "find", "for", "from",
         "get", "had", "has", "have", "how", "i", "in", "is", "it", "last", "like", "look", "me", "memories", "memory", "my",
         "note", "notes", "of", "on", "our", "please", "prefer", "preferred", "preference", "preferences", "usually", "recall",
+        "access", "read", "see", "view", "connected", "linked", "stored", "approved", "content", "contents", "library",
         "remember", "said", "say", "save", "saved", "search", "show", "tell", "that", "the", "to", "up", "want", "was", "we",
         "were", "what", "when", "where", "which", "who", "would", "write", "wrote", "you", "s", "book", "booked", "booking", "order", "ordered",
         "我", "你", "您", "我们", "我們", "的", "了", "吗", "嗎", "呢", "是", "有", "在", "到", "哪", "那", "家", "哪家", "去", "住", "住过", "住過", "一下", "请", "請",
         "帮", "幫", "查", "找", "搜", "查询", "查詢", "搜索", "翻", "记忆", "記憶", "回忆", "回憶", "笔记", "筆記", "里", "裡",
+        "可以", "不能", "读到", "讀到", "读取", "讀取", "看到", "看见", "看見", "访问", "訪問", "连接", "連接", "链接", "鏈接", "保存", "内容", "內容", "关于", "關於", "哪些",
         "记", "記", "过", "過", "记得", "記得", "记过", "記過", "记住", "記住", "平时", "平時", "喜欢", "喜歡", "通常", "习惯", "習慣", "偏好",
         "上次", "之前", "此前", "以前", "说", "說", "提到", "提过", "提過", "喝", "点", "點", "订", "訂", "什么", "什麼", "怎么", "怎麼", "如何", "哪里", "哪裡", "多少", "什么时候", "時候", "时候"
     ]
@@ -252,6 +303,14 @@ enum MemoVoiceIntent: Equatable {
 
     private static func explicitRecall(_ text: String) -> Bool {
         recallPatterns.contains { matches(text, $0) }
+    }
+
+    private static func overview(_ text: String) -> MemoTurn? {
+        let words = text.replacingOccurrences(of: memoryName + #"|\bnew memo\b"#, with: "niumemo", options: .regularExpression)
+            .replacingOccurrences(of: #"(?<=\p{Han})[\s,，、]+(?=\p{Han})"#, with: "", options: .regularExpression)
+        if statusPatterns.contains(where: { matches(words, $0) }) { return .status }
+        if recentPatterns.contains(where: { matches(words, $0) }) { return .recent }
+        return nil
     }
 
     private static func contains(_ term: String, in text: String, words: [String]) -> Bool {
@@ -297,6 +356,7 @@ enum MemoVoiceIntent: Equatable {
 
     private static func keywords(_ text: String) -> [String] {
         let lower = normalized(text).replacingOccurrences(of: #"\blast time\b"#, with: " ", options: .regularExpression)
+            .replacingOccurrences(of: memoryName, with: " ", options: .regularExpression)
         return tokenize(lower).filter { !stop.contains($0) && ($0.count > 1 || $0.allSatisfy(\.isNumber)) }
     }
 

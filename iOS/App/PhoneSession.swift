@@ -92,8 +92,17 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
 @MainActor final class PhoneSession {
     private static let ssl:Void={ RTCInitializeSSL() }()
     let input = SoloAudio()
+    let localVoice: SkydiveVoice?
+    init(callMemory: MemoConversation? = nil) {
+        localVoice = callMemory.map { library in
+            SkydiveVoice(memory: library) {
+                let language = UserDefaults.standard.string(forKey: "NiuMemoSpeechLanguage") ?? ""
+                return PhoneEars(speechLocale: language.isEmpty ? .current : Locale(identifier: language))
+            }
+        }
+    }
     var voice: any VoiceInput { memoInput }
-    private lazy var memoInput = MemoSkydiveInput(remote: input,
+    private lazy var memoInput = MemoSkydiveInput(remote: input, local: localVoice?.input,
         enable: { [input] in input.enabled = $0 }, stop: { [input] in input.stop() })
     private var memoTurn: (id: UUID, status: @MainActor (MemoSkydiveStatus) -> Void)?
     private var memoTask: Task<Void, Never>?
@@ -176,6 +185,8 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
     var perform:((Gesture) async throws -> Bool)?
     var valid:(()->Bool)?
     var alive:Bool { active && memoTurn == nil && channel?.readyState == .open && valid?() == true }
+    var voiceConnected: Bool { active && channel?.readyState == .open }
+    var acceptsVoice: Bool { alive && asked == nil && !checking }
     private struct Offer {
         let peer: RTCPeerConnection
         let source: RTCVideoSource
@@ -267,6 +278,7 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
         later?.cancel()
         later=nil
         outbox.removeAll()
+        localVoice?.close()
         memoInput.stop()
         cancelPrivateMemo()
         pump?.cancel()
@@ -326,6 +338,14 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
     }
 
     func connect(account:GlideAccount, capture:PhoneCapture, earlier:String?=nil) async throws {
+        if let localVoice {
+            do {
+                try await localVoice.prepare()
+            } catch {
+                if Task.isCancelled { throw CancellationError() }
+                throw FlightFault.session("On-device speech didn’t start. Try Ask NiuMemo with your speech language before calling, or turn off call memory.")
+            }
+        }
         let local:Offer
         if let preparing {
             local=try await preparing.value
@@ -460,6 +480,7 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
         guard alive else {return}
         mic?.isEnabled=true
         memoInput.arm()
+        localVoice?.start()
     }
 
     /// The foreground owner can take a private voice turn even though device
@@ -516,7 +537,10 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
         memoTurn = nil
         memoPreparation?.cancel()
         memoPreparation = nil
-        if cancel { memoTask?.cancel() }
+        if cancel, let memoTask {
+            memoTask.cancel()
+            PhoneEars.waitForPrivateExit(memoTask)
+        }
         memoTask = nil
         if active { fence() }
         // Allow the caller to stop local speech before resuming the remote mic.

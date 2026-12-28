@@ -34,8 +34,8 @@ struct MemoResponse {
 
     static func requiresPreference(_ words: String) -> Bool {
         let lower = words.lowercased()
-        return ["平时", "平時", "习惯", "習慣", "偏好", "继续", "繼續", "接着", "接著",
-                "usual", "normally", "preference", "yesterday", "resume", "continue"].contains(where: lower.contains)
+        return ["上次", "之前", "同一家", "照旧", "照舊", "平时", "平時", "习惯", "習慣", "偏好", "继续", "繼續", "接着", "接著",
+                "last time", "as before", "same as", "previous", "usual", "normally", "preference", "yesterday", "resume", "continue"].contains(where: lower.contains)
     }
 }
 
@@ -80,10 +80,13 @@ struct MemoResponse {
     }
 
     func plan(_ words: String, dedicated: Bool = false) -> MemoTurn? {
-        guard !ended && consent != nil else { return nil }
+        guard !ended else { return nil }
         if MemoVoiceIntent.sensitive(words) && MemoVoiceIntent.isMemoryRequest(words) { return .lookup("") }
         let topic = previous.flatMap { clock() - $0.at < 75 ? $0.query : nil }
-        if let turn = MemoVoiceIntent.route(words, following: topic) { return turn }
+        if let turn = MemoVoiceIntent.route(words, following: topic) {
+            if case .preference = turn, consent == nil, !dedicated { return nil }
+            return turn
+        }
         // An ambiguous or compound memory request must not fall through
         // to model/device execution. Ask the owner for a focused question.
         if MemoVoiceIntent.isMemoryRequest(words) { return .lookup("") }
@@ -102,7 +105,6 @@ struct MemoResponse {
             return nil
         }
         let zh = MemoVoiceIntent.chinese(words)
-        guard enabled else { previous = nil; status = .unavailable; return nil }
         let preference: Bool
         if case .preference = turn { preference = !dedicated } else { preference = false }
         guard !MemoVoiceIntent.sensitive(words) else {
@@ -110,6 +112,15 @@ struct MemoResponse {
             status = .blocked
             return MemoResponse(speech: zh ? "请勿在记忆中使用密码或其他敏感信息。" :
                 "Keep passwords and sensitive data out of memories.", continueTask: false)
+        }
+        guard enabled else {
+            previous = nil
+            status = consent == nil ? .off : .unavailable
+            if consent == nil {
+                return MemoResponse(speech: zh ? "这通通话没有启用 NiuMemo。请在 NiuDive 的 NiuMemo 设置中开启通话记忆。" :
+                    "NiuMemo isn’t enabled for this call. Turn on call memory in NiuDive’s NiuMemo settings.", continueTask: false)
+            }
+            return Self.unavailable(zh: zh)
         }
         if case .lookup("") = turn {
             previous = nil
@@ -142,8 +153,7 @@ struct MemoResponse {
             previous = nil
             workspace = nil
             status = .unavailable
-            return MemoResponse(speech: zh ? "暂时无法读取记忆，请检查连接和授权。" :
-                "I couldn’t access NiuMemo. Check your connection and access.", continueTask: false)
+            return Self.unavailable(zh: zh)
         }
         if preference, reply.preference == nil, MemoResponse.requiresPreference(words) {
             return MemoResponse(speech: reply.speech + (zh ? " 请告诉我下一步怎么做。" :
@@ -152,11 +162,19 @@ struct MemoResponse {
         return reply
     }
 
+    private static func unavailable(zh: Bool) -> MemoResponse {
+        MemoResponse(speech: zh ? "暂时无法读取记忆，请检查连接和授权。" :
+            "I couldn’t access NiuMemo. Check your connection and access.", continueTask: false)
+    }
+
     private func resolve(_ turn: MemoTurn, zh: Bool, preference: Bool, sequence number: Int) async throws -> MemoResponse? {
         guard let consent, enabled, let id = client.callWorkspaceID, number == sequence else { return nil }
-        let writing: Bool
-        if case .remember = turn { writing = true } else { writing = false }
-        if workspace == nil || writing {
+        let needsFreshWorkspace: Bool
+        switch turn {
+        case .status, .recent, .remember: needsFreshWorkspace = true
+        case .lookup, .preference: needsFreshWorkspace = workspace == nil
+        }
+        if needsFreshWorkspace {
             let list = try await client.restore()
             guard enabled, number == sequence, !Task.isCancelled,
                   let space = list?.first(where: { $0.id == id }) else { return nil }
@@ -164,6 +182,24 @@ struct MemoResponse {
         }
         guard let workspace, workspace.id == id, enabled, number == sequence, !Task.isCancelled else { return nil }
         switch turn {
+        case .status:
+            previous = nil
+            status = .ready
+            return MemoResponse(speech: zh ? "可以，NiuMemo 已连接到这通通话选定的工作区。你可以问我一条具体的记忆。" :
+                "Yes. NiuMemo is connected to the workspace selected for this call. You can ask about a specific memory.", continueTask: false)
+        case .recent:
+            previous = nil
+            let rows = try await client.search("", in: workspace)
+            guard number == sequence, enabled, !Task.isCancelled else { return nil }
+            let titles = MemoVoiceIntent.recentTitles(rows)
+            status = titles.isEmpty ? .missing : .matched(titles.count)
+            guard !titles.isEmpty else {
+                return MemoResponse(speech: zh ? "暂无可朗读的近期记忆标题。你可以问一条具体的记忆。" :
+                    "There are no recent titles I can read aloud. You can ask about a specific memory.", continueTask: false)
+            }
+            let speech = zh ? "近期的记忆标题有：\(titles.joined(separator: "、"))。" :
+                "Recent memory titles include \(titles.joined(separator: "; "))."
+            return MemoResponse(speech: speech, continueTask: false)
         case .remember(let words):
             previous = nil
             guard client.canWrite else {
