@@ -91,7 +91,7 @@ Under Advanced the owner can name any OpenRouter model and change what is sent w
 
 **Notes for tasks.** With call memory on, `TaskBrain` puts the same digest into the system prompt and gives the model two more tools. `memory_search` returns at most five more short notes a request, through the same filter. They are lent for that request and never enter the history. `task_update` keeps the goal, choices and next step in a `TaskBoard`, which goes with every picture and survives an interruption or a dropped line. When the owner takes the notes back, the board and the conversation are cleared and nothing more is sent for that request. The AI on this iPhone doesn't get notes yet, because its model has no room for them.
 
-**Comparing speed.** The report of a call has “Voice to first action”: the median time from the end of the owner's voice to the next gesture, and whether notes went along. It is measured the same way with and without call memory.
+**Comparing speed.** The report of a call has “Voice to first action”: the median time from the end of the owner's voice to the next gesture, and whether notes went along. It is measured the same way with and without call memory. Where the time of the command is known, it also says how much of that passed on the iPhone. “Button check” is how long steps waited for the words on a button that could pay.
 
 Setup offers Sign in with ChatGPT. The other two are behind More options (`MoreOptions`), with a short comparison. The page for OpenRouter signs in there or takes a key its owner copied, once OpenRouter accepts it. The page for Local starts the download, and `FlightGuide` then shows how far it is.
 

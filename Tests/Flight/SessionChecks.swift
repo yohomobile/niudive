@@ -597,7 +597,7 @@ final class TestDriver {
     var pace=VoicePace()
     lazy var details=MemoDetails { [weak self] in self?.card }
     var card:MemoCard?
-    var told=""
+    var told="",commandedAt=0.0,looking=[Int]()
     lazy var pages=SpendReader { [weak self] _ in self?.words ?? [] }
     nonisolated(unsafe) var words=[SpendWords.Line]()
     var questions=[OwnerAsk]()

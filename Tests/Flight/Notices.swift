@@ -9,6 +9,13 @@ import Foundation
         notices.answer("The result is 42")
         try await Task.sleep(for: .milliseconds(100))
         precondition(got == [.answer("The result is 42")])
+        // A whole sentence doesn't wait for more.
+        var early = [SessionNotices.Event]()
+        let quick = SessionNotices(delay: .seconds(9)) { early.append($0) }
+        quick.answer("Still going")
+        quick.answer("你的邮箱找到了。")
+        try await Task.sleep(for: .milliseconds(400))
+        precondition(early == [.answer("你的邮箱找到了。")])
         notices.stalled()
         notices.recovered()
         try await Task.sleep(for: .milliseconds(80))

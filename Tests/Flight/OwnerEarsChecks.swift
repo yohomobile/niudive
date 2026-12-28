@@ -102,6 +102,8 @@ final class ScriptedEars: CallEars {
         precondition(pace.summary == nil)
         for (at, spoke) in [(11.2, 10.0), (11.9, 10.0), (20.8, 20.0), (32.0, 30.0), (99.0, 40.0)] { pace.moved(at: at, spokeAt: spoke) }
         precondition(pace.samples.count == 3 && pace.summary == "1.20 s median of 3, 0.80 to 2.00", pace.summary ?? "")
+        pace.moved(at: 51.5, spokeAt: 50, toldAt: 51.3)
+        precondition(pace.summary?.hasSuffix("of which this iPhone 0.20 s in 1") == true, pace.summary ?? "")
         print("PASS a listener beside the call: stops, answers, its own voice, retries, and nothing else held back")
     }
 }

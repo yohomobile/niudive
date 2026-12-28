@@ -23,6 +23,7 @@ enum SessionStep: Equatable { case failed, success, review }
     private var reportedOutage = false
     private var lastIssue: TimeInterval?
 
+    static let brief = Duration.milliseconds(120)
     init(delay: Duration = .milliseconds(380), retryDelay: Duration = .seconds(20),
          post: @escaping (Event) -> Void) {
         self.delay = delay
@@ -37,7 +38,9 @@ enum SessionStep: Equatable { case failed, success, review }
         guard value != pending else { return }
         queued?.cancel()
         pending = value
-        queued = Task { [weak self, delay] in
+        // A whole sentence is shown and read out sooner. If more follows, it carries on.
+        let delay = value.last.map { "。！？!?.".contains($0) } == true ? min(delay, Self.brief) : delay
+        queued = Task { [weak self] in
             do { try await Task.sleep(for: delay) } catch { return }
             self?.flush()
         }

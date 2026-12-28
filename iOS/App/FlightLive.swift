@@ -103,6 +103,8 @@ import AVFAudio
     private var retiredReads=[String:Int]()
     private var frames=0, rejected=0, taps=0, switches=0
     private var latencies=[Int]()
+    /// How long each step waited for the words on its button.
+    private var looking=[Int]()
     private var now:TimeInterval {ProcessInfo.processInfo.systemUptime}
     private var app:UIApplication {UIApplication.shared}
     /// Who runs the phone. Changed between calls only.
@@ -361,7 +363,7 @@ import AVFAudio
         path.mark(prepare ? "prepare" : (test ? "check":"start"))
         phase = .waking;status="Starting the local connection…";todo=[];airplane=nil;fault=nil;lastAnswer=nil;told=""
         retiredReads.removeAll();recoveryCount=0
-        pending=false;taps=0;events=0;switches=0;frames=0;rejected=0;latencies=[];pace=VoicePace();activeSeconds=0
+        pending=false;taps=0;events=0;switches=0;frames=0;rejected=0;latencies=[];looking=[];pace=VoicePace();activeSeconds=0
         ask=nil;stranger=nil;stuck=false;spoken=0;rejoins=0;lastApp=nil;outside=0
         launched=now;started=0;lastContext=0;arriving=0;tapped=0;lastAudit=0;revision=0;pid=0
         audit("opening")
@@ -1131,6 +1133,8 @@ import AVFAudio
                 return await pages.button(at:point,on:image,holding:gate.holding)
             }
             func same(_ old:CGImage,_ new:CGImage)->Bool {point.map {pages.same(old,new,at:$0)} ?? pages.still(old,new)}
+            let asked=now
+            defer {looking.append(Int(1000*(now-asked)))}
             var button=await read(picture),looks=1
             try check(id)
             // Something else may have come under the finger meanwhile.
@@ -1195,7 +1199,7 @@ import AVFAudio
         try check(id)
         guard sent == .sent else {arriving=0;return refuse("iOS controls answered \(sent)")}
         events+=1
-        pace.moved(at:now,spokeAt:microphone.lastLoud)
+        pace.moved(at:now,spokeAt:microphone.lastLoud,toldAt:service.commandedAt)
         switch command {
         case .tap:tapped=now;taps+=1;latencies.append(Int(1000*(now-origin)))
         case .hold:tapped=now;taps+=1
@@ -1243,6 +1247,7 @@ import AVFAudio
             path?.fact("Call","\(Int(now-started)) s · \(taps) taps · \(switches) app switches · \(session?.errors ?? 0) Skydive errors")
         }
         if let shared=capture?.note {path?.fact("Shared picture",shared)}
+        if !looking.isEmpty {path?.fact("Button check","\(looking.sorted()[looking.count/2]) ms median, \(looking.max() ?? 0) ms at most")}
         if let pace=pace.summary {path?.fact("Voice to first action",pace+(brain == .skydive ? (account.informed ? " · with notes":" · without notes"):""))}
         path?.mark(code,note:reason?.label)
         let restore=restoreData
