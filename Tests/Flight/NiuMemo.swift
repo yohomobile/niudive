@@ -143,6 +143,8 @@ private final class MemoStub: URLProtocol, @unchecked Sendable {
         precondition(route("NiuMemo，东京酒店", nil) == .lookup("东京 酒店"))
         precondition(route("Niu Memo, Paris hotel", nil) == .lookup("paris hotel"))
         precondition(route("我上次去日本住的哪家酒店？", nil) == .lookup("日本 酒店"))
+        precondition(route("周六的行程是什么？", nil) == .lookup("周六 行程"))
+        precondition(route("What’s on my packing list?", nil) == .lookup("packing list"))
         let tokyo = "东京 酒店"
         let shanghai = "上海 酒店"
         precondition(route("查一下记忆里上次东京的酒店", nil) == .lookup(tokyo))

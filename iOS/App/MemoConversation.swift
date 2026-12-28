@@ -23,6 +23,7 @@ struct MemoResponse {
     // Raw memory text, URLs, instructions and identifiers never become a prompt.
     enum Preference: String {
         case window = "window seat", aisle = "aisle seat"
+        case hotOatNoSyrup = "hot oat latte without syrup"
         case oat = "oat latte", latte = "latte", espresso, americano, cappuccino
 
         var prompt: String {
@@ -206,11 +207,19 @@ struct MemoResponse {
         } else { return nil }
         var distinct = Set<MemoResponse.Preference>()
         for entry in matches {
-            let text = entry.content.lowercased()
+            var text = entry.content.lowercased()
+            // A modifier can negate an ingredient while the drink is still
+            // preferred. Preserve the complete supported order or ask first.
+            let hotOat = ["hot oat latte", "热燕麦奶拿铁", "热燕麦拿铁", "熱燕麥拿鐵"].contains(where: text.contains)
+            let noSyrup = ["no syrup", "without syrup", "不加糖浆", "不加糖漿"]
+            let specificOrder = hotOat && noSyrup.contains(where: text.contains)
+            if specificOrder {
+                for phrase in noSyrup { text = text.replacingOccurrences(of: phrase, with: "") }
+            }
             if text.range(of: #"不|别|別|讨厌|討厭|拒绝|拒絕|避免|\b(?:avoid|without|no|never|hate|don['’]t|dislike|not)\b"#, options: .regularExpression) != nil { return nil }
             for (value, names) in options where names.contains(where: text.contains) {
                 if value == .latte && options[0].1.contains(where: text.contains) { continue }
-                distinct.insert(value)
+                distinct.insert(value == .oat && specificOrder ? .hotOatNoSyrup : value)
             }
         }
         return distinct.count == 1 ? distinct.first : nil

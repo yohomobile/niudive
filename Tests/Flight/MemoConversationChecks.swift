@@ -210,6 +210,13 @@ private extension InputStream {
         precondition(choice?.speech.contains("http") == false && choice?.preference?.prompt.contains("local cafe") == false)
         let recall = await hints.respond(to: "Recall my coffee order")
         precondition(recall?.preference == nil && recall?.continueTask == false)
+        ConversationProvider.nextRows = [entry("Demo coffee order / 咖啡",
+            "My example coffee order is a hot oat latte with no syrup. 示例咖啡：热燕麦奶拿铁，不加糖浆。")]
+        let demo = await hints.respond(to: "按照我平时的习惯点咖啡")
+        precondition(demo?.preference == .hotOatNoSyrup && demo?.continueTask == true)
+        ConversationProvider.nextRows = [entry("Coffee order", "I do not want a hot oat latte with no syrup.")]
+        let rejected = await hints.respond(to: "Order my usual coffee")
+        precondition(rejected?.preference == nil && rejected?.continueTask == false)
         ConversationProvider.nextRows = [entry("Coffee order", "An oat latte or espresso")]
         let conflicting = await hints.respond(to: "Order my usual coffee")
         precondition(conflicting?.preference == nil)

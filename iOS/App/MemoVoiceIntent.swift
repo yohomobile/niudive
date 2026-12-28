@@ -199,8 +199,9 @@ enum MemoVoiceIntent: Equatable {
         #"^(?:look up|search|check|find|read|show)\b.*\b(?:memor(?:y|ies)|what i (?:said|saved|noted|wrote)|my notes)\b"#,
         #"^recall\b|\b(?:do you remember|in my memor(?:y|ies)|from my (?:memor(?:y|ies)|notes))\b"#,
         #"^(?:what|which|where|when|how|who)\b.*\b(?:remember|memory|memories|last time|last trip|my usual|my preferences?|did (?:i|we) (?:say|save|note|write|book|stay|order|choose|do)|was my)\b"#,
-        #"^what(?:'s| is) my (?:project number|usual order|coffee order|hotel|itinerary|packing list|flight number)\b"#,
+        #"^what(?:'s| is) (?:on )?my (?:project number|usual order|coffee order|hotel|itinerary|packing list|flight number|seat preference)\b"#,
         #"^(?:帮我|幫我)?(?:查一下|查询|查詢|搜一下|搜索|查|找|翻).*(?:记忆|記憶|笔记|筆記)"#,
+        #"^(?:(?:我|我们|我們)的?)?(?:(?:周|週|星期)[一二三四五六日天]的?)?(?:行程|打包清单|打包清單|座位偏好)(?:是什么|是什麼|有哪些|有什么|有什麼|怎么安排|怎麼安排)"#,
         #"^(?:我|我们|我們)的(?:常喝的|常点的|常點的)?(?:咖啡|拿铁|拿鐵)(?:怎么|怎麼|如何)(?:点|點|喝|订|訂)"#,
         #"^(?:回忆|回憶|还记得|還記得|你记得|你記得)"#,
         #"(?:(?:我|我们|我們).*(?:上次|之前|以前|昨天|平时|平時|记过|記過|记录过|記錄過)|^(?:上次|之前|昨天)).*(?:什么|什麼|哪里|哪裡|在哪|哪家|哪个|哪個|多少|几点|幾點|吗|嗎|呢)"#
