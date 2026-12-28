@@ -92,6 +92,12 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
 @MainActor final class PhoneSession {
     private static let ssl:Void={ RTCInitializeSSL() }()
     let input = SoloAudio()
+    var voice: any VoiceInput { memoInput }
+    private lazy var memoInput = MemoSkydiveInput(remote: input,
+        enable: { [input] in input.enabled = $0 }, stop: { [input] in input.stop() })
+    private var memoTurn: (id: UUID, status: @MainActor (MemoSkydiveStatus) -> Void)?
+    private var memoTask: Task<Void, Never>?
+    private var memoPreparation: Task<Void, Never>?
     private var peer:RTCPeerConnection?
     private var factory:RTCPeerConnectionFactory?
     private var channel:RTCDataChannel?
@@ -169,7 +175,7 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
     var onFrame:(()->Void)?
     var perform:((Gesture) async throws -> Bool)?
     var valid:(()->Bool)?
-    var alive:Bool { active && channel?.readyState == .open && valid?() == true }
+    var alive:Bool { active && memoTurn == nil && channel?.readyState == .open && valid?() == true }
     private struct Offer {
         let peer: RTCPeerConnection
         let source: RTCVideoSource
@@ -261,7 +267,8 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
         later?.cancel()
         later=nil
         outbox.removeAll()
-        input.stop()
+        memoInput.stop()
+        cancelPrivateMemo()
         pump?.cancel()
         pump=nil
         pulse?.cancel()
@@ -286,6 +293,7 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
 
     func resume(after previous:any PhoneCall) {
         guard let previous=previous as? PhoneSession else {return}
+        if previous.memoInput.suppressing { memoInput.drainAfterRejoin() }
         memory=previous.memory
         held=previous.held
         guard previous.busyAt==0,previous.trouble != nil else {return}
@@ -451,7 +459,69 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
     func arm() {
         guard alive else {return}
         mic?.isEnabled=true
-        input.enabled=true
+        memoInput.arm()
+    }
+
+    /// The foreground owner can take a private voice turn even though device
+    /// gestures and new video frames are paused while NiuDive is in front.
+    @discardableResult func beginPrivateMemo(status: @escaping @MainActor (MemoSkydiveStatus) -> Void,
+                                             receive: @escaping @MainActor (String) async -> Void) -> Bool {
+        guard active, channel?.readyState == .open, asked == nil, !checking, memoTurn == nil,
+              let turn = memoInput.begin() else { return false }
+        memoTurn = (turn.id, status)
+        fence()
+        memoPreparation = Task { [weak self] in
+            do { try await Task.sleep(for: .seconds(10)) } catch { return }
+            self?.endPrivateMemo(turn.id, status: .unavailable, cancel: true)
+        }
+        memoTask = Task { [weak self] in
+            guard let self else { return }
+            var terminal = MemoSkydiveStatus.finished
+            defer { endPrivateMemo(turn.id, status: terminal, cancel: false) }
+            do {
+                let words = try await MemoSkydiveSpeech.listen(to: turn.audio) { [weak self] in
+                    guard let self, ownsPrivateMemo(turn.id) else { return }
+                    memoPreparation?.cancel()
+                    memoPreparation = nil
+                    status(.listening)
+                }
+                guard ownsPrivateMemo(turn.id), let words else { return }
+                memoInput.endSamples(turn.id)
+                status(.processing)
+                guard ownsPrivateMemo(turn.id) else { return }
+                // The client handles the result locally and waits for any playback.
+                // The remote input continues receiving only silence until it returns.
+                await receive(words)
+            } catch is CancellationError {
+                return
+            } catch {
+                terminal = .unavailable
+            }
+        }
+        status(.preparing)
+        return memoTurn?.id == turn.id
+    }
+
+    func cancelPrivateMemo() {
+        guard let id = memoTurn?.id else { return }
+        endPrivateMemo(id, status: .finished, cancel: true)
+    }
+
+    private func ownsPrivateMemo(_ id: UUID) -> Bool {
+        memoTurn?.id == id && active && channel?.readyState == .open && !Task.isCancelled
+    }
+
+    private func endPrivateMemo(_ id: UUID, status: MemoSkydiveStatus, cancel: Bool) {
+        guard let turn = memoTurn, turn.id == id else { return }
+        memoTurn = nil
+        memoPreparation?.cancel()
+        memoPreparation = nil
+        if cancel { memoTask?.cancel() }
+        memoTask = nil
+        if active { fence() }
+        // Allow the caller to stop local speech before resuming the remote mic.
+        turn.status(status)
+        memoInput.end(id)
     }
 
     /// Something its owner wrote. Skydive reads it like speech.

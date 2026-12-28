@@ -134,6 +134,12 @@ enum MindLog { static func add(_ words: String) {}; static func woke() {} }
 }
 
 @MainActor final class FlightLive: ObservableObject {
+    @Published var memoryStatus = ""
+    @Published var privateMemoActive = false
+    var hasMemoDraft: Bool { false }
+    var canAskMemo: Bool { false }
+    func askCallMemo() {}
+    func cancelCallMemo() {}
     let account = OfflineAccount()
     let controls = CallControlSync(save: { _ in true }, reload: {}, requestIdleRead: { false }, idleWasRead: { true }, retry: {})
     @Published var phase: SoloPhase = .idle

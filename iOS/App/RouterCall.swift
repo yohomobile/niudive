@@ -4,7 +4,8 @@ import Foundation
 /// A call without one live model. Streaming speech recognition listens, and a
 /// fast vision model does the steps. Both run through the owner's OpenRouter
 /// account. Each step sees only the newest screen, so an old one can't mislead it.
-/// With `here`, both run on this phone instead and nothing leaves it.
+/// With the local model both run on this phone. An opted-in NiuMemo
+/// workspace accepts focused text searches independently of the models.
 @MainActor final class RouterCall: PhoneCall {
     private let microphone = LiveVoice(rate: 16_000)
     var voice: any VoiceInput { microphone }
@@ -42,6 +43,8 @@ import Foundation
     /// What it is doing, for the Dynamic Island.
     var onStage: ((CallStage) -> Void)?
 
+    var memory: MemoConversation?
+    var onMemorySpeech: ((String) async -> Void)?
     private var key = ""
     private var capture: PhoneCapture?
     private var ears: (any CallEars)?
@@ -95,11 +98,14 @@ import Foundation
         history.removeAll { $0["role"] as? String == "system" }
         // NiuDive custom endpoint: live speech is OpenRouter's own, so a custom
         // endpoint listens with Apple's speech recognition on this phone instead.
-        let onPhone = here != nil || CustomEndpoint.active != nil
+        // Decide locally before a third-party speech service hears a draft.
+        let onPhone = here != nil || CustomEndpoint.active != nil || memory != nil
+        let language = memory == nil ? "" : (UserDefaults.standard.string(forKey: "NiuMemoSpeechLanguage") ?? "")
+        let locale = language.isEmpty ? Locale.current : Locale(identifier: language)
         var greeted = false, failures = 0
         // Only listening needs a lasting line. If it drops, the work goes on.
         while !closed {
-            let ears: any CallEars = !onPhone ? RouterEars(key: key, model: setup.ears) : PhoneEars()
+            let ears: any CallEars = !onPhone ? RouterEars(key: key, model: setup.ears) : PhoneEars(speechLocale: locale)
             self.ears = ears
             do {
                 try await ears.open()
@@ -146,6 +152,9 @@ import Foundation
 
     private var closed = false
     func close() {
+        memory?.cancelTurn(clearTopic: true)
+        memory = nil
+        onMemorySpeech = nil
         closed = true
         active = false
         microphone.stop()
@@ -220,6 +229,7 @@ import Foundation
         guard active, !words.isEmpty, words.utf8.count <= 4000 else { return false }
         quietAt = now
         goesOn = false
+        memory?.cancelTurn(clearTopic: true)
         if here != nil { note("typed “\(words)”"); if ordered(words) { return true } }
         begin(words, gate: Gate(open: true))
         return true
@@ -238,6 +248,22 @@ import Foundation
         if echoes(words) {
             if heard.final { counters["echo", default: 0] += 1; early?.gate.shut(); early = nil }
             return
+        }
+        // A partial transcript might turn into a memory command. Never
+        // speculate, act, or log its contents until we know the whole request.
+        if let memory {
+            guard heard.final else {
+                if here != nil { heardAt = now }
+                if work == nil, stage.kind != .hearing { show(.hearing) }
+                return
+            }
+            heardAt = 0
+            guard alive, clear?() == true, asked == nil else { return }
+            if memory.plan(words) != nil {
+                startMemory(words, memory: memory)
+                return
+            }
+            memory.cancelTurn(clearTopic: true)
         }
         if heard.final {
             defer { ahead = nil }
@@ -283,6 +309,49 @@ import Foundation
             begin(words, gate: gate, keep: true)
         }
     }
+    private func startMemory(_ words: String, memory: MemoConversation) {
+        quietAt = microphone.lastLoud
+        scrap = nil
+        goesOn = false
+        early?.gate.shut()
+        early = nil
+        quick = ""
+        line.moved()
+        let before = work
+        before?.cancel()
+        announce("NiuMemo")
+        show(.thinking, "Checking NiuMemo…")
+        work = Task { [weak self] in
+            await before?.value
+            guard let self, !Task.isCancelled else { return }
+            var continued = false
+            defer {
+                if !Task.isCancelled {
+                    workedAt = now
+                    work = nil
+                    if continued { settled() } else { show(.done, memory.status.label) }
+                }
+            }
+            guard alive, clear?() == true, asked == nil else { return }
+            guard let result = await memory.respond(to: words), !Task.isCancelled,
+                  alive, clear?() == true, asked == nil else { return }
+            show(.thinking, memory.status.label)
+            // No result body in tell(), call history, notifications or screenshots.
+            if !result.continueTask || result.preference == nil {
+                await onMemorySpeech?(result.speech)
+            }
+            guard result.continueTask, !Task.isCancelled, alive, clear?() == true,
+                  memory.enabled, asked == nil else { return }
+            // Notes cannot supply device instructions for an ambiguous task.
+            if result.preference == nil && MemoResponse.requiresPreference(words) { return }
+            continued = true
+            doing = (words, now)
+            announce(words)
+            ignored = false
+            await serve(words, gate: Gate(open: true), preference: result.preference)
+        }
+    }
+
     /// What to do now, or nil if that wasn't a request. The model on this phone
     /// takes every word it gets for one, so half sentences and voices from the
     /// room ended what it was doing.
@@ -466,7 +535,8 @@ import Foundation
     private struct Step { var id = ""; var name = ""; var arguments = ""; var done = false }
     private struct Outcome { let step: Step; let ok: Bool; let note: String }
 
-    private func serve(_ words: String, gate: Gate, ahead: (app: String, done: Task<Bool, Never>)? = nil) async {
+    private func serve(_ words: String, gate: Gate, ahead: (app: String, done: Task<Bool, Never>)? = nil,
+                       preference: MemoResponse.Preference? = nil) async {
         if quietAt == 0 { quietAt = now }
         here?.wake()
         var opened = ""
@@ -586,7 +656,15 @@ import Foundation
                 return true
             }
             do {
-                for try await piece in try (here != nil ? askHere(watch: restarts == 0) : ask(history + (kept ? [] : [request]) + [picture], watch: restarts == 0)) {
+                // Append only a fixed label to this step's model input, never
+                // to history or the recorded task trail.
+                let hint = memory?.allowsHints == true ? preference?.prompt : nil
+                var frame = picture
+                if let hint, var content = frame["content"] as? [[String: Any]] {
+                    content.append(["type": "text", "text": hint])
+                    frame["content"] = content
+                }
+                for try await piece in try (here != nil ? askHere(watch: restarts == 0, hint: hint) : ask(history + (kept ? [] : [request]) + [frame], watch: restarts == 0)) {
                     if let words = piece.text { text += words }
                     for call in piece.calls {
                         while steps.count <= call.index { steps.append(Step()) }
@@ -1055,7 +1133,7 @@ import Foundation
     /// The same on this phone. One step at a time: it costs seconds, and the
     /// next one needs the new screen anyway. It thinks first only when a quick
     /// answer looks wrong, because that takes three times as long.
-    private func askHere(watch: Bool) -> AsyncThrowingStream<Piece, Error> {
+    private func askHere(watch: Bool, hint: String? = nil) -> AsyncThrowingStream<Piece, Error> {
         let looked = seen, started = now
         choice = nil
         return AsyncThrowingStream { feed in
@@ -1077,14 +1155,15 @@ import Foundation
                     @MainActor func read(_ thinking: Bool) async throws -> MindStep? {
                         let awake = here.awake, asked = self.now
                         self.think(slowly: thinking)
-                        let answer = try await here.ask(shown.image, self.trail.words, thinking: thinking)
+                        let prompt = self.trail.words + (hint.map { "\n" + $0 } ?? "")
+                        let answer = try await here.ask(shown.image, prompt, thinking: thinking)
                         if awake { self.spans[thinking]?.append(self.now - asked) }
                         self.note("model \(number): \(answer.note) · \(MindLog.vitals())\n\(MindLog.brief(answer.text))")
                         return MindStep(answer.text)
                     }
                     // The steps so far are in the log already.
                     if logged != trail.request { logged = trail.request; note("asking \(number): \(trail.words)") } else if watch { note("asking \(number)\(trail.stands ? ", nothing changed" : "")") }
-                    let byName = here.thinks ? nil : try await named(here, shown.image, number)
+                    let byName = here.thinks || hint != nil ? nil : try await named(here, shown.image, number)
                     var step = byName
                     if step == nil { step = try await read(here.thinks) }
                     if byName == nil, !here.thinks, let why = trail.doubts(step), !(step?.kind == "status" && nearly) {

@@ -82,6 +82,7 @@ struct LiveView: View {
                 if step == .offer { completedSetup = false }
             }
             .onChange(of: scene) { _, phase in
+                if phase != .active { model.cancelCallMemo() }
                 if phase == .active { micDenied = AVAudioApplication.shared.recordPermission == .denied }
                 // Loading takes up to 18 seconds, so it begins before the call does.
                 if model.brain == .phone, idle {
@@ -106,6 +107,9 @@ struct LiveView: View {
             VStack(spacing: 0) {
                 header.padding(.leading, 22).padding(.trailing, 12).padding(.top, 6)
                 if idle { memoShortcuts.padding(.horizontal, 22).padding(.top, 6) }
+                if live, !model.memoryStatus.isEmpty {
+                    callMemo.padding(.horizontal, 22).padding(.top, 6)
+                }
                 if guided {
                     FlightGuide(
                         model: model, device: setup,
@@ -261,10 +265,28 @@ struct LiveView: View {
             .buttonStyle(FlightIconButton()).accessibilityLabel(name).accessibilityIdentifier(id)
     }
 
+    // Only a generic status belongs on a shared screen.
+    private var callMemo: some View {
+        HStack(spacing: 10) {
+            Label(model.memoryStatus, systemImage: model.privateMemoActive ? "mic.fill" : "books.vertical")
+                .font(.subheadline).accessibilityIdentifier("flight.memo.status")
+            Spacer(minLength: 0)
+            if model.canAskMemo || model.privateMemoActive {
+                Button(model.privateMemoActive ? "Cancel" : "Ask NiuMemo") {
+                    if model.privateMemoActive { model.cancelCallMemo() } else { model.askCallMemo() }
+                }
+                .font(.subheadline.weight(.semibold)).frame(minHeight: 44)
+                .accessibilityIdentifier("flight.memo.ask")
+            }
+        }
+        .padding(.horizontal, 16).frame(minHeight: 48)
+        .flightCard(radius: 17).frame(maxWidth: 520).frame(maxWidth: .infinity)
+    }
+
     private var memoShortcuts: some View {
         HStack(spacing: 0) {
             Button { sheet = .memo } label: {
-                Label("NiuMemo", systemImage: "books.vertical")
+                Label(model.hasMemoDraft ? "Review voice draft" : "NiuMemo", systemImage: "books.vertical")
                     .font(.subheadline.weight(.medium))
                     .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
                     .padding(.horizontal, 16).contentShape(Rectangle())
@@ -341,7 +363,7 @@ struct LiveView: View {
         if !model.status.isEmpty && model.phase != .idle { return model.status }
         switch model.phase {
         case .idle: return micDenied ? "\(model.brain.name) needs to hear you." : model.checked ? "\(model.brain.name) can control this iPhone. The local VPN is off again." : ""
-        case .live: return "Use any app. Come back here to reply or stop."
+        case .live: return model.privateMemoActive ? "Stay here until your private answer ends." : "Use any app. Come back here to reply or stop."
         case .waking, .connecting, .testing: return "Keep NiuDive open."
         case .sharing, .stopping: return ""
         }
@@ -412,7 +434,7 @@ struct LiveView: View {
             Button("Stop \(model.brain.name)", action: model.stop).buttonStyle(FlightTextButton(color: FlightPalette.stop))
                 .accessibilityIdentifier("flight.stop")
         } else if live {
-            answering
+            if !model.privateMemoActive { answering }
             primary("Stop \(model.brain.name)", id: "stop", tone: .stop, perform: model.stop)
         } else if !idle {
             primary("Cancel", id: "stop", tone: .quiet) {
@@ -453,8 +475,8 @@ struct LiveView: View {
     private var who: String {
         switch model.brain {
         case .skydive: "OpenAI sees your screen and hears you during a call."
-        case .mix: "\(RouterSetup.saved.hands.maker) gets your screen and ElevenLabs your voice during a call."
-        case .phone: "Your screen and voice stay on this iPhone."
+        case .mix: "\(RouterSetup.saved.hands.maker) gets your screen. Call memory uses iPhone transcription and sends searches to NiuMemo. Standard OpenRouter calls use ElevenLabs for speech."
+        case .phone: "Your screen and voice stay on this iPhone. If you enable call memory, NiuMemo receives relevant text searches."
         }
     }
     /// Only while the voice for spoken replies is on its way.
@@ -466,6 +488,10 @@ struct LiveView: View {
     /// Control Center, the Action button or Siri. Unfinished setup just stays on screen.
     private func pressed(_ action: CallRequest.Action) async {
         if action == .memo {
+            if live, scene == .active, model.canAskMemo {
+                model.askCallMemo()
+                return
+            }
             guard idle, scene == .active, UIApplication.shared.isProtectedDataAvailable,
                   sheet == nil, page == nil, !showTest else { return }
             sheet = .memoVoice

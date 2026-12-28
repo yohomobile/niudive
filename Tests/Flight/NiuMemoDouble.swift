@@ -16,7 +16,10 @@ struct MemoEntry: Identifiable, Hashable {
 }
 
 enum MemoProposalReceipt { case pending, duplicate, needsReview }
-enum MemoVoiceIntent { case search(String), remember(String) }
+enum MemoVoiceIntent {
+    case search(String), remember(String)
+    static func sensitive(_ text: String) -> Bool { text.localizedCaseInsensitiveContains("password") }
+}
 
 struct MemoVoiceControls: View {
     let autoStart: Bool
@@ -34,7 +37,10 @@ struct MemoVoiceControls: View {
     }
 
     private func dictate() {
-        if ProcessInfo.processInfo.arguments.contains("--test-memo-remember") {
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains("--test-memo-sensitive") {
+            onIntent(.remember("My password is a synthetic fixture."))
+        } else if args.contains("--test-memo-remember") {
             onIntent(.remember("The synthetic flight boards at noon on January 15, 2027."))
         } else {
             onIntent(.search("Where is my test itinerary?"))
@@ -52,6 +58,9 @@ struct MemoVoiceControls: View {
     static let shared = NiuMemoClient()
     private(set) var connected = false
     private(set) var canWrite = false
+    private(set) var callWorkspaceID: UUID?
+    private(set) var sharePreferences = false
+    private(set) var pendingCallDraft: String?
     let reviewURL = URL(string: "https://example.test/approvals")
     private var selected: UUID?
     private let workspaces = [
@@ -67,6 +76,7 @@ struct MemoVoiceControls: View {
     func restore() async throws -> [MemoWorkspace]? { connected ? granted : nil }
 
     func connect(allowWriting: Bool = false) async throws -> [MemoWorkspace] {
+        if !connected || (allowWriting && !canWrite) { clearCallMemory() }
         connected = true
         canWrite = allowWriting
         return granted
@@ -76,13 +86,36 @@ struct MemoVoiceControls: View {
         connected = false
         canWrite = false
         selected = nil
+        clearCallMemory()
     }
 
     func preferredWorkspace(in workspaces: [MemoWorkspace]) -> MemoWorkspace? {
         workspaces.count == 1 ? workspaces.first : workspaces.first { $0.id == selected }
     }
 
-    func selectWorkspace(_ workspace: MemoWorkspace) throws { selected = workspace.id }
+    func selectWorkspace(_ workspace: MemoWorkspace) throws {
+        if selected != workspace.id { clearCallMemory() }
+        selected = workspace.id
+    }
+
+    func setCallMemory(_ enabled: Bool, in workspace: MemoWorkspace, sharePreferences: Bool = false) throws {
+        guard connected, selected == workspace.id else { throw Failure.revoked }
+        if enabled {
+            if callWorkspaceID == nil, canWrite, ProcessInfo.processInfo.arguments.contains("--test-memo-call-draft") {
+                pendingCallDraft = "The synthetic call draft mentions a window seat."
+            }
+            callWorkspaceID = workspace.id
+            self.sharePreferences = sharePreferences
+        } else { clearCallMemory() }
+    }
+
+    func discardCallDraft() { pendingCallDraft = nil }
+
+    private func clearCallMemory() {
+        callWorkspaceID = nil
+        sharePreferences = false
+        discardCallDraft()
+    }
 
     func search(_ query: String, in workspace: MemoWorkspace) async throws -> [MemoEntry] {
         if query == "revoked" { connected = false; throw Failure.revoked }

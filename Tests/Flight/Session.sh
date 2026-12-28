@@ -30,3 +30,5 @@ swiftc -swift-version 5 -parse-as-library iOS/App/{LaunchName,OwnerWords,Direct,
 # Real OAuth and MCP client, with an in-memory vault and an offline URL protocol.
 swiftc -swift-version 5 -parse-as-library iOS/App/{NiuMemoAccount,NiuMemoClient,MemoVoiceIntent}.swift Tests/Flight/NiuMemo.swift -o "$work/memo"
 "$work/memo"
+swiftc -swift-version 5 -parse-as-library iOS/App/{NiuMemoAccount,NiuMemoClient,MemoVoiceIntent,MemoConversation}.swift Tests/Flight/MemoConversationChecks.swift -o "$work/conversation"
+"$work/conversation"

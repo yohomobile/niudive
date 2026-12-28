@@ -10,6 +10,9 @@ struct NiuMemoPage: View {
     @FocusState private var searchFocused: Bool
     @State private var workspaces: [MemoWorkspace]?
     @State private var workspace: MemoWorkspace?
+    @State private var callMemoryEnabled = false
+    @State private var callPreferencesEnabled = false
+    @State private var hasCallDraft = false
     @State private var query = ""
     @State private var results: [MemoEntry] = []
     @State private var readMode: ReadMode?
@@ -125,9 +128,11 @@ struct NiuMemoPage: View {
                 Text("Choose a workspace to browse or search its approved memories.")
                     .font(.subheadline).foregroundStyle(FlightPalette.detail)
             } else {
+                if hasCallDraft { pendingVoiceDraft }
                 Button(searchTerm.isEmpty ? "Browse recent" : "Search", action: search).buttonStyle(FlightButton())
                     .disabled(accountBusy).accessibilityIdentifier("memo.search")
                 voiceControls.padding(16).flightCard()
+                callMemorySettings
                 memoryList
                 if client.canWrite {
                     Button("New memory", systemImage: "square.and.pencil") { openDraft() }
@@ -147,6 +152,48 @@ struct NiuMemoPage: View {
             }
         }
         disconnectButton
+    }
+
+    private var callMemorySettings: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            FlightSection(footer: "For this workspace only. Local, OpenRouter and custom calls use on-device speech and send relevant searches to NiuMemo. Replies play aloud with the call mic muted, even if Speak replies is off.") {
+                callSwitch("Use NiuMemo during calls", icon: "books.vertical", id: "memo.call.enabled", value: callMemoryEnabled) {
+                    setCallMemory($0, sharePreferences: false)
+                }
+            }
+            Text("Try “What’s my coffee order?” here first to set up speech. During a Skydive call, open NiuDive and tap Ask NiuMemo before speaking.")
+                .font(.footnote).foregroundStyle(FlightPalette.detail).padding(.horizontal, 18)
+            if callMemoryEnabled {
+                FlightSection(footer: "This setting lets NiuDive share only a seat or coffee hint with the AI you chose, including a remote provider, when it’s relevant to your task.") {
+                    callSwitch("Use preferences for tasks", icon: "wand.and.stars", id: "memo.call.preferences", value: callPreferencesEnabled) {
+                        setCallMemory(true, sharePreferences: $0)
+                    }
+                }
+            }
+        }
+        .disabled(accountBusy || confirmDisconnect)
+    }
+
+    private func callSwitch(_ title: LocalizedStringKey, icon: String, id: String, value: Bool,
+                            set: @escaping @MainActor @Sendable (Bool) -> Void) -> some View {
+        FlightRow(title: title, icon: icon) {
+            Toggle(title, isOn: Binding(get: { value }, set: set)).labelsHidden().tint(FlightPalette.good)
+                .accessibilityIdentifier(id)
+        }
+    }
+
+    private var pendingVoiceDraft: some View {
+        FlightSection(footer: "Review within 15 minutes of dictating. Locking your iPhone, leaving this workspace or disabling call memory discards the unsent draft.") {
+            Button(action: reviewCallDraft) {
+                FlightRow(title: "Review voice draft", icon: "square.and.pencil") { RowArrow() }
+            }
+            .buttonStyle(RowButton()).accessibilityIdentifier("memo.call.draft.review")
+            Button(role: .destructive, action: discardCallDraft) {
+                FlightRow(title: "Discard voice draft", icon: "trash").foregroundStyle(FlightPalette.stop)
+            }
+            .buttonStyle(RowButton()).accessibilityIdentifier("memo.call.draft.discard")
+        }
+        .disabled(accountBusy || confirmDisconnect)
     }
 
     private var voiceControls: some View {
@@ -286,6 +333,7 @@ struct NiuMemoPage: View {
         }
         query = ""
         self.workspace = workspace
+        syncCallMemory()
         load("", in: workspace)
     }
 
@@ -335,6 +383,39 @@ struct NiuMemoPage: View {
                 problem = "Couldn’t remember this workspace on your iPhone."
             }
         }
+        syncCallMemory()
+    }
+
+    private func syncCallMemory() {
+        callMemoryEnabled = workspace.map { $0.id == client.callWorkspaceID } ?? false
+        callPreferencesEnabled = callMemoryEnabled && client.sharePreferences
+        hasCallDraft = callMemoryEnabled && client.canWrite && client.pendingCallDraft != nil
+    }
+
+    private func setCallMemory(_ enabled: Bool, sharePreferences: Bool) {
+        guard !blocked, scene == .active, !accountBusy, let workspace else { return }
+        do {
+            try client.setCallMemory(enabled, in: workspace, sharePreferences: sharePreferences)
+            problem = nil
+        } catch {
+            problem = error.localizedDescription
+        }
+        syncCallMemory()
+    }
+
+    private func reviewCallDraft() {
+        guard !blocked, scene == .active, !accountBusy, client.canWrite,
+              let workspace, workspace.id == client.callWorkspaceID,
+              let words = client.pendingCallDraft else { syncCallMemory(); return }
+        discardCallDraft()
+        openDraft(words)
+    }
+
+    private func discardCallDraft() {
+        guard !blocked, scene == .active, !accountBusy,
+              let workspace, workspace.id == client.callWorkspaceID else { syncCallMemory(); return }
+        client.discardCallDraft()
+        syncCallMemory()
     }
 
     private func search() {
@@ -391,6 +472,10 @@ struct NiuMemoPage: View {
         clearRead()
         notice = nil
         reviewWorkspace = nil
+        guard !MemoVoiceIntent.sensitive(words) else {
+            problem = "Keep passwords, credentials and other sensitive information out of NiuMemo."
+            return
+        }
         problem = nil
         let title = words.split(whereSeparator: \.isWhitespace).prefix(7).joined(separator: " ")
         draft = MemoDraft(title: String(title.prefix(80)), content: words)

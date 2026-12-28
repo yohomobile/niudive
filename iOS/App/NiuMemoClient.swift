@@ -55,6 +55,49 @@ enum MemoProposalReceipt { case pending, duplicate, needsReview }
     var reviewURL: URL? { origin?.appendingPathComponent("approvals") }
     var canWrite: Bool { tokens?.voiceClient == true && tokens?.proposals == true }
 
+    private var callDraft: (id: UUID, expiry: TimeInterval, text: String)?
+
+    // Read the local consent without starting a browser or a network request.
+    func loadCallSetting() throws -> UUID? {
+        guard !revoking, !connecting else { return nil }
+        if tokens == nil { tokens = try store.read() }
+        return callID
+    }
+
+    var callID: UUID? {
+        guard !revoking, !connecting, tokens?.selectedWorkspaceID != nil else { return nil }
+        return tokens?.callMemoryID
+    }
+    var callWorkspaceID: UUID? { callID == nil ? nil : tokens?.selectedWorkspaceID }
+    var sharePreferences: Bool { callID != nil && tokens?.sharePreferences == true }
+
+    func setCallMemory(_ enabled: Bool, in workspace: MemoWorkspace, sharePreferences: Bool = false) throws {
+        guard !connecting, !revoking, var saved = tokens, saved.selectedWorkspaceID == workspace.id
+        else { throw MemoError.disconnected }
+        if enabled == (callID != nil), self.sharePreferences == (enabled && sharePreferences) { return }
+        saved.callMemoryID = enabled ? UUID() : nil
+        saved.sharePreferences = enabled && sharePreferences
+        try store.write(saved)
+        if enabled, let id = saved.callMemoryID, var draft = callDraft, draft.id == callID {
+            draft.id = id
+            callDraft = draft
+        } else { callDraft = nil }
+        tokens = saved
+    }
+
+    // A single unsent draft, in RAM only. Never transfer it to a different grant.
+    var pendingCallDraft: String? {
+        guard let draft = callDraft, draft.id == callID, canWrite,
+              draft.expiry > ProcessInfo.processInfo.systemUptime else { return nil }
+        return draft.text
+    }
+    func stageCallDraft(_ text: String, for id: UUID) -> Bool {
+        guard callID == id, canWrite, pendingCallDraft == nil else { return false }
+        callDraft = (id, ProcessInfo.processInfo.systemUptime + 900, text)
+        return true
+    }
+    func discardCallDraft() { callDraft = nil }
+
     func preferredWorkspace(in spaces: [MemoWorkspace]) -> MemoWorkspace? {
         if spaces.count == 1 { return spaces.first }
         return spaces.first { $0.id == tokens?.selectedWorkspaceID }
@@ -64,7 +107,10 @@ enum MemoProposalReceipt { case pending, duplicate, needsReview }
         guard !revoking, !connecting, var saved = tokens else { throw MemoError.disconnected }
         guard saved.selectedWorkspaceID != workspace.id else { return }
         saved.selectedWorkspaceID = workspace.id
+        saved.callMemoryID = nil
+        saved.sharePreferences = nil
         try store.write(saved)
+        callDraft = nil
         tokens = saved
     }
 
@@ -116,6 +162,7 @@ enum MemoProposalReceipt { case pending, duplicate, needsReview }
             }
             generation += 1
             issued.selectedWorkspaceID = previous.selectedWorkspaceID
+            callDraft = nil
         }
         try await save(issued)
         return try await workspaces()
@@ -145,6 +192,7 @@ enum MemoProposalReceipt { case pending, duplicate, needsReview }
     private func forget() throws {
         generation += 1
         tokens = nil
+        callDraft = nil
         try store.clear()
     }
 
@@ -171,6 +219,8 @@ enum MemoProposalReceipt { case pending, duplicate, needsReview }
                 var next = try await exchange(["grant_type": "refresh_token", "refresh_token": saved.refresh],
                                               clientID: saved.clientID)
                 next.selectedWorkspaceID = tokens?.selectedWorkspaceID
+                next.callMemoryID = tokens?.callMemoryID
+                next.sharePreferences = tokens?.sharePreferences
                 try await save(next)
                 return next
             } catch MemoError.disconnected {

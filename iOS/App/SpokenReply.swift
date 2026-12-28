@@ -33,6 +33,7 @@ import NaturalLanguage
     }
     @discardableResult func begin(systemSpeech: Bool) -> Bool {
         if self.systemSpeech != systemSpeech {
+            if readingMemory { stop() }
             self.systemSpeech = systemSpeech
             synthesizer = Self.fresh(systemSpeech: systemSpeech)
         }
@@ -41,7 +42,9 @@ import NaturalLanguage
     }
     private var now: Double { ProcessInfo.processInfo.systemUptime }
     /// An answer is being read out. Never longer than any voice needs.
-    var talking: Bool { !voiced.isEmpty }
+    private var memorySpeech: UUID?
+    var readingMemory: Bool { memorySpeech != nil }
+    var talking: Bool { readingMemory || !voiced.isEmpty }
     private var speaking: Bool { synthesizer.isSpeaking || now < until }
     /// Nothing leaks back into the microphone from these.
     private static var inEar: Bool {
@@ -80,7 +83,7 @@ import NaturalLanguage
     }
 
     func say(_ text: String) {
-        guard SpeechChoice.aloud else { return }
+        guard !readingMemory, SpeechChoice.aloud else { return }
         prepare()
         if !systemSpeech && (engine?.isRunning != true || player?.isPlaying != true) {
             begin(systemSpeech: true)
@@ -122,7 +125,31 @@ import NaturalLanguage
         }
     }
 
+    /// Owner opted in separately. Keep the whole answer off both the call
+    /// microphone and the normal reply / notification / reporting paths.
+    func sayMemory(_ line: String) async {
+        guard !Task.isCancelled, !line.isEmpty else { return }
+        turn?.cancel()
+        turn = nil
+        hush()
+        let id = UUID()
+        memorySpeech = id
+        microphone.speaking(muted: true)
+        let utterance = AVSpeechUtterance(string: line)
+        utterance.voice = voice(for: Self.language(of: line))
+        let start = now, limit = start + 5 + Double(line.count) * 0.5
+        synthesizer.speak(utterance)
+        while memorySpeech == id, now < limit, now < start + 0.6 || synthesizer.isSpeaking {
+            do { try await Task.sleep(for: .milliseconds(60)) } catch { break }
+        }
+        guard memorySpeech == id else { return }
+        if Task.isCancelled || synthesizer.isSpeaking { hush() }
+        try? await Task.sleep(for: .milliseconds(300))
+        if memorySpeech == id { stop() }
+    }
+
     func stop() {
+        memorySpeech = nil
         turn?.cancel()
         turn = nil
         hush()

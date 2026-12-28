@@ -224,6 +224,78 @@ import XCTest
         XCTAssertTrue(app.links["memo.review.web"].exists || app.buttons["memo.review.web"].exists)
     }
 
+    func testNiuMemoCallMemoryConsent() {
+        let app = open("--test-paired", "--test-signed-in")
+        button(app, "flight.memo").tap()
+        button(app, "memo.connect").tap()
+        XCTAssertFalse(app.switches["memo.call.enabled"].exists)
+        button(app, "memo.workspace").tap()
+        button(app, "Lab (lab)").tap()
+        let useMemory = memoSwitch(app, "memo.call.enabled")
+        XCTAssertEqual(useMemory.value as? String, "0")
+        XCTAssertFalse(app.switches["memo.call.preferences"].exists)
+        useMemory.tap()
+        let preferences = memoSwitch(app, "memo.call.preferences")
+        XCTAssertEqual(preferences.value as? String, "0")
+        preferences.tap()
+
+        button(app, "memo.done").tap()
+        button(app, "flight.memo").tap()
+        XCTAssertEqual(memoSwitch(app, "memo.call.enabled").value as? String, "1")
+        XCTAssertEqual(memoSwitch(app, "memo.call.preferences").value as? String, "1")
+
+        button(app, "memo.done").tap()
+        button(app, "flight.memo").tap()
+        button(app, "memo.workspace").tap()
+        button(app, "Sandbox (sandbox)").tap()
+        XCTAssertEqual(memoSwitch(app, "memo.call.enabled").value as? String, "0")
+        XCTAssertFalse(app.switches["memo.call.preferences"].exists)
+    }
+
+    func testNiuMemoCallDraftReview() {
+        let app = open("--test-memo-single", "--test-memo-call-draft")
+        button(app, "flight.memo").tap()
+        button(app, "memo.connect").tap()
+        button(app, "memo.enable.write").tap()
+        memoSwitch(app, "memo.call.enabled").tap()
+
+        button(app, "memo.done").tap()
+        button(app, "flight.memo").tap()
+        button(app, "memo.call.draft.review").tap()
+        let editor = app.textViews["memo.draft.content"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        XCTAssertEqual(editor.value as? String, "The synthetic call draft mentions a window seat.")
+        XCTAssertFalse(app.buttons["memo.draft.submit"].exists)
+        button(app, "Discard draft").tap()
+        XCTAssertFalse(app.buttons["memo.call.draft.review"].exists)
+
+        let useMemory = memoSwitch(app, "memo.call.enabled")
+        useMemory.tap()
+        useMemory.tap()
+        button(app, "memo.done").tap()
+        button(app, "flight.memo").tap()
+        button(app, "memo.call.draft.discard").tap()
+        XCTAssertFalse(app.buttons["memo.call.draft.review"].exists)
+        XCTAssertFalse(app.textViews["memo.draft.content"].exists)
+    }
+
+    func testNiuMemoSensitiveVoiceDraftIsBlocked() {
+        let app = open("--test-memo-single", "--test-memo-sensitive")
+        button(app, "flight.memo").tap()
+        button(app, "memo.connect").tap()
+        button(app, "memo.enable.write").tap()
+        button(app, "memo.voice.fixture").tap()
+        visible(app, "Keep passwords, credentials and other sensitive information out of NiuMemo.")
+        XCTAssertFalse(app.textViews["memo.draft.content"].exists)
+    }
+
+    private func memoSwitch(_ app: XCUIApplication, _ id: String) -> XCUIElement {
+        let control = app.switches[id].firstMatch
+        for _ in 0..<3 where !control.isHittable { app.swipeUp() }
+        XCTAssertTrue(control.waitForExistence(timeout: 5) && control.isHittable && control.isEnabled, id)
+        return control
+    }
+
     func testNiuMemoRevoke() {
         let app = open("--test-paired", "--test-signed-in")
         button(app, "flight.settings").tap()

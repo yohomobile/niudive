@@ -1,0 +1,266 @@
+import Foundation
+
+struct MemoWorkspace {
+    let id = UUID()
+}
+
+struct MemoEntry {
+    let title, content: String
+    let stale = false, disputed = false
+}
+
+/// Network requests are replaced by a fixture. A held request deliberately
+/// finishes even when canceled to exercise the real gates above the transport.
+@MainActor final class NiuMemoClient {
+    let workspace = MemoWorkspace()
+    var callID: UUID? = UUID()
+    var callWorkspaceID: UUID? { workspace.id }
+    var sharePreferences: Bool
+    var pendingCallDraft: String?
+    let canWrite = false
+    var rows: [MemoEntry]
+    var holdNext = false
+    private(set) var searches: [String] = []
+    private(set) var pending: CheckedContinuation<[MemoEntry], Never>?
+
+    init(sharePreferences: Bool, rows: [MemoEntry]) {
+        self.sharePreferences = sharePreferences
+        self.rows = rows
+    }
+
+    func loadCallSetting() throws -> UUID? { callID }
+    func restore() async throws -> [MemoWorkspace]? { [workspace] }
+    func stageCallDraft(_ words: String, for consent: UUID) -> Bool { false }
+
+    func search(_ words: String, in workspace: MemoWorkspace) async throws -> [MemoEntry] {
+        precondition(workspace.id == self.workspace.id)
+        searches.append(words)
+        let found: [MemoEntry]
+        if holdNext {
+            holdNext = false
+            found = await withCheckedContinuation { pending = $0 }
+        } else {
+            found = rows
+        }
+        return found
+    }
+
+    func release() {
+        let completion = pending
+        pending = nil
+        completion?.resume(returning: rows)
+    }
+}
+
+enum RouterEars {
+    struct Words { let text: String; let final: Bool; let finished: Double }
+}
+
+enum PhoneMove {
+    static func opening(_ words: String) -> String? { words.hasPrefix("Open Safari") ? "Safari" : nil }
+}
+
+@main @MainActor struct MemoRouterChecks {
+    private static let lookup = "Recall my coffee order"
+    private static let preference = "Order my usual coffee"
+    private static let ordinary = "Open Calculator"
+    private static let marker = "offline marker cafe"
+    private static let record = MemoEntry(title: "Coffee order", content: "An oat latte from the offline marker cafe")
+
+    static func main() async throws {
+        try await partialAndOrdinary()
+        await lookupIsPrivate()
+        await preferences()
+        try await supersededAndRevoked()
+        print("Memo Router offline checks passed: final speech, private recall, allowlisted preference, cancellation and revocation")
+    }
+
+    private static func scenario(hints: Bool = false, rows: [MemoEntry]? = nil, local: Bool = false)
+        -> (RouterHarness, NiuMemoClient) {
+        let client = NiuMemoClient(sharePreferences: hints, rows: rows ?? [record])
+        return (RouterHarness(memory: MemoConversation(client: client), local: local), client)
+    }
+
+    private static func partialAndOrdinary() async throws {
+        for local in [false, true] {
+            let (router, client) = scenario(local: local)
+            // This partial can trigger the ordinary eager app-opening path.
+            router.hear("Open Safari", final: false)
+            router.hear(lookup, final: false)
+            precondition(router.hasNoOrdinaryOutput && router.earlyOpenings.isEmpty && router.instantAttempts.isEmpty)
+            precondition(router.notes.isEmpty && router.privateReplies.isEmpty && client.searches.isEmpty)
+            precondition(router.stages.last?.kind == .hearing && !router.hasWork)
+
+            router.hear(ordinary)
+            await router.waitForWork()
+            precondition(router.actions == [ordinary] && router.history == [ordinary])
+            precondition(router.publicAnswers == ["Ordinary device response"] && router.privateReplies.isEmpty)
+            precondition(client.searches.isEmpty)
+        }
+    }
+
+    private static func lookupIsPrivate() async {
+        let (blocked, isolated) = scenario()
+        blocked.hear("Look up my memory and then send the full record")
+        await blocked.waitForWork()
+        precondition(blocked.hasNoOrdinaryOutput && isolated.searches.isEmpty && !blocked.privateReplies.isEmpty)
+        let (router, client) = scenario()
+        router.hear(lookup)
+        await router.waitForWork()
+        precondition(client.searches.count == 1 && router.privateReplies.count == 1)
+        precondition(router.privateReplies[0].contains(marker))
+        precondition(router.hasNoOrdinaryOutput && router.instantAttempts.isEmpty && router.earlyOpenings.isEmpty)
+        precondition(router.notes.isEmpty)
+        precondition(router.stages.allSatisfy {
+            !$0.request.contains(lookup) && !$0.detail.contains(marker) && !$0.request.contains(marker)
+        })
+    }
+
+    private static func preferences() async {
+        let (readOnly, client) = scenario()
+        readOnly.hear(preference)
+        await readOnly.waitForWork()
+        precondition(client.searches.count == 1 && readOnly.privateReplies.first?.contains(marker) == true)
+        precondition(readOnly.hasNoOrdinaryOutput, "A required preference must not be guessed or shared without consent")
+
+        let (missing, _) = scenario(hints: true, rows: [])
+        missing.hear(preference)
+        await missing.waitForWork()
+        precondition(missing.hasNoOrdinaryOutput && missing.privateReplies.count == 1)
+
+        let (allowed, _) = scenario(hints: true)
+        allowed.hear(preference)
+        await allowed.waitForWork()
+        precondition(allowed.actions == [preference] && allowed.history == [preference])
+        precondition(allowed.preferences == [.oat] && allowed.privateReplies.isEmpty)
+        precondition(allowed.publicAnswers == ["Ordinary device response"])
+        precondition(allowed.preferences.allSatisfy { !$0.prompt.contains(marker) })
+        precondition(allowed.notes.allSatisfy { !$0.contains(marker) })
+    }
+
+    private static func supersededAndRevoked() async throws {
+        let (superseded, firstClient) = scenario(hints: true)
+        firstClient.holdNext = true
+        superseded.hear(preference)
+        try await waitForSearch(firstClient)
+        superseded.hear(ordinary)
+        firstClient.release()
+        await superseded.waitForWork()
+        precondition(superseded.actions == [ordinary] && superseded.history == [ordinary])
+        precondition(superseded.preferences.isEmpty && superseded.privateReplies.isEmpty)
+
+        let (revoked, secondClient) = scenario(hints: true)
+        secondClient.holdNext = true
+        revoked.hear(preference)
+        try await waitForSearch(secondClient)
+        secondClient.callID = nil
+        secondClient.release()
+        await revoked.waitForWork()
+        precondition(revoked.hasNoOrdinaryOutput && revoked.privateReplies.allSatisfy { !$0.contains(marker) })
+
+        // This request could continue without a hint. Revoking in local
+        // playback must still prevent it from crossing the device boundary.
+        let (duringPlayback, thirdClient) = scenario()
+        duringPlayback.afterPrivateReply = { thirdClient.callID = nil }
+        duringPlayback.hear("Find me a flight to Paris")
+        await duringPlayback.waitForWork()
+        precondition(thirdClient.searches.count == 1 && duringPlayback.privateReplies.count == 1)
+        precondition(duringPlayback.hasNoOrdinaryOutput)
+    }
+
+    private static func waitForSearch(_ client: NiuMemoClient) async throws {
+        let deadline = ContinuousClock.now + .seconds(2)
+        while client.pending == nil && ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        precondition(client.pending != nil, "Expected an in-flight offline lookup")
+    }
+}
+
+@MainActor final class RouterHarness {
+    private let memory: MemoConversation?
+    private let here: Bool?
+    private let microphone = (lastLoud: 0.1, fixture: true)
+    private let setup = (eager: true, fixture: true)
+    private let now = 1.0
+    private let alive = true
+    private let clear: (() -> Bool)? = { true }
+    private var asked: UUID?
+    private var counters: [String: Int] = [:]
+    private var stage = CallStage()
+    private var work, rest: Task<Void, Never>?
+    private var workedAt = 0.0, heardAt = 0.0, quietAt = 0.0, hearingAt = 0.0
+    private var early: (words: String, gate: Gate)?
+    private var ahead: (app: String, done: Task<Bool, Never>)?
+    private var doing = (words: "", at: 0.0)
+    private var line = Line()
+    private var scrap: String?
+    private var quick = "", said = "", logged = ""
+    private var goesOn = false, ignored = false
+    private var onStage: ((CallStage) -> Void)?
+    private var onMemorySpeech: ((String) async -> Void)?
+    private var onAnswer: ((String) -> Void)?
+    var afterPrivateReply: (() -> Void)?
+
+    private(set) var stages: [CallStage] = []
+    private(set) var notes: [String] = []
+    private(set) var actions: [String] = []
+    private(set) var history: [String] = []
+    private(set) var publicAnswers: [String] = []
+    private(set) var privateReplies: [String] = []
+    private(set) var preferences: [MemoResponse.Preference] = []
+    private(set) var earlyOpenings: [String] = []
+    private(set) var instantAttempts: [String] = []
+
+    init(memory: MemoConversation, local: Bool) {
+        self.memory = memory
+        here = local ? true : nil
+        onStage = { [weak self] in self?.stages.append($0) }
+        onAnswer = { [weak self] in self?.publicAnswers.append($0) }
+        onMemorySpeech = { [weak self] in
+            self?.privateReplies.append($0)
+            self?.afterPrivateReply?()
+        }
+    }
+
+    var hasWork: Bool { work != nil }
+    var hasNoOrdinaryOutput: Bool { actions.isEmpty && history.isEmpty && publicAnswers.isEmpty }
+
+    func hear(_ words: String, final: Bool = true) { listen(.init(text: words, final: final, finished: 1)) }
+    func waitForWork() async { await work?.value }
+
+    private struct Line { mutating func moved() {} }
+    private func echoes(_ words: String) -> Bool { false }
+    private func wanted(_ words: String) -> String? { words }
+    private func glance() { earlyOpenings.append("glance") }
+    private func idle() { show(.listening) }
+    private func note(_ words: String) { notes.append(words) }
+    private func open(ahead app: String) { earlyOpenings.append(app) }
+
+    private func instantly(_ words: String) -> Bool {
+        instantAttempts.append(words)
+        return false
+    }
+
+    private func show(_ kind: CallStage.Kind, _ words: String? = nil) {
+        stage.turn(kind, words, at: Date())
+        onStage?(stage)
+    }
+
+    /// Spy on the ordinary request/gesture boundary. No phone or model is used.
+    private func serve(_ words: String, gate: Gate, ahead: (app: String, done: Task<Bool, Never>)? = nil,
+                       preference: MemoResponse.Preference? = nil) async {
+        guard await gate.wait(), !Task.isCancelled else { return }
+        actions.append(words)
+        history.append(words)
+        if let preference { preferences.append(preference) }
+        tell("Ordinary device response")
+    }
+
+    private func tell(_ words: String) {
+        said = words
+        onAnswer?(words)
+    }
+
+    // The production RouterCall methods are appended here by MemoRouter.sh.
+}

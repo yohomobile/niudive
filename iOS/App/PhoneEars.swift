@@ -30,7 +30,8 @@ final class PhoneEars: CallEars, @unchecked Sendable {
         case nil: PhoneMove.instant(words).map { !$0.contains { if case .open = $0 { true } else if case .page = $0 { true } else { $0.types } } } ?? false
         }
     }
-    private let english = Locale.current.language.languageCode == .english
+    private let english: Bool
+    private let speechLocale: Locale
     private let lock = NSLock()
     private var analyzer: SpeechAnalyzer?
     private var format: AVAudioFormat?, converter: AVAudioConverter?
@@ -43,18 +44,22 @@ final class PhoneEars: CallEars, @unchecked Sendable {
     private var textAt = 0.0, loudAt = 0.0, floor = 300.0
     private static var now: Double { ProcessInfo.processInfo.systemUptime }
 
-    init() { (words, report) = AsyncThrowingStream.makeStream() }
-
-    static func locale() async -> Locale {
-        await SpeechTranscriber.supportedLocale(equivalentTo: .current) ?? Locale(identifier: "en-US")
+    init(speechLocale: Locale = .current) {
+        self.speechLocale = speechLocale
+        english = speechLocale.language.languageCode == .english
+        (words, report) = AsyncThrowingStream.makeStream()
     }
-    private static func transcriber() async -> SpeechTranscriber {
-        SpeechTranscriber(locale: await locale(), transcriptionOptions: [], reportingOptions: [.volatileResults, .fastResults], attributeOptions: [])
+
+    static func locale(_ preferred: Locale = .current) async -> Locale {
+        await SpeechTranscriber.supportedLocale(equivalentTo: preferred) ?? Locale(identifier: "en-US")
+    }
+    private static func transcriber(_ preferred: Locale) async -> SpeechTranscriber {
+        SpeechTranscriber(locale: await locale(preferred), transcriptionOptions: [], reportingOptions: [.volatileResults, .fastResults], attributeOptions: [])
     }
     /// Downloads Apple's speech files for this language, if they aren't here yet.
-    static func install() async throws {
+    static func install(_ preferred: Locale = .current) async throws {
         guard SpeechTranscriber.isAvailable else { throw FlightFault.session("This iPhone can’t turn speech into text by itself.") }
-        if let request = try await AssetInventory.assetInstallationRequest(supporting: [await transcriber()]) { try await request.downloadAndInstall() }
+        if let request = try await AssetInventory.assetInstallationRequest(supporting: [await transcriber(preferred)]) { try await request.downloadAndInstall() }
     }
 
     /// iOS allows few of these at a time, so a new one waits for the last to be gone.
@@ -63,8 +68,8 @@ final class PhoneEars: CallEars, @unchecked Sendable {
 
     func open() async throws {
         await Self.turn.withLock { Self.leaving }?.value
-        try await Self.install()
-        let transcriber = await Self.transcriber()
+        try await Self.install(speechLocale)
+        let transcriber = await Self.transcriber(speechLocale)
         guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]),
               let own = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 16_000, channels: 1, interleaved: true) else {
             throw FlightFault.session("This iPhone can’t turn speech into text by itself.")
@@ -132,7 +137,6 @@ final class PhoneEars: CallEars, @unchecked Sendable {
         let said: String = lock.withLock {
             defer { settled = ""; loose = "" }
             let whole = Self.join(settled, loose), best = OwnerWords.sure(whole, guess: guess)
-            if OwnerWords.plain(whole) != OwnerWords.plain(guess) { MindLog.add("speech: first “\(guess)”, then “\(whole)”") }
             // Noise before a sentence turns into dots and commas.
             return String(best.drop { !$0.isLetter && !$0.isNumber })
         }

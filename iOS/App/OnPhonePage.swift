@@ -54,7 +54,7 @@ struct MindSections: View {
         case .ready where mind.again != nil:
             working("Setting up again")
         case .ready:
-            Label { Text("Ready. Nothing leaves this iPhone.") } icon: { Image(systemName: "checkmark.circle.fill") }
+            Label { Text("Ready. Local runs on this iPhone. Optional memory searches go to NiuMemo.") } icon: { Image(systemName: "checkmark.circle.fill") }
                 .font(.headline).frame(maxWidth: .infinity, alignment: .leading)
         case .downloading:
             VStack(alignment: .leading, spacing: 12) {

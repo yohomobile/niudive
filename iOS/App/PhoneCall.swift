@@ -54,6 +54,5 @@ extension PhoneCall {
     func resume(after previous: any PhoneCall) {}
 }
 extension PhoneSession: PhoneCall {
-    var voice: any VoiceInput { input }
     var clear: (() -> Bool)? { get { nil } set {} }
 }
