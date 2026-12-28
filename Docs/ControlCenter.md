@@ -19,7 +19,7 @@ If setup isn’t finished, a notification says so. If Mobile Dive is already on 
 
 ## Use it in a shortcut
 
-**Using memories in a call.** Open **Settings → NiuMemo** in NiuDive, choose a workspace, set **Speech language** and turn on **Use NiuMemo during calls**. Run **Start a Call**. Try a question about a saved trip or plan, then ask a follow-up. No wake phrase is needed. During a Skydive call you can return to NiuDive for read-only memory questions. Switch back to another app to request phone actions.
+**Using memories in a call.** Open **Settings → NiuMemo** in NiuDive, choose a workspace, set **Speech language** and turn on **Use NiuMemo during calls**. The page shows how many notes are ready. Run **Start a Call** and ask for something that leans on them, such as “book the Tokyo hotel from last time”. No wake phrase is needed. Say “Remember that…” by itself to save a note.
 
 **Screen control without Wi-Fi.** Start online and wait. The app tries the paired connection first. If iOS refuses controls on cellular alone, join a trusted Wi-Fi network and return to NiuDive. It resumes automatically. Otherwise, follow the Airplane Mode steps on screen.
 

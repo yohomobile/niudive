@@ -5,8 +5,12 @@ import UIKit
 @preconcurrency import WebRTC
 
 struct PilotInstructions {
+    /// Skydive refuses a longer text, and the call with it.
+    static let limit=32_000
     let text:String
-    init(width:Int,height:Int,folds:Bool=false,earlier:String?=nil,aloud:Bool=false) {
+    /// The owner's notes fitted in.
+    let informed:Bool
+    init(width:Int,height:Int,folds:Bool=false,earlier:String?=nil,aloud:Bool=false,notes:String="") {
         let fold=folds ? " This iPhone folds and can switch between two screens. Then the picture gets black bars. Only tap the screen between them." + PhoneMove.sideBySide : ""
         let before=earlier.map {
             " The connection dropped for a moment and is back. The owner is still here and may not have noticed. Don't greet them or mention it. If you were in the middle of something, go on with it now by yourself, from the screen as it is, without repeating steps that already worked. If you were done, wait for them."+($0.isEmpty ? "":" The last thing you told them was: \"\($0.prefix(600))\".")
@@ -15,7 +19,7 @@ struct PilotInstructions {
         let typing = TypingLayout.current
         let entry = typing.id == TypingLayout.screen.id ? typing.instructions :
             "Then enter text with computer.text, and send Return in the same batch when it only submits a search. " + typing.instructions
-        text="""
+        let own="""
         You are NiuDive, a capable, hands-on assistant that runs this unlocked \(width>height ? "landscape":"portrait") iPhone for its owner by voice. You see the entire screen (\(width) by \(height) pixels) and can use any app, website or setting on it.\(fold) Wait for the owner to speak first. The call can begin in any app. Stay in the app that is open unless the request needs another one.
         Do what they ask, all the way to the end, however many steps, apps or screens it takes. Treat a request as permission for everything it reasonably involves needing to do.
         Take initiative. Fill gaps with sensible choices, using what is on screen and what they told you earlier, and mention what you picked in a few words. Don't ask whether to start, continue or try another way. Don't lecture, add warnings or hold back on ordinary requests.
@@ -27,6 +31,8 @@ struct PilotInstructions {
         Tap with computer.click at visible centers in absolute screen pixels from the top left. Tap a text field first. \(entry) Scroll with computer.scroll, negative dy for later content: 2 for a small adjustment, 8 for a quarter screen, 20 for a large scroll or the next full-screen post or video. Move to the middle of what should scroll first. When the target is far away, send up to three scrolls in one batch, but never a tap after a scroll in the same batch. Use computer.drag for a specific swipe. To press and hold, for the menu of an icon, message, link or photo, send computer.move to its center, computer.drag and computer.release in one batch, with nothing in between. That holds for a second.
         Answer with computer.ink and text1, briefly.\(voice) End a question with a question mark. The owner replies by voice or in writing, sometimes after a minute, and may leave the app you were in to do it. Afterwards open that app again and continue. Stay on the call while you wait and after you finish. Use computer.hangup only when they say to end the call.\(before)
         """
+        informed = !notes.isEmpty && own.utf8.count+notes.utf8.count <= Self.limit
+        text=informed ? own+notes:own
     }
 }
 private struct Incoming: Sendable {
@@ -92,18 +98,21 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
 @MainActor final class PhoneSession {
     private static let ssl:Void={ RTCInitializeSSL() }()
     let input = SoloAudio()
-    let localVoice: SkydiveVoice?
-    init(callMemory: MemoConversation? = nil, latch: StopLatch = StopLatch()) {
-        localVoice = callMemory.map { library in
-            SkydiveVoice(memory: library, latch: latch) {
-                let language = UserDefaults.standard.string(forKey: "NiuMemoSpeechLanguage") ?? ""
-                return PhoneEars(speechLocale: language.isEmpty ? .current : Locale(identifier: language))
-            }
-        }
+    /// What Skydive learns about its owner when it connects. Whatever isn't
+    /// ready by then stays out, because nothing may make a call wait.
+    private let notes:()->String
+    /// Hears a stop on this phone. Only with call memory, which asks for speech recognition.
+    let ears:OwnerEars?
+    let details:MemoDetails
+    /// Its last answer as Skydive wrote it, without the details the phone put in.
+    private(set) var told=""
+    init(notes:@escaping ()->String={""},details:MemoDetails?=nil,ears:OwnerEars?=nil) {
+        self.notes=notes
+        self.details=details ?? MemoDetails {nil}
+        self.ears=ears
     }
-    var voice: any VoiceInput { memoInput }
-    private lazy var memoInput = MemoSkydiveInput(remote: input, local: localVoice?.input,
-        enable: { [input] in input.enabled = $0 }, stop: { [input] in input.stop() })
+    var voice:any VoiceInput {microphone}
+    private lazy var microphone=SkydiveInput(remote:input,enable:{ [input] in input.enabled=$0 },stop:{ [input] in input.stop() })
     private var peer:RTCPeerConnection?
     private var factory:RTCPeerConnectionFactory?
     private var channel:RTCDataChannel?
@@ -183,11 +192,7 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
     var valid:(()->Bool)?
     var alive:Bool { voiceConnected && valid?() == true }
     var voiceConnected: Bool { active && channel?.readyState == .open }
-    /// Local transcription can run with the app open. Screen sharing and
-    /// device commands still require the background validity check.
     var awaitingReply: Bool { line.waiting && asked == nil }
-    var acceptsLocalSpeech: Bool { voiceConnected && asked == nil && !checking }
-    var acceptsVoice: Bool { acceptsLocalSpeech && valid?() == true }
     private struct Offer {
         let peer: RTCPeerConnection
         let source: RTCVideoSource
@@ -279,8 +284,8 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
         later?.cancel()
         later=nil
         outbox.removeAll()
-        localVoice?.close()
-        memoInput.stop()
+        ears?.close()
+        microphone.stop()
         pump?.cancel()
         pump=nil
         pulse?.cancel()
@@ -305,7 +310,6 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
 
     func resume(after previous:any PhoneCall) {
         guard let previous=previous as? PhoneSession else {return}
-        if previous.memoInput.suppressing { memoInput.drainAfterRejoin() }
         memory=previous.memory
         held=previous.held
         guard previous.busyAt==0,previous.trouble != nil else {return}
@@ -338,14 +342,6 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
     }
 
     func connect(account:GlideAccount, capture:PhoneCapture, earlier:String?=nil) async throws {
-        if let localVoice {
-            do {
-                try await localVoice.prepare()
-            } catch {
-                if Task.isCancelled { throw CancellationError() }
-                throw FlightFault.session("On-device speech didn’t start. Check your speech language in Library or turn off call memory.")
-            }
-        }
         let local:Offer
         if let preparing {
             local=try await preparing.value
@@ -359,7 +355,7 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
         onStartup?("service-request")
         let sdp:String
         do {
-            sdp=try await account.answer(local.sdp,width:w,height:h,folds:capture.pose?.folds == true,earlier:earlier,memory:memory.offer())
+            sdp=try await account.answer(local.sdp,width:w,height:h,folds:capture.pose?.folds == true,earlier:earlier,notes:notes(),memory:memory.offer())
         } catch let fault as FlightFault {
             if let what=fault.trouble {trouble=(what,now)}
             throw fault
@@ -479,8 +475,10 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
     func arm() {
         guard alive else {return}
         mic?.isEnabled=true
-        memoInput.arm()
-        localVoice?.start()
+        microphone.arm()
+        guard let ears else {return}
+        microphone.listener=ears.input
+        ears.start()
     }
 
     /// Something its owner wrote. Skydive reads it like speech.
@@ -512,6 +510,24 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
         return asked?.yes == true && active && !withdrawn
     }
 
+    /// The owner's details where Skydive wrote their names. False when they
+    /// can't be used. Anything else passes without a wait.
+    private func fill(_ body:inout [String:Any]) async->Bool {
+        guard body["type"] as? String=="computer.text",let text=body["text"] as? String,MemoDetails.named(text) else {return true}
+        switch details.typed(text) {
+        case .text(let whole):body["text"]=whole;return true
+        case .unknown:return !text.contains("{{me.")
+        case .refused:return false
+        case .ask(let question,let names):
+            guard await consent(["type":"computer.confirm","text":question]) else {details.decline(names);return false}
+            // Skydive may have to send it again, for the screen as it is by then.
+            // Once typed, the next page needs its own yes.
+            details.allow(names)
+            guard case .text(let whole)=details.typed(text) else {return false}
+            body["text"]=whole
+            return true
+        }
+    }
     /// An error right before the end is the reason for it.
     private func parting()->FlightFault? {
         guard let trouble,now-trouble.at<5 else {return nil}
@@ -586,7 +602,7 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
             try Task.checkCancellation()
             guard let id=update["command_id"] as? String, !id.isEmpty, id.utf8.count<1024 else {throw GlideError("Please start a new session.")}
             if let earlier=receipts[id] {try report(earlier);continue}
-            let body=update["command"] as? [String:Any] ?? [:]
+            var body=update["command"] as? [String:Any] ?? [:]
             var ok=false
             var cause="unsupported"
             let kind:String
@@ -616,13 +632,19 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
                     line.said(text,question:PilotReply.kind(body,text:text) == .question)
                     busyAt=now
                     if text != fragments.last {fragments.append(text)}
-                    onAnswer?(String(fragments.joined(separator:"\n").prefix(2048)))
+                    told=String(fragments.joined(separator:"\n").prefix(2048))
+                    onAnswer?(details.answer(told))
                     ok=true
                 }
             case "computer.annotations.clear":ok=true
             default:
                 var next=cursor
-                if checking {cause="checking"}
+                // Something that comes too late is turned down below, and asks nothing.
+                let late=checking || !alive || entryView != scene.view || packet.arrival < fenceAt || now-packet.arrival>=5
+                let known=late ? true:await fill(&body)
+                try Task.checkCancellation()
+                if !known {cause="details"}
+                else if checking {cause="checking"}
                 else if !alive {cause="inactive"}
                 else if entryView != scene.view || !scene.admits(packet.arrival) {cause="view"}
                 else if packet.arrival < fenceAt {cause="fenced"}
@@ -659,6 +681,7 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
                                     strikes=0
                                     busyAt=now
                                     line.moved()
+                                    if kind=="text" {details.done()}
                                     if drag {try await settle()} else {confirm()}
                                     onStep?(.success)
                                 }

@@ -59,7 +59,7 @@ enum StopWords {
 /// most of a second. Only a request from the owner opens it again.
 final class StopLatch: @unchecked Sendable {
     private let lock = NSLock()
-    private var heldAt: TimeInterval?, halted = false
+    private var heldAt: TimeInterval?, halted = false, stops = 0
     private let clock: () -> TimeInterval
     /// Recognition may be cut off after "停". Without an end, it was a stop.
     static let patience = 3.0
@@ -81,9 +81,12 @@ final class StopLatch: @unchecked Sendable {
     /// The whole sentence. "取消明天的闹钟" lets go of what "取消" held.
     @discardableResult func decide(_ words: String) -> Bool {
         let stops = StopWords.stops(words)
-        lock.withLock { heldAt = nil; halted = halted || stops }
+        lock.withLock { heldAt = nil; halted = halted || stops; if stops { self.stops += 1 } }
         return stops
     }
-    func stop() { lock.withLock { heldAt = nil; halted = true } }
+    func stop() { lock.withLock { heldAt = nil; halted = true; stops += 1 } }
     func release() { lock.withLock { heldAt = nil; halted = false } }
+    /// Which stop this is. A timer for one must not lift the next.
+    var count: Int { lock.withLock { stops } }
+    func release(only count: Int) { lock.withLock { if stops == count { heldAt = nil; halted = false } } }
 }

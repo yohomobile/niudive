@@ -53,7 +53,6 @@ import Foundation
     private var board = TaskBoard()
     /// What was said and noted since then may repeat the owner's notes.
     private var noted = false
-    var onMemorySpeech: ((String) async -> Void)?
     /// Both as they were when the call began, so a key never goes to an
     /// address that was chosen in the middle of it.
     private var key = "", endpoint: CustomEndpoint?
@@ -159,9 +158,8 @@ import Foundation
 
     private var closed = false
     func close() {
-        memory?.cancelTurn(clearTopic: true)
+        // A save goes on. The next call has the same notes.
         memory = nil
-        onMemorySpeech = nil
         closed = true
         active = false
         microphone.stop()
@@ -236,12 +234,12 @@ import Foundation
     func say(_ text: String) -> Bool {
         let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard active, !words.isEmpty, words.utf8.count <= 4000 else { return false }
+        spending.hear(words)
         if halts(words, final: true) { return true }
         latch.release()
-        spending.hear(words)
         quietAt = now
         goesOn = false
-        memory?.cancelTurn(clearTopic: true)
+        if keep(words) { return true }
         if here != nil { note("typed “\(words)”"); if ordered(words) { return true } }
         begin(words, gate: Gate(open: true))
         return true
@@ -263,7 +261,6 @@ import Foundation
         }
         if asked == nil, line.waiting, StopWords.declines(words) { latch.release(); return false }
         guard latch.decide(words) else { return false }
-        memory?.cancelTurn(clearTopic: false)
         early?.gate.shut(); early = nil
         ahead = nil
         quick = ""
@@ -289,26 +286,10 @@ import Foundation
                 counters["echo", default: 0] += 1; early?.gate.shut(); early = nil }
             return
         }
-        if halts(words, final: heard.final) { return }
+        // "先别下单" is a stop and a limit.
         if heard.final { spending.hear(words) }
-        // A partial transcript might turn into a memory command. Never
-        // speculate, act, or log its contents until we know the whole request.
-        if let memory {
-            guard heard.final else {
-                if here != nil { heardAt = now }
-                if work == nil, stage.kind != .hearing { show(.hearing) }
-                return
-            }
-            heardAt = 0
-            guard alive, clear?() == true, asked == nil else { return }
-            // With the owner's leave, a task that leans on their notes goes to the
-            // model whole, with those notes. A question is still answered here.
-            if memory.plan(words) != nil, here != nil || memory.topic(words) == nil {
-                startMemory(words, memory: memory)
-                return
-            }
-            memory.cancelTurn(clearTopic: true)
-        }
+        if halts(words, final: heard.final) { return }
+        if heard.final, keep(words, aloud: true) { heardAt = 0; return }
         if heard.final {
             defer { ahead = nil }
             counters["heard", default: 0] += 1
@@ -354,48 +335,22 @@ import Foundation
             begin(words, gate: gate, keep: true)
         }
     }
-    private func startMemory(_ words: String, memory: MemoConversation) {
-        quietAt = microphone.lastLoud
-        scrap = nil
-        goesOn = false
-        early?.gate.shut()
-        early = nil
-        quick = ""
-        line.moved()
-        let before = work
-        before?.cancel()
-        announce("NiuMemo")
-        show(.thinking, "Checking NiuMemo…")
-        work = Task { [weak self] in
-            await before?.value
-            guard let self, !Task.isCancelled else { return }
-            var continued = false
-            defer {
-                if !Task.isCancelled {
-                    workedAt = now
-                    work = nil
-                    if continued { settled() } else { show(.done, memory.status.label) }
-                }
-            }
-            guard alive, clear?() == true, asked == nil else { return }
-            guard let result = await memory.respond(to: words), !Task.isCancelled,
-                  alive, clear?() == true, asked == nil else { return }
-            show(.thinking, memory.status.label)
-            // No result body in tell(), call history, notifications or screenshots.
-            if !result.continueTask || result.preference == nil {
-                await onMemorySpeech?(result.speech)
-            }
-            guard result.continueTask, !Task.isCancelled, alive, clear?() == true,
-                  memory.enabled, asked == nil else { return }
-            // Notes cannot supply device instructions for an ambiguous task.
-            if result.preference == nil && MemoResponse.requiresPreference(words) { return }
-            continued = true
-            latch.release()
-            doing = (words, now)
-            announce(words)
-            ignored = false
-            await serve(words, gate: Gate(open: true), preference: result.preference)
+    /// "记住…" is a change to the owner's notes and no work for the phone. Only
+    /// their own whole sentence does this, never a model.
+    private func keep(_ words: String, aloud: Bool = false) -> Bool {
+        guard let memory, asked == nil, memory.keeps(words) else { return false }
+        // With something to do in the same sentence, the model gets all of it.
+        let only = memory.only(words)
+        if only {
+            early?.gate.shut(); early = nil
+            ahead = nil
+            quick = ""
         }
+        Task { [weak self] in
+            guard let line = await memory.keep(words, aloud: aloud), let self, alive else { return }
+            tell(line, own: true)
+        }
+        return only
     }
 
     /// What to do now, or nil if that wasn't a request. The model on this phone
@@ -581,12 +536,11 @@ import Foundation
     private struct Step { var id = ""; var name = ""; var arguments = ""; var done = false }
     private struct Outcome { let step: Step; let ok: Bool; let note: String }
 
-    private func serve(_ words: String, gate: Gate, ahead: (app: String, done: Task<Bool, Never>)? = nil,
-                       preference: MemoResponse.Preference? = nil) async {
+    private func serve(_ words: String, gate: Gate, ahead: (app: String, done: Task<Bool, Never>)? = nil) async {
         if quietAt == 0 { quietAt = now }
         here?.wake()
         forget()
-        if here == nil, let memory, memory.allowsNotes {
+        if here == nil, let memory, memory.enabled {
             noted = true
             if brain == nil { brain = TaskBrain(memory: memory, board: board) }
         } else { brain = nil }
@@ -687,7 +641,7 @@ import Foundation
                 try? await Task.sleep(for: .milliseconds(300))
                 guard active, !Task.isCancelled else { return }
             }
-            if !began, let brain, gate.passed { began = true; brain.begin(words); await brain.ready() }
+            if !began, let brain, gate.passed { began = true; brain.begin(words) }
             guard let picture = await picture(after: actedAt) else { try? await Task.sleep(for: .milliseconds(100)); continue }
             if restarts == 0 { stage.step += 1 }
             think()
@@ -712,19 +666,12 @@ import Foundation
                 return true
             }
             do {
-                // Append only a fixed label to this step's model input, never
-                // to history or the recorded task trail.
-                let hint = memory?.allowsHints == true ? preference?.prompt : nil
                 var frame = picture
-                if let hint, var content = frame["content"] as? [[String: Any]] {
-                    content.append(["type": "text", "text": hint])
-                    frame["content"] = content
-                }
                 if let words = brain?.words(holding: spending.holding), !words.isEmpty, var content = frame["content"] as? [[String: Any]] {
                     content.append(["type": "text", "text": words])
                     frame["content"] = content
                 }
-                for try await piece in try (here != nil ? askHere(watch: restarts == 0, hint: hint) : ask((brain?.lend(history) ?? history) + (kept ? [] : [request]) + [frame], watch: restarts == 0)) {
+                for try await piece in try (here != nil ? askHere(watch: restarts == 0) : ask((brain?.lend(history) ?? history) + (kept ? [] : [request]) + [frame], watch: restarts == 0)) {
                     if let words = piece.text { text += words }
                     for call in piece.calls {
                         while steps.count <= call.index { steps.append(Step()) }
@@ -964,10 +911,14 @@ import Foundation
         while let first = rest.first, first["role"] as? String != "user" { rest.removeFirst() }
         history = rest
     }
-    private func tell(_ words: String) {
-        answered = words
+    /// Its last answer as the model wrote it, without the details the phone put in.
+    private(set) var told = ""
+    /// `own` for the phone's words about a note, which no log and no model gets.
+    private func tell(_ written: String, own: Bool = false) {
+        let words = own ? written : brain?.answer(written) ?? written
+        if !own { told = written; answered = written }
         said = words
-        if here != nil { note("said “\(words)”") }
+        if here != nil { note(own ? "answered about a note" : "said “\(written)”") }
         line.said(words, question: words.hasSuffix("?"))
         if SpeechChoice.aloud {
             let said = Self.words(words)
@@ -1162,7 +1113,7 @@ import Foundation
 
     /// Notes that the owner took back are gone, with everything that may repeat them.
     @discardableResult private func forget() -> Bool {
-        guard noted, memory?.allowsNotes != true else { return false }
+        guard noted, memory?.enabled != true else { return false }
         noted = false
         brain?.end()
         brain = nil
@@ -1191,7 +1142,7 @@ import Foundation
         request.setValue("NiuDive", forHTTPHeaderField: "X-Title")
         request.networkServiceType = .responsiveData
         request.httpBody = try JSONSerialization.data(withJSONObject: setup.body(messages, hands: hands, folds: capture?.pose?.folds == true,
-                                                                              tools: brain == nil ? [] : TaskBrain.tools, manual: brain == nil ? "" : TaskBrain.manual))
+                                                                              tools: brain == nil ? [] : TaskBrain.tools, manual: brain?.manual ?? ""))
         let looked = seen, started = now, sent = request
         return AsyncThrowingStream { feed in
             var chosen = false
@@ -1237,7 +1188,7 @@ import Foundation
     /// The same on this phone. One step at a time: it costs seconds, and the
     /// next one needs the new screen anyway. It thinks first only when a quick
     /// answer looks wrong, because that takes three times as long.
-    private func askHere(watch: Bool, hint: String? = nil) -> AsyncThrowingStream<Piece, Error> {
+    private func askHere(watch: Bool) -> AsyncThrowingStream<Piece, Error> {
         let looked = seen, started = now
         choice = nil
         return AsyncThrowingStream { feed in
@@ -1259,7 +1210,7 @@ import Foundation
                     @MainActor func read(_ thinking: Bool) async throws -> MindStep? {
                         let awake = here.awake, asked = self.now
                         self.think(slowly: thinking)
-                        let prompt = self.trail.words + (hint.map { "\n" + $0 } ?? "")
+                        let prompt = self.trail.words
                         let answer = try await here.ask(shown.image, prompt, thinking: thinking)
                         if awake { self.spans[thinking]?.append(self.now - asked) }
                         self.note("model \(number): \(answer.note) · \(MindLog.vitals())\n\(MindLog.brief(answer.text))")
@@ -1267,7 +1218,7 @@ import Foundation
                     }
                     // The steps so far are in the log already.
                     if logged != trail.request { logged = trail.request; note("asking \(number): \(trail.words)") } else if watch { note("asking \(number)\(trail.stands ? ", nothing changed" : "")") }
-                    let byName = here.thinks || hint != nil ? nil : try await named(here, shown.image, number)
+                    let byName = here.thinks ? nil : try await named(here, shown.image, number)
                     var step = byName
                     if step == nil { step = try await read(here.thinks) }
                     if byName == nil, !here.thinks, let why = trail.doubts(step), !(step?.kind == "status" && nearly) {

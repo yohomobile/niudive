@@ -49,8 +49,8 @@ struct TaskBoard: Equatable {
 }
 
 /// Memory for the model that runs the phone, only when the owner turned that
-/// on. It gets at most five short notes a request, without health, money or
-/// contact details, and none of them stay in the conversation afterwards. The
+/// on. It has the same digest as Skydive from the start, and may search for up
+/// to five more short notes a request, which don't stay in the conversation. The
 /// owner's own details it can only name; this phone puts them in.
 @MainActor final class TaskBrain {
     static let share = 5
@@ -59,38 +59,20 @@ struct TaskBoard: Equatable {
     private var left = TaskBrain.share
     /// What a search returned, by the step that asked. History holds only the step.
     private var lent = [String: String]()
-    private var first: Task<String?, Never>?
-    private var opening: String?
-    var allowed: Bool { memory.allowsNotes }
+    var allowed: Bool { memory.enabled }
 
     init(memory: MemoConversation, board: TaskBoard = TaskBoard()) { self.memory = memory; self.board = board }
 
-    /// Looks up at once what the request itself points to, so that the first
-    /// picture can carry it and no step is spent on asking.
     func begin(_ words: String) {
         end()
         board.hear(words)
-        guard let query = memory.topic(words) else { return }
-        first = Task { [weak self] in
-            guard let self else { return nil }
-            let found = await search(query)
-            guard !Task.isCancelled else { return nil }
-            opening = found
-            return found
-        }
-    }
-    /// The first picture is worth a short wait. Anything slower goes with the next.
-    func ready(within seconds: Double = 0.35) async {
-        guard first != nil, opening == nil else { return }
-        let clock = ContinuousClock(), limit = clock.now + .seconds(seconds)
-        while opening == nil, first != nil, clock.now < limit, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(10)) }
     }
     func end() {
-        first?.cancel(); first = nil
-        opening = nil
         lent = [:]
         left = Self.share
     }
+    /// Goes before the conversation, so a service can keep it ready between steps.
+    var manual: String { allowed ? Self.guide + (memory.digest?.words(saves: false, typing: "type_text") ?? "") : "" }
     private func search(_ query: String) async -> String {
         guard left > 0 else { return "No more notes for this request. Go on with what you have, or ask the owner." }
         guard let notes = await memory.notes(query, limit: left), !Task.isCancelled else { return "The notes can’t be reached now." }
@@ -103,12 +85,7 @@ struct TaskBoard: Equatable {
     /// Goes with every picture.
     func words(holding: Bool) -> String {
         guard allowed else { return "" }
-        var parts = [board.words(holding: holding)]
-        if let opening { parts.append(opening) }
-        if let names = memory.card?.names, !names.isEmpty {
-            parts.append("Details of the owner that you can type without seeing them: " + names.map { "{{\($0)}}" }.joined(separator: " "))
-        }
-        return parts.filter { !$0.isEmpty }.joined(separator: "\n")
+        return board.words(holding: holding)
     }
     /// The history with this request's notes back in their places.
     func lend(_ history: [[String: Any]]) -> [[String: Any]] {
@@ -125,9 +102,6 @@ struct TaskBoard: Equatable {
         guard let body = (try? JSONSerialization.jsonObject(with: Data(arguments.utf8))) as? [String: Any] else { return (false, "The arguments weren't valid.") }
         if name == "task_update" { return board.update(body) ? (true, "Noted.") : (false, "Say what the goal is.") }
         guard let query = body["query"] as? String, !query.isEmpty else { return (false, "There was no query.") }
-        // One after the other, so that both count.
-        _ = await first?.value
-        guard !Task.isCancelled else { return (false, "The request changed.") }
         lent[id] = await search(query)
         return (true, "The notes were shown during that request and are gone now. Search again if you need them.")
     }
@@ -161,9 +135,15 @@ struct TaskBoard: Equatable {
         }
     }
 
-    static let manual = """
+    /// What the owner hears. The model only wrote the name of a detail.
+    func answer(_ text: String) -> String {
+        guard allowed, MemoDetails.named(text), let card = memory.card else { return text }
+        return card.told(text, board.asked.last ?? "")
+    }
 
-        You remember this owner through memory_search. When a request leans on something you don't know, such as "the hotel from last time" or "the usual", search before you ask, and search once for everything. If it finds nothing, say so and never invent it. When notes disagree, use the newest and say which.
+    static let guide = """
+
+        You remember this owner. When a request leans on something that isn't in the notes you have, such as "the hotel from last time" or "the usual", search before you ask, and search once for everything. If it finds nothing, say so and never invent it. When notes disagree, use the newest and say which.
         For a task with several steps, call task_update together with your first step, and again when the goal, a choice or a fact that you found changes. Add it to an answer that has other steps, never on its own. When the owner corrects you ("make it Sunday"), change only that and go on from where you are.
         To type the owner's own name, email, phone or address, put its {{name}} into type_text exactly as listed. Never type a placeholder that isn't listed, and never into a page that only asks for it in passing.
         """

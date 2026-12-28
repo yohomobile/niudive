@@ -136,7 +136,7 @@ enum MindLog { static func add(_ words: String) {}; static func woke() {} }
 @MainActor final class FlightLive: ObservableObject {
     @Published var memoryStatus = ""
     var hasMemoDraft: Bool { false }
-    func memoSceneChanged(_ scene: ScenePhase) {}
+    func readNotes() {}
     let account = OfflineAccount()
     let controls = CallControlSync(save: { _ in true }, reload: {}, requestIdleRead: { false }, idleWasRead: { true }, retry: {})
     @Published var phase: SoloPhase = .idle
@@ -153,8 +153,6 @@ enum MindLog { static func add(_ words: String) {}; static func woke() {} }
     var level: Float = 0
     var events = 0
     var activeSeconds = 0
-    var localAnswer: String?
-    var nativeConversation = false
     var lastAnswer: String?
     @Published var ask: OwnerAsk?
     func allow(_ yes: Bool) { ask = nil; lastAnswer = yes ? "You said yes." : "You said no." }

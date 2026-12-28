@@ -6,8 +6,7 @@ enum MemoPersonal {
     static let seat = "travel.seat", coffee = "food.coffee"
 
     enum Command {
-        case save(MemoPersonalEdit), forget(String, String), confirm(Bool), cancel, explain
-        case chooseSeat(String?), resume(String), history(String)
+        case save(MemoPersonalEdit), forget(String, String), confirm(Bool), cancel
     }
 
     static func parse(_ utterance: String) -> Command? {
@@ -23,7 +22,6 @@ enum MemoPersonal {
         case "确认保存", "確認保存", "confirm save": return .confirm(false)
         case "确认忘记", "確認忘記", "confirm forget": return .confirm(true)
         case "取消保存", "取消忘记", "别记了", "cancel save", "cancel forget": return .cancel
-        case "为什么这么选", "你怎么知道的", "为什么这么选的", "why that choice", "how do you know": return .explain
         default: break
         }
         guard !["打开", "打開", "搜索网页", "启动", "open ", "launch ", "tap "].contains(where: text.hasPrefix) else { return nil }
@@ -32,31 +30,14 @@ enum MemoPersonal {
         let aisle = text.contains("过道") || text.contains("走道") || text.contains("過道") || text.contains("aisle")
         let flight = window || aisle || text.contains("座位") || text.contains("机票") || text.contains("座偏好") || text.contains("seat")
         let drink = text.contains("咖啡") || text.contains("拿铁") || text.contains("coffee") || text.contains("latte")
-        let forget = ["忘掉", "忘记我的", "忘記我的", "删除我的", "刪除我的", "forget my "].first(where: text.hasPrefix)
+        let forget = ["忘掉我的", "忘记我的", "忘記我的", "删除我的", "刪除我的", "forget my "].first(where: text.hasPrefix)
         if let forget {
-            guard !MemoVoiceIntent.uncertain(words) else { return .cancel }
+            // "删除我的照片" is work for the phone, and so is anything longer.
+            guard !MemoVoiceIntent.uncertain(words), let key = noteKey(String(text.dropFirst(forget.count))),
+                  !forget.hasPrefix("删") && !forget.hasPrefix("刪") || ["记忆", "記憶", "偏好"].contains(where: text.contains) else { return nil }
             if flight && !drink { return .forget("preference", seat) }
             if drink && !flight { return .forget("preference", coffee) }
-            let subject = String(text.dropFirst(forget.count))
-            if !forget.hasPrefix("删"), !forget.hasPrefix("刪"), let key = noteKey(subject) {
-                return .forget("note", key)
-            }
-            return .forget("", "")
-        }
-        if ["帮我挑座位","帮我挑一个座位","帮我选座位","帮我选个座位","帮我选座","按我的习惯选座","pick my seat","choose my seat","choose a seat for me"].contains(text) {
-            return .chooseSeat(nil)
-        }
-        if text.range(of: #"^(?:这次|這次|本次|这一次|这回)(?:就|我)?(?:坐|选|要|想坐|改成|改|换成)?(?:靠)?(?:窗|过道|走道|過道)(?:的座位|吧)?$|^(?:window|aisle)(?: seat)? this time$"#, options: .regularExpression) != nil, window != aisle {
-            return .chooseSeat(window ? "window" : "aisle")
-        }
-        if ["继续","接着","接續","resume ","continue ","pick up "].contains(where: text.hasPrefix),
-           ["项目","任务","进度","工作","上次","昨天","计划","承诺","project","task","yesterday","last time","where we left off"].contains(where: text.contains) {
-            return .resume(text)
-        }
-        if ["上周","本周","这周","去年","上个月","最近","过去一年","今年","last week","this week","last year","last month","past year"].contains(where: text.contains),
-           ["项目","承诺","进度","工作","忙什么","任务","决定","project","commitment","task","decision"].contains(where: text.contains),
-           case .lookup = MemoVoiceIntent.route(words) {
-            return .history(text)
+            return .forget("note", key)
         }
         let explicit = ["记住","请记住","帮我记住","更新","记录","记一下","保存","以后","remember ","save ","update ","from now on ",
                         "記住","請記住","幫我記住","記一下","please remember "].contains(where: text.hasPrefix)
@@ -116,29 +97,5 @@ enum MemoPersonal {
         if ["已取消","取消了","cancelled","canceled"].contains(s) { return "cancelled" }
         if ["已完成","已经完成","完成了","done","completed"].contains(s) { return "done" }
         return "open"
-    }
-
-    static func filter(_ words: String, query: String, at now: Date = Date(), calendar: Calendar = .current) -> MemoSearchFilter {
-        let s = words.lowercased()
-        var f = MemoSearchFilter(focus: MemoVoiceIntent.focus(query))
-        let unit: Calendar.Component
-        let offset: Int
-        if s.contains("上周") || s.contains("上星期") || s.contains("last week") { unit = .weekOfYear; offset = -1 }
-        else if s.contains("这周") || s.contains("本周") || s.contains("this week") { unit = .weekOfYear; offset = 0 }
-        else if s.contains("上个月") || s.contains("上月") || s.contains("last month") { unit = .month; offset = -1 }
-        else if s.contains("去年") || s.contains("last year") { unit = .year; offset = -1 }
-        else if s.contains("今年") || s.contains("this year") { unit = .year; offset = 0 }
-        else if s.contains("昨天") || s.contains("yesterday") { unit = .day; offset = -1 }
-        else if s.contains("过去一年") || s.contains("past year") {
-            f.from = calendar.date(byAdding: .year, value: -1, to: now).map { ISO8601DateFormatter().string(from: $0) }
-            return f
-        } else { return f }
-        if let date = calendar.date(byAdding: unit, value: offset, to: now),
-           let interval = calendar.dateInterval(of: unit, for: date) {
-            let formatter = ISO8601DateFormatter()
-            f.from = formatter.string(from: interval.start)
-            f.to = formatter.string(from: interval.end)
-        }
-        return f
     }
 }

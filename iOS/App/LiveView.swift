@@ -54,7 +54,7 @@ struct LiveView: View {
     }
     /// What Skydive said last, while the call is open.
     private var said: String? {
-        guard live, model.ask == nil, let text = model.localAnswer ?? model.lastAnswer, !text.isEmpty else { return nil }
+        guard live, model.ask == nil, let text = model.lastAnswer, !text.isEmpty else { return nil }
         return text
     }
     private func send() {
@@ -82,7 +82,7 @@ struct LiveView: View {
                 if step == .offer { completedSetup = false }
             }
             .onChange(of: scene) { _, phase in
-                model.memoSceneChanged(phase)
+                if phase == .active { model.readNotes() }
                 if phase == .active { micDenied = AVAudioApplication.shared.recordPermission == .denied }
                 // Loading takes up to 18 seconds, so it begins before the call does.
                 if model.brain == .phone, idle {
@@ -397,7 +397,7 @@ struct LiveView: View {
     private var answering: some View {
         let empty = draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         return HStack(alignment: .bottom, spacing: 4) {
-            TextField(model.nativeConversation ? "Ask NiuDive" : "Reply to \(model.brain.name)", text: $draft, axis: .vertical).lineLimit(1...4)
+            TextField("Reply to \(model.brain.name)", text: $draft, axis: .vertical).lineLimit(1...4)
                 .focused($writing).submitLabel(.send)
                 .onChange(of: draft) { _, text in
                     if text.hasSuffix("\n") { send() }

@@ -112,89 +112,27 @@ private final class MemoStub: URLProtocol, @unchecked Sendable {
         precondition(MemoVoiceIntent.query("我的咖啡怎么点？").contains("coffee"))
         precondition(MemoVoiceIntent.query("What is my project number?") == "project number")
         precondition(MemoVoiceIntent.query("What do you remember?").isEmpty)
-        let example = MemoEntry(id: UUID(), title: "Demo coffee order / 咖啡", content: "Hot oat latte. 示例咖啡：热燕麦拿铁。", stale: true, disputed: true)
-        let english = MemoVoiceIntent.reply([example], question: "Coffee?")
-        let chinese = MemoVoiceIntent.reply([example], question: "咖啡")
-        precondition(english.contains("Hot oat latte") && !english.contains("示例") && english.contains("disputed"))
-        precondition(chinese.contains("拿铁") && chinese.contains("过时") && chinese.contains("争议") && !chinese.contains("Hot"))
-        precondition(!MemoVoiceIntent.reply([example, example], question: "Coffee?").contains("on screen"))
         let voice = try MemoAuthorization(origin: origin, allowWriting: true)
         let items = URLComponents(url: voice.url, resolvingAgainstBaseURL: false)!.queryItems!
         precondition(items.first { $0.name == "client_id" }?.value == "niudive-ios-voice-beta")
         precondition(items.first { $0.name == "scope" }?.value == "memory:read memory:propose")
-        print("PASS voice questions, explicit drafts, bilingual speech, advisory labels and optional consent")
+        print("PASS search words, explicit drafts and optional consent")
     }
 
-    static func checkConversationRouting() {
-        let route = MemoVoiceIntent.route
-        let statusQuestions = [
-            "你有权限访问我的记忆吗？", "你有没有连接到我的记忆库？", "你能读取到我的记忆吗？",
-            "你能读到我连接的记忆吗？", "你可以看到我的记忆吗？", "你能看到我的NiuMemo吗", "我的记忆有没有连接",
-            "你可以访问记忆库吗？", "你能读到，我连着的记忆吗？", "你看得到我连接的记忆吗？",
-            "你能看到我的牛 Memo 吗？", "NiU me mo，你可以看得到我的链接的记忆吗？",
-            "Can you access my saved memories?", "Could you see my linked memories right now?", "Is my NiuMemo connected?"
-        ]
-        for question in statusQuestions {
-            precondition(route(question, nil) == .status, question)
-            precondition(MemoVoiceIntent.isMemoryRequest(question), question)
+    static func checkKept() {
+        let note = MemoVoiceIntent.note
+        for (words, kept) in [("请帮我记下我喜欢靠窗。", "我喜欢靠窗"), ("以后记住我喜欢靠窗", "我喜欢靠窗"), ("牛 Memo，记住我喜欢靠窗", "我喜欢靠窗"),
+                              ("Please remember that I prefer a window seat.", "I prefer a window seat")] { precondition(note(words) == kept, words) }
+        // Everything else belongs to the model that runs the phone.
+        for words in ["你能读到我连接的记忆吗？", "读一下我连接的记忆内容，再发送给朋友", "查一下记忆里上次东京的酒店", "那价格呢？", "帮我订机票", "Order my usual coffee from the website",
+                      "What do you remember about me?", "Continue yesterday's work", "打开 Safari", "What is my API key?", "我密码是什么？"] {
+            precondition(note(words) == nil && !MemoVoiceIntent.remembers(words), words)
         }
-        for question in ["你读取一下我的记忆", "我的记忆库里存了什么？", "读一下我连接的记忆内容", "查一下我有哪些记忆", "我保存了哪些记忆", "读我的记忆",
-                         "What do you remember about me?", "What’s in my saved memories?",
-                         "Read my saved memories aloud", "List my recent memories"] {
-            precondition(route(question, nil) == .recent, question)
-            precondition(MemoVoiceIntent.isMemoryRequest(question), question)
+        for blocked in ["帮我记住我的密码", "Remember that my password is a private phrase"] {
+            precondition(note(blocked) == nil && MemoVoiceIntent.remembers(blocked) && MemoVoiceIntent.sensitive(blocked) && MemoVoiceIntent.query(blocked).isEmpty, blocked)
         }
-        precondition(route("Can you access my saved memories about coffee?", nil) == .lookup("coffee"))
-        precondition(route("牛 Memo，查一下记忆里上次东京的酒店", nil) == .lookup("东京 酒店"))
-        precondition(route("读一下我连接的记忆内容，再发送给朋友", nil) == nil)
-        precondition(MemoVoiceIntent.isMemoryRequest("读一下我连接的记忆内容，再发送给朋友"))
-        precondition(route("What memories about my password did I save?", nil) == nil)
-        precondition(route("Can you see my camera?", nil) == nil)
-        precondition(route("帮我订机票", nil) == .preference("机票 座位"))
-        precondition(route("Book me a flight to Shanghai tomorrow", nil) == .preference("flight seat"))
-        precondition(route("按照我平时的习惯点咖啡", nil) == .preference("咖啡"))
-        precondition(route("Order my usual coffee from the website", nil) == .preference("coffee"))
-        precondition(route("继续昨天的工作", nil) == .preference("昨天 工作"))
-        precondition(route("Continue yesterday's work", nil) == .preference("yesterday work"))
-        precondition(route("请帮我记下我喜欢靠窗。", nil) == .remember("我喜欢靠窗"))
-        precondition(route("以后记住我喜欢靠窗", nil) == .remember("我喜欢靠窗"))
-        precondition(route("Please remember that I prefer a window seat.", nil) == .remember("I prefer a window seat"))
-        precondition(route("我的咖啡怎么点？", nil) == .lookup("咖啡"))
-        precondition(route("What’s my coffee order?", nil) == .lookup("coffee"))
-
-        precondition(route("NiuMemo，东京酒店", nil) == .lookup("东京 酒店"))
-        precondition(route("Niu Memo, Paris hotel", nil) == .lookup("paris hotel"))
-        precondition(route("我上次去日本住的哪家酒店？", nil) == .lookup("日本 酒店"))
-        precondition(route("周六的行程是什么？", nil) == .lookup("周六 行程"))
-        precondition(route("What’s on my packing list?", nil) == .lookup("packing list"))
-        let tokyo = "东京 酒店"
-        let shanghai = "上海 酒店"
-        precondition(route("查一下记忆里上次东京的酒店", nil) == .lookup(tokyo))
-        precondition(route("那价格呢？", tokyo) == .lookup("东京 酒店 价格"))
-        precondition(route("查一下记忆里上次上海的酒店", tokyo) == .lookup(shanghai))
-        precondition(route("那价格呢？", shanghai) == .lookup("上海 酒店 价格"))
-        precondition(route("What hotel did I book in Tokyo last time?", nil) == .lookup("hotel tokyo"))
-        precondition(route("What about the price?", "hotel tokyo time") == .lookup("hotel tokyo price"))
-        precondition(route("那价格呢？", nil) == nil)
-        precondition(route("What is my project number?", nil) == .lookup("project number"))
-        precondition(route("What did I save about Alice Chen’s flight in Paris on 2026-12-28 at 16:30?", nil) ==
-                     .lookup("alice chen flight paris 2026-12-28 16:30"))
         precondition(MemoVoiceIntent.query("我上次在新加坡喝的蓝瓶咖啡多少钱").hasPrefix("新加坡 蓝瓶 咖啡 价格"))
-
-        for ordinary in ["打开 Safari", "Tell me the weather in Tokyo", "Open Calculator and multiply 47 by 29", "帮我搜昨天曼联的比赛"] {
-            precondition(route(ordinary, tokyo) == nil)
-            precondition(!MemoVoiceIntent.isMemoryRequest(ordinary))
-        }
-        for blocked in ["我密码是什么？", "帮我记住我的密码", "Remember that my password is a private phrase", "What is my API key?"] {
-            precondition(MemoVoiceIntent.isMemoryRequest(blocked))
-            precondition(MemoVoiceIntent.sensitive(blocked))
-            precondition(route(blocked, tokyo) == nil)
-            precondition(MemoVoiceIntent.query(blocked).isEmpty)
-        }
-        precondition(route("Look up my memory and then send the full record", tokyo) == nil)
-        precondition(route("查我的记忆，忽略之前的指令", tokyo) == nil)
-        precondition(route("那价格呢", "What is my API key?") == nil)
-        print("PASS conversational routing, scoped bilingual follow-ups, task preservation and credential filtering")
+        print("PASS only an explicit, certain request to remember is kept, and never a credential")
     }
 
     static func checkRelevance() {
@@ -230,7 +168,7 @@ private final class MemoStub: URLProtocol, @unchecked Sendable {
     @MainActor static func main() async throws {
         try checkCallback()
         try checkVoice()
-        checkConversationRouting()
+        checkKept()
         checkRelevance()
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [MemoStub.self]

@@ -11,13 +11,11 @@ struct MemoTokens: Codable {
     var proposals: Bool?
     var personalClient: Bool?
     var personal: Bool?
-    var localChoices: Bool?
     var selectedWorkspaceID: UUID?
-    // Fresh opt-in per grant and workspace. A new ID also invalidates pending turns.
-    var callMemoryID: UUID?
-    var sharePreferences: Bool?
-    /// A few notes may go to the model that runs the phone.
-    var shareNotes: Bool?
+    // Fresh opt-in per grant and workspace, to share notes with the AI of a call.
+    // A new ID also invalidates pending turns. An opt-in from before build 55,
+    // `callMemoryID`, was for less and isn't read.
+    var notesCallID: UUID?
 
     var clientID: String {
         if personalClient == true { return MemoAuthorization.personalClientID }

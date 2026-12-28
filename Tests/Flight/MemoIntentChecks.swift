@@ -86,52 +86,23 @@ private final class RecallFixture: URLProtocol, @unchecked Sendable {
     private typealias Intent = MemoVoiceIntent
 
     static func main() async throws {
-        for text in ["NiuMemo", "Niu Memo，能读到吗？", "牛米莫连接好了吗？",
-                     "你能讀到我連接的牛memo裡面的記憶嗎？", "你能读取到我的长期记忆吗",
-                     "你现在可以读到我连接的记忆内容吗？", "Is my New Memo connected?",
-                     "这次会话有 NiuMemo MCP 工具吗？", "你有 Niu Memo MCP 工具吗？", "Do you have the NiuMemo MCP tool?"] {
-            precondition(Intent.route(text) == .status, text)
+        for (words, note) in [("记住我的狗叫大米", "我的狗叫大米"), ("NiuMemo，记一下周五去公园", "周五去公园"), ("Please remember that my tea is plain", "my tea is plain")] {
+            precondition(Intent.remembers(words) && Intent.note(words) == note, words)
         }
-        for text in ["给我看看我都有些什么记忆", "读一下所有的记忆", "可以帮我念一下牛米莫里面存的全部记忆吗",
-                     "Niu Memo 里有什么？", "Niu Memo 的记忆有哪些？", "我的 NiuMemo 里面有什么记忆？",
-                     "读取我连接的NiuMemo记忆库", "你能读一下我记忆里面的所有内容吗",
-                     "Show me the memories I have in NiuMemo", "What have I saved in Niu Memo?"] {
-            precondition(Intent.route(text) == .recent, text)
-        }
-        precondition(Intent.route("我最近在忙什么？") == .lookup("工作"))
-        precondition(Intent.route("这周我都在跟进哪些项目？") == .lookup("项目"))
-        precondition(Intent.route("提醒我上周承诺的事情") == .lookup("承诺"))
-        precondition(Intent.route("我之前告诉过你我的猫叫什么？") == .lookup("猫"))
-        precondition(Intent.route("我最喜欢喝什么咖啡") == .lookup("咖啡"))
-        precondition(Intent.route("帮我像上次一样订酒店") == .preference("酒店"))
-        // The place decides which hotel is meant, so it must reach the search.
-        for words in ["帮我看看上次去东京住的酒店，下周六还有没有房", "帮我订上次东京那家酒店，下周六"] {
-            guard case .preference(let query)? = Intent.route(words) else { preconditionFailure(words) }
-            precondition(query.contains("酒店") && query.contains("东京") && MemoPersonal.filter(words, query: query).focus.contains("tokyo"), query)
-        }
-        precondition(Intent.route("继续上个月的蓝鲸项目") == .preference("蓝鲸 项目"))
-        precondition(Intent.route("总结我对蓝鲸项目过去一年的所有承诺") == .lookup("蓝鲸 项目 承诺"))
+        for words in ["记住我的狗可能叫大米", "记住我喜欢靠窗然后打开微信", "Remember my dog's name?"] { precondition(Intent.remembers(words) && Intent.note(words) == nil, words) }
+        for words in ["打开备忘录", "你还记得我的狗叫什么吗", "记住了吗", "继续上个月的蓝鲸项目", "NiuMemo 里有什么？"] { precondition(!Intent.remembers(words), words) }
         precondition(Intent.focus("蓝鲸 项目 承诺") == ["蓝鲸"])
         precondition(Intent.focus("昨天 项目").isEmpty && Intent.focus("项目 承诺").isEmpty)
         precondition(Intent.focus("我上次的API key").isEmpty)
         precondition(Intent.sensitive("我的API key是什么"))
         precondition(Intent.sensitive(String(repeating: "读", count: 281)))
         precondition(Intent.query("NiuMemo，请读我保存的密码").isEmpty)
-        for text in ["打开蓝鲸项目进度", "打开相册里的回忆", "帮我搜昨天曼联的比赛", "Open the notes app",
-                     "What is a project?", "你在忙什么？", "你最近在忙什么？", "这是什么项目？"] {
-            precondition(Intent.route(text) == nil && !Intent.isMemoryRequest(text), text)
-        }
-
         let note = MemoEntry(id: UUID(), title: "报销", content: RecallFixture.longBody, stale: false, disputed: false)
         let unsafe = MemoEntry(id: UUID(), title: "Hidden", content: note.content + "\nmy password", stale: false, disputed: false)
-        let unknown = MemoEntry(id: UUID(), title: "项目", content: "操作", stale: false, disputed: false, state: "unknown")
         precondition(Intent.safeForPlayback(note) && !Intent.safeForPlayback(unsafe))
         // A secret hides itself, not the rest of the page it is on.
         let secret = MemoEntry(id: UUID(), title: "Hidden", content: "my password is fixture-word-1", stale: false, disputed: false)
         precondition(Intent.recentTitles([unsafe, note]) == ["Hidden", "报销"] && Intent.recentTitles([secret, note]) == ["报销"])
-        precondition(!Intent.reply([unsafe], question: "报销").contains("password"))
-        precondition(!Intent.reply([secret], question: "Hidden").contains("fixture-word-1"))
-        precondition(Intent.reply([unknown], question: "什么项目").contains("未知"))
 
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [RecallFixture.self]
@@ -141,31 +112,8 @@ private final class RecallFixture: URLProtocol, @unchecked Sendable {
         }
         _ = try client.loadCallSetting()
         try client.selectWorkspace(RecallFixture.space)
-        try client.setCallMemory(true, in: RecallFixture.space)
-        let conversation = MemoConversation(client: client)
-        let answer = await conversation.respond(to: "查一下记忆里的东京酒店价格")
-        precondition(answer?.speech.contains("418.50") == true && answer?.speech.contains("239") == false)
-        precondition(answer?.continueTask == false && conversation.status == .matched(1))
         let fromHome = try await client.recall("东京 酒店 价格", in: RecallFixture.space, voice: MemoSearchFilter())
         precondition(fromHome.count == 1 && fromHome.first?.title == "四月出差报销")
-        print("PASS NiuMemo speech variants, status, scoped recall before paging, long notes and privacy")
-
-        // A loose offline regression ceiling allows for parallel make jobs.
-        // This is local planning only, excluding audio, network and playback.
-        let commands = ["打开计算器算一下四十七乘以二十九", "去 Safari 看一下今天东京的天气", "把媒体音量调小一点",
-                        "Open Calculator and multiply 47 by 29.", "Show me today's weather in Tokyo.", "Turn the media volume down a little."]
-        var samples: [UInt64] = []
-        for i in 0..<110 {
-            for command in commands {
-                let start = DispatchTime.now().uptimeNanoseconds
-                let planned = conversation.plan(command)
-                let elapsed = DispatchTime.now().uptimeNanoseconds - start
-                precondition(planned == nil, command)
-                if i >= 10 { samples.append(elapsed) }
-            }
-        }
-        let p95 = samples.sorted()[samples.count * 95 / 100 - 1]
-        precondition(p95 < 3_000_000, "Unexpected slow ordinary command routing")
-        print("PASS offline ordinary planning P95 \(Double(p95) / 1_000_000) ms over \(samples.count) samples")
+        print("PASS what counts as a note to keep, scoped search before paging, long notes and privacy")
     }
 }

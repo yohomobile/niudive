@@ -35,7 +35,6 @@ import NaturalLanguage
     }
     @discardableResult func begin(systemSpeech: Bool) -> Bool {
         if self.systemSpeech != systemSpeech {
-            if readingMemory { stop() }
             self.systemSpeech = systemSpeech
         }
         playbackFailed = false
@@ -44,15 +43,7 @@ import NaturalLanguage
     }
     private var now: Double { ProcessInfo.processInfo.systemUptime }
     /// An answer is being read out. Never longer than any voice needs.
-    private var memorySpeech: UUID?
-    /// A private buffer keeps the microphone muted until it has actually
-    /// played, including any latency on the selected output route.
-    private var privateBuffer: UUID?
-    var readingMemory: Bool { memorySpeech != nil }
-    /// Nothing the owner says is heard now, not even "stop".
-    var deaf: Bool { readingMemory && !listens }
-    private var listens = false
-    var talking: Bool { readingMemory || !voiced.isEmpty }
+    var talking: Bool { !voiced.isEmpty }
     private var speaking: Bool { synthesizer.isSpeaking || now < until }
     /// Nothing leaks back into the microphone from these.
     private static var inEar: Bool {
@@ -61,8 +52,8 @@ import NaturalLanguage
     }
 
     /// Called when playback becomes available and again after interruptions.
-    func prepare(forMemory: Bool = false) {
-        guard !systemSpeech, !playbackFailed, SpeechChoice.aloud || forMemory,
+    func prepare() {
+        guard !systemSpeech, !playbackFailed, SpeechChoice.aloud,
               engine?.isRunning != true || player?.isPlaying != true else { return }
         // A stopped engine can restart and still play nothing. Use a new one.
         engine?.stop()
@@ -81,7 +72,7 @@ import NaturalLanguage
         }
         self.engine = engine
         self.player = player
-        if !forMemory { BetterVoice.shared.warm() }
+        BetterVoice.shared.warm()
     }
     /// The call is over.
     func finish() {
@@ -92,8 +83,8 @@ import NaturalLanguage
         playbackFailed = false
     }
 
-    func say(_ text: String, forceMute: Bool = false) {
-        guard !readingMemory, SpeechChoice.aloud else { return }
+    func say(_ text: String) {
+        guard SpeechChoice.aloud else { return }
         prepare()
         // An answer that grew carries on. A new one replaces the old.
         let more = speaking && !voiced.isEmpty && text.hasPrefix(voiced)
@@ -102,7 +93,7 @@ import NaturalLanguage
         turn?.cancel()
         if !more { hush() }
         // A system-managed voice may be using a different output route.
-        let inEar = canPlayPack && Self.inEar, open = !forceMute && (inEar || SpeechChoice.open)
+        let inEar = canPlayPack && Self.inEar, open = inEar || SpeechChoice.open
         microphone.speaking(muted: !open)
         // Asked, not told, when it ends. A missed callback would leave
         // Skydive deaf for the rest of the call.
@@ -126,45 +117,7 @@ import NaturalLanguage
         }
     }
 
-    /// Owner opted in separately. Keep the whole answer off both the call
-    /// microphone and the normal reply / notification / reporting paths.
-    func sayMemory(_ line: String) async {
-        guard !Task.isCancelled, !line.isEmpty else { return }
-        turn?.cancel()
-        turn = nil
-        hush()
-        let id = UUID()
-        memorySpeech = id
-        let language = Self.language(of: line)
-        if language == "zh", BetterVoice.shared.reads(language) { prepare(forMemory: true) }
-        // In the owner's ear it can't come back through the microphone, so a
-        // stop can be heard. A loudspeaker would be taken for the owner.
-        listens = canPlayPack && Self.inEar
-        microphone.speaking(muted: !listens)
-        defer { if memorySpeech == id { stop() } }
-
-        // Call memory has separate playback consent. Only the offline
-        // Mandarin pack receives private text. Other languages use iOS.
-        var sounds: [[Float]]?
-        if language == "zh", canPlayPack {
-            sounds = await BetterVoice.shared.sounds(for: line, language: language)
-        }
-        guard memorySpeech == id, !Task.isCancelled else { return }
-        let packed = playOrSpeak(line, language: language, sounds: sounds, privateID: id)
-        let start = now, limit = packed ? until + 3 : start + 5 + Double(line.count) * 0.5
-        while memorySpeech == id, now < limit {
-            if packed {
-                guard privateBuffer == id else { break }
-            } else if now >= start + 0.6 && !synthesizer.isSpeaking { break }
-            do { try await Task.sleep(for: .milliseconds(60)) } catch { return }
-        }
-        guard memorySpeech == id else { return }
-        if privateBuffer != nil || synthesizer.isSpeaking { hush() }
-        try? await Task.sleep(for: .milliseconds(300))
-    }
-
     func stop() {
-        memorySpeech = nil
         turn?.cancel()
         turn = nil
         hush()
@@ -172,8 +125,7 @@ import NaturalLanguage
     }
     private func hush() {
         voiced = ""
-        if privateBuffer != nil || now < until {
-            privateBuffer = nil
+        if now < until {
             until = 0
             player?.stop()
             try? player?.playAudio()
@@ -187,8 +139,8 @@ import NaturalLanguage
     }
     /// Enqueue a complete reply or use iOS for the whole utterance. A
     /// missing audio buffer must never silently drop part of an answer.
-    private func playOrSpeak(_ text: String, language: String, sounds: [[Float]]?, privateID: UUID? = nil) -> Bool {
-        let packed = schedule(sounds, privateID: privateID)
+    private func playOrSpeak(_ text: String, language: String, sounds: [[Float]]?) -> Bool {
+        let packed = schedule(sounds)
         if language == "zh" {
             let fallback: BetterVoice.MandarinFallback?
             if packed { fallback = nil }
@@ -205,10 +157,6 @@ import NaturalLanguage
                 synthesizer = Self.fresh(systemSpeech: useSystem)
                 synthesizerUsesSystem = useSystem
             }
-            if privateID != nil, useSystem {
-                listens = false
-                microphone.speaking(muted: true)
-            }
             let utterance = AVSpeechUtterance(string: text)
             utterance.voice = voice(for: language)
             synthesizer.speak(utterance)
@@ -218,7 +166,7 @@ import NaturalLanguage
 
     private var canPlayPack: Bool { !systemSpeech && engine?.isRunning == true && player?.isPlaying == true }
 
-    private func schedule(_ sounds: [[Float]]?, privateID: UUID?) -> Bool {
+    private func schedule(_ sounds: [[Float]]?) -> Bool {
         guard !systemSpeech, engine?.isRunning == true, let player, player.isPlaying,
               let sounds, !sounds.isEmpty else { return false }
         var buffers = [AVAudioPCMBuffer]()
@@ -229,18 +177,8 @@ import NaturalLanguage
             sound.withUnsafeBufferPointer { channel.update(from: $0.baseAddress!, count: sound.count) }
             buffers.append(buffer)
         }
-        for (index, buffer) in buffers.enumerated() {
-            if let privateID, index == buffers.count - 1 {
-                privateBuffer = privateID
-                player.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { [weak self] _ in
-                    Task { @MainActor [weak self] in
-                        guard let self, self.privateBuffer == privateID else { return }
-                        self.privateBuffer = nil
-                    }
-                }
-            } else {
-                player.scheduleBuffer(buffer, completionHandler: nil)
-            }
+        for buffer in buffers {
+            player.scheduleBuffer(buffer, completionHandler: nil)
             until = max(until, now) + Double(buffer.frameLength) / Self.sound.sampleRate
         }
         return true

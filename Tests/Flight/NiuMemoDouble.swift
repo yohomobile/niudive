@@ -71,11 +71,7 @@ enum MemoVoiceIntent {
     private(set) var connected = false
     private(set) var canWrite = false
     private(set) var callWorkspaceID: UUID?
-    private(set) var sharePreferences = false
     private(set) var pendingCallDraft: String?
-    var lastTurnDiagnostic: String?
-    var localChoices = false
-    var shareNotes = false
     var canPersonal = false
     let reviewURL = URL(string: "https://example.test/approvals")
     private var selected: UUID?
@@ -116,7 +112,7 @@ enum MemoVoiceIntent {
         selected = workspace.id
     }
 
-    func setCallMemory(_ enabled: Bool, in workspace: MemoWorkspace, sharePreferences: Bool = false, localChoices: Bool = false, shareNotes: Bool = false) throws {
+    func setCallMemory(_ enabled: Bool, in workspace: MemoWorkspace) throws {
         guard connected, selected == workspace.id else { throw Failure.revoked }
         if enabled {
             if callWorkspaceID == nil, canWrite {
@@ -128,22 +124,17 @@ enum MemoVoiceIntent {
                 }
             }
             callWorkspaceID = workspace.id
-            self.sharePreferences = sharePreferences
-            self.localChoices = localChoices
-            self.shareNotes = shareNotes
         } else { clearCallMemory() }
     }
 
     func discardCallDraft() { pendingCallDraft = nil }
+    func notesForCalls() async -> (count: Int, bytes: Int)? { (1, 120) }
 
     private func clearCallMemory() {
         callWorkspaceID = nil
-        sharePreferences = false
-        shareNotes = false
         discardCallDraft()
     }
 
-    func seatPreview(in workspace: MemoWorkspace) async throws -> String? { "window" }
     func searchPage(_ query: String, in workspace: MemoWorkspace, voice: MemoSearchFilter? = nil, cursor: String? = nil) async throws -> MemoPageResult {
         MemoPageResult(memories: try await search(query, in: workspace))
     }

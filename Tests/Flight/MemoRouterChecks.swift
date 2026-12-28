@@ -20,16 +20,11 @@ struct MemoEntry: Decodable {
 @MainActor final class NiuMemoClient {
     var workspace = MemoWorkspace()
     var callID: UUID? = UUID()
-    var lastResult: (UUID, String)?
-    var lastTurnDiagnostic: String? {
-        guard let callID, lastResult?.0 == callID else { return nil }
-        return lastResult?.1
-    }
+    let shelf = MemoShelf()
     var callWorkspaceID: UUID? { workspace.id }
-    var sharePreferences: Bool
     var pendingCallDraft: String?
     var canWrite = false
-    var canPersonal = false, localChoices = false, shareNotes = false
+    var canPersonal = false
     private(set) var applied = [MemoPersonalEdit]()
     func commitConfirmed(_ change: MemoPersonalEdit, in workspace: MemoWorkspace) async throws -> Bool {
         precondition(canPersonal && workspace.id == self.workspace.id)
@@ -38,20 +33,23 @@ struct MemoEntry: Decodable {
     }
     func searchPage(_ query: String, in workspace: MemoWorkspace, voice: MemoSearchFilter? = nil,
                     cursor: String? = nil) async throws -> MemoPageResult {
-        MemoPageResult(memories: try await search(query, in: workspace, voice: voice))
+        cursors.append(cursor)
+        return MemoPageResult(memories: try await search(query, in: workspace, voice: voice), nextCursor: cursors.count < pages ? "next" : nil)
     }
     var rows: [MemoEntry]
+    var pages = 1
+    private(set) var cursors = [String?]()
     var holdNext = false
     private(set) var searches: [String] = []
     private(set) var pending: CheckedContinuation<[MemoEntry], Never>?
 
-    init(sharePreferences: Bool, rows: [MemoEntry]) {
-        self.sharePreferences = sharePreferences
+    init(rows: [MemoEntry]) {
         self.rows = rows
     }
 
     func loadCallSetting() throws -> UUID? { callID }
-    func restore() async throws -> [MemoWorkspace]? { [workspace] }
+    var member = true
+    func restore() async throws -> [MemoWorkspace]? { member ? [workspace] : [] }
     func propose(title: String, content: String, in workspace: MemoWorkspace, requireSolo: Bool = false) async throws -> MemoProposalReceipt {
         precondition(canWrite && requireSolo && workspace.isSolo == true && workspace.id == callWorkspaceID)
         rows.insert(MemoEntry(title: title, content: content), at: 0)
@@ -88,149 +86,68 @@ enum PhoneMove {
 }
 
 @main @MainActor struct MemoRouterChecks {
-    private static let lookup = "Recall my coffee order"
-    private static let preference = "Order my usual coffee"
     private static let ordinary = "Open Calculator"
-    private static let marker = "offline marker cafe"
-    private static let record = MemoEntry(title: "Coffee order", content: "An oat latte from the offline marker cafe")
 
     static func main() async throws {
-        try await privateRecords()
-        try await partialAndOrdinary()
-        await lookupIsPrivate()
-        await preferences()
-        try await supersededAndRevoked()
+        try await oneBrain()
+        try await saving()
         try await stopping()
-        await withNotes()
-        print("Memo Router offline checks passed: final speech, private recall, allowlisted preference, cancellation and revocation")
+        print("Memo Router offline checks passed: every request goes to the model whole, only an explicit save stays here, and a stop is a stop")
     }
 
-    private static func privateRecords() async throws {
-        let client = NiuMemoClient(sharePreferences: false, rows: [])
-        client.canPersonal = true
-        client.localChoices = true
-        var now = 0.0
-        let call = MemoConversation(client: client, clock: { now })
-        precondition(call.plan("你最近在忙什么") == nil && call.plan("打开最近的工作文档") == nil)
-        _ = await call.respond(to: "记住我喜欢靠窗")
-        precondition(client.applied.isEmpty && call.status == .confirmation)
-        now = 61
-        _ = await call.respond(to: "确认保存")
-        precondition(client.applied.isEmpty)
-        _ = await call.respond(to: "NiuMemo，记住我坐飞机喜欢靠窗")
-        _ = await call.respond(to: "确认保存")
-        _ = await call.respond(to: "确认保存")
-        precondition(client.applied.count == 1 && client.applied.first?.key == "travel.seat")
-        client.rows = [MemoEntry(title: "座位", content: "飞机座位偏好：靠窗", kind: "preference", key: "travel.seat", version: 1)]
-        let normal = await call.respond(to: "帮我选座")
-        let override = await call.respond(to: "这次过道")
-        precondition(normal?.localSeat == "window" && override?.localSeat == "aisle")
-        let next = try await client.seatPreview(in: client.workspace)
-        precondition(next == "window" && client.applied.count == 1)
-        _ = await call.respond(to: "忘掉我的座位偏好")
-        call.cancelTurn(clearTopic: true)
-        _ = await call.respond(to: "确认忘记")
-        precondition(client.applied.count == 1)
-        _ = await call.respond(to: "忘掉我的座位偏好")
-        _ = await call.respond(to: "确认忘记")
-        precondition(client.applied.last?.removing == true && client.applied.last?.replacing?.version == 1)
-        let calendar = Calendar(identifier: .iso8601)
-        let date = ISO8601DateFormatter().date(from: "2026-12-28T13:00:00Z")!
-        var utc = calendar
-        utc.timeZone = TimeZone(secondsFromGMT: 0)!
-        let filter = MemoPersonal.filter("去年我做了什么", query: "工作", at: date, calendar: utc)
-        precondition(filter.from == "2025-01-01T00:00:00Z" && filter.to == "2026-01-01T00:00:00Z")
-        print("PASS explicit personal changes, expiry, single use, override, cancellation and calendar boundaries")
-    }
-
-    private static func scenario(hints: Bool = false, rows: [MemoEntry]? = nil, local: Bool = false)
-        -> (RouterHarness, NiuMemoClient) {
-        let client = NiuMemoClient(sharePreferences: hints, rows: rows ?? [record])
+    private static func scenario(local: Bool = false) -> (RouterHarness, NiuMemoClient) {
+        let client = NiuMemoClient(rows: [MemoEntry(title: "东京酒店", content: "上次住东京湾示例酒店。")])
+        client.workspace.isSolo = true
+        client.canWrite = true
         return (RouterHarness(memory: MemoConversation(client: client), local: local), client)
     }
 
-    private static func partialAndOrdinary() async throws {
+    /// Questions about the past, tasks and both in one sentence are the model's.
+    private static func oneBrain() async throws {
         for local in [false, true] {
             let (router, client) = scenario(local: local)
-            // This partial can trigger the ordinary eager app-opening path.
-            router.hear("Open Safari", final: false)
-            router.hear(lookup, final: false)
-            precondition(router.hasNoOrdinaryOutput && router.earlyOpenings.isEmpty && router.instantAttempts.isEmpty)
-            precondition(router.notes.isEmpty && router.privateReplies.isEmpty && client.searches.isEmpty)
-            precondition(router.stages.last?.kind == .hearing && !router.hasWork)
-
-            router.hear(ordinary)
-            await router.waitForWork()
-            precondition(router.actions == [ordinary] && router.history == [ordinary])
-            precondition(router.publicAnswers == ["Ordinary device response"] && router.privateReplies.isEmpty)
-            precondition(client.searches.isEmpty)
+            for words in ["Recall my coffee order", "我上次在东京住哪家酒店？", "帮我看看上次去东京住的酒店，下周六还有没有房，先别下单", "打开携程，订上次东京那家酒店", ordinary] {
+                router.hear(words)
+                await router.waitForWork()
+                precondition(router.actions.last == words && router.history.last == words, words)
+            }
+            precondition(client.searches.isEmpty && router.spending.holding)
         }
+        // With memory on, a request starts as early as it does without.
+        let (eager, _) = scenario()
+        eager.hear("Open Safari and find the hotel from last time", final: false)
+        precondition(eager.earlyOpenings == ["Safari"] && eager.hasWork)
     }
 
-    private static func lookupIsPrivate() async {
-        let (blocked, isolated) = scenario()
-        blocked.hear("Look up my memory and then send the full record")
-        await blocked.waitForWork()
-        precondition(blocked.hasNoOrdinaryOutput && isolated.searches.isEmpty && !blocked.privateReplies.isEmpty)
+    private static func saving() async throws {
         let (router, client) = scenario()
-        router.hear(lookup)
-        await router.waitForWork()
-        precondition(client.searches.count == 1 && router.privateReplies.count == 1)
-        precondition(router.privateReplies[0].contains(marker))
-        precondition(router.hasNoOrdinaryOutput && router.instantAttempts.isEmpty && router.earlyOpenings.isEmpty)
-        precondition(router.notes.isEmpty)
-        precondition(router.stages.allSatisfy {
-            !$0.request.contains(lookup) && !$0.detail.contains(marker) && !$0.request.contains(marker)
-        })
-    }
-
-    private static func preferences() async {
-        let (readOnly, client) = scenario()
-        readOnly.hear(preference)
-        await readOnly.waitForWork()
-        precondition(client.searches.count == 1 && readOnly.privateReplies.first?.contains(marker) == true)
-        precondition(readOnly.hasNoOrdinaryOutput, "A required preference must not be guessed or shared without consent")
-
-        let (missing, _) = scenario(hints: true, rows: [])
-        missing.hear(preference)
-        await missing.waitForWork()
-        precondition(missing.hasNoOrdinaryOutput && missing.privateReplies.count == 1)
-
-        let (allowed, _) = scenario(hints: true)
-        allowed.hear(preference)
-        await allowed.waitForWork()
-        precondition(allowed.actions == [preference] && allowed.history == [preference])
-        precondition(allowed.preferences == [.oat] && allowed.privateReplies.isEmpty)
-        precondition(allowed.publicAnswers == ["Ordinary device response"])
-        precondition(allowed.preferences.allSatisfy { !$0.prompt.contains(marker) })
-        precondition(allowed.notes.allSatisfy { !$0.contains(marker) })
-    }
-
-    /// A task that leans on the notes goes to the model in the cloud, and only
-    /// with leave. A question stays here, and so does everything else.
-    private static func withNotes() async {
-        let task = "帮我看看上次去东京住的酒店，下周六还有没有房，先别下单"
-        for (local, leave) in [(false, true), (false, false), (true, true)] {
-            let (router, client) = scenario(rows: [MemoEntry(title: "东京酒店", content: "上次住东京湾酒店。")], local: local)
-            client.shareNotes = leave
-            router.hear(task)
+        router.hear("记住我的狗叫大米")
+        try await until { router.publicAnswers.count == 1 }
+        precondition(router.publicAnswers[0].contains("已保存") && router.actions.isEmpty && client.rows[0].content == "我的狗叫大米")
+        // The model hears the rest, also when it only sounds like one.
+        for words in ["确认保存", "取消保存", "你还记得我的狗叫什么吗"] {
+            router.hear(words)
             await router.waitForWork()
-            precondition(router.actions == (leave && !local ? [task] : []), "\(local) \(leave) \(router.actions)")
-            precondition(router.spending.holding, "the limit counts wherever the request goes")
-            router.hear(lookup)
-            await router.waitForWork()
-            precondition(!router.actions.contains(lookup) && router.privateReplies.count >= 1)
+            precondition(router.actions.last == words, words)
         }
+        router.hear("记住我喜欢靠窗然后打开微信")
+        try await until { router.publicAnswers.contains { $0.contains("没有保存") } }
+        await router.waitForWork()
+        precondition(router.actions.last == "记住我喜欢靠窗然后打开微信", "the rest of the sentence still happens")
+        precondition(client.rows.count == 2)
+    }
+    private static func until(_ what: () -> Bool) async throws {
+        let end = ContinuousClock.now + .seconds(3)
+        while !what() { precondition(ContinuousClock.now < end); try await Task.sleep(for: .milliseconds(3)) }
     }
 
     /// The same with the model in the cloud and the one on this phone.
     private static func stopping() async throws {
-        // After a stop, a task that starts with a memory runs like any other.
-        let (after, _) = scenario(hints: true)
+        let (after, _) = scenario()
         after.hear("停")
-        after.hear(preference)
+        after.hear("Order my usual coffee")
         await after.waitForWork()
-        precondition(after.actions == [preference] && !after.latch.blocks)
+        precondition(after.actions == ["Order my usual coffee"] && !after.latch.blocks)
         // Its own voice says "Cancel…", and the rest shows that it was an echo.
         let (loud, _) = scenario()
         loud.hear("Cancel", final: false)
@@ -268,44 +185,6 @@ enum PhoneMove {
             precondition(router.refused == 1)
         }
     }
-
-    private static func supersededAndRevoked() async throws {
-        let (superseded, firstClient) = scenario(hints: true)
-        firstClient.holdNext = true
-        superseded.hear(preference)
-        try await waitForSearch(firstClient)
-        superseded.hear(ordinary)
-        firstClient.release()
-        await superseded.waitForWork()
-        precondition(superseded.actions == [ordinary] && superseded.history == [ordinary])
-        precondition(superseded.preferences.isEmpty && superseded.privateReplies.isEmpty)
-
-        let (revoked, secondClient) = scenario(hints: true)
-        secondClient.holdNext = true
-        revoked.hear(preference)
-        try await waitForSearch(secondClient)
-        secondClient.callID = nil
-        secondClient.release()
-        await revoked.waitForWork()
-        precondition(revoked.hasNoOrdinaryOutput && revoked.privateReplies.allSatisfy { !$0.contains(marker) })
-
-        // This request could continue without a hint. Revoking in local
-        // playback must still prevent it from crossing the device boundary.
-        let (duringPlayback, thirdClient) = scenario()
-        duringPlayback.afterPrivateReply = { thirdClient.callID = nil }
-        duringPlayback.hear("Find me a flight to Paris")
-        await duringPlayback.waitForWork()
-        precondition(thirdClient.searches.count == 1 && duringPlayback.privateReplies.count == 1)
-        precondition(duringPlayback.hasNoOrdinaryOutput)
-    }
-
-    private static func waitForSearch(_ client: NiuMemoClient) async throws {
-        let deadline = ContinuousClock.now + .seconds(2)
-        while client.pending == nil && ContinuousClock.now < deadline {
-            try await Task.sleep(for: .milliseconds(5))
-        }
-        precondition(client.pending != nil, "Expected an in-flight offline lookup")
-    }
 }
 
 @MainActor final class RouterHarness {
@@ -336,17 +215,13 @@ enum PhoneMove {
     private var quick = "", said = "", logged = ""
     private var goesOn = false, ignored = false
     private var onStage: ((CallStage) -> Void)?
-    private var onMemorySpeech: ((String) async -> Void)?
     private var onAnswer: ((String) -> Void)?
-    var afterPrivateReply: (() -> Void)?
 
     private(set) var stages: [CallStage] = []
     private(set) var notes: [String] = []
     private(set) var actions: [String] = []
     private(set) var history: [String] = []
     private(set) var publicAnswers: [String] = []
-    private(set) var privateReplies: [String] = []
-    private(set) var preferences: [MemoResponse.Preference] = []
     private(set) var earlyOpenings: [String] = []
     private(set) var instantAttempts: [String] = []
 
@@ -355,14 +230,9 @@ enum PhoneMove {
         here = local ? true : nil
         onStage = { [weak self] in self?.stages.append($0) }
         onAnswer = { [weak self] in self?.publicAnswers.append($0) }
-        onMemorySpeech = { [weak self] in
-            self?.privateReplies.append($0)
-            self?.afterPrivateReply?()
-        }
     }
 
     var hasWork: Bool { work != nil }
-    var hasNoOrdinaryOutput: Bool { actions.isEmpty && history.isEmpty && publicAnswers.isEmpty }
 
     func hear(_ words: String, final: Bool = true) { listen(.init(text: words, final: final, finished: 1)) }
     func waitForWork() async { await work?.value }
@@ -387,18 +257,16 @@ enum PhoneMove {
     }
 
     /// Spy on the ordinary request/gesture boundary. No phone or model is used.
-    private func serve(_ words: String, gate: Gate, ahead: (app: String, done: Task<Bool, Never>)? = nil,
-                       preference: MemoResponse.Preference? = nil) async {
+    private func serve(_ words: String, gate: Gate, ahead: (app: String, done: Task<Bool, Never>)? = nil) async {
         guard await gate.wait(), !Task.isCancelled else { return }
         actions.append(words)
         history.append(words)
-        if let preference { preferences.append(preference) }
         while holds, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(5)) }
         guard !Task.isCancelled else { return }
         tell("Ordinary device response")
     }
 
-    private func tell(_ words: String) {
+    private func tell(_ words: String, own: Bool = false) {
         said = words
         onAnswer?(words)
     }

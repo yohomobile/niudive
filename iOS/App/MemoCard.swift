@@ -1,7 +1,7 @@
 import Foundation
 
-/// A few facts about the owner, read from their notes when a call begins, so
-/// that "what's my name" needs no search and no model. Only lines that say what
+/// A few facts about the owner, read from their notes before a call, that a
+/// model can use by name without having them. Only lines that say what
 /// they are count, and nothing about anyone else. Kept for one call, in memory.
 struct MemoCard: Equatable {
     struct Fact: Equatable { let name, value: String; let source: UUID }
@@ -52,33 +52,30 @@ struct MemoCard: Equatable {
 
     // MARK: Saying it
 
-    /// Only a bare question about one of these. "用我的邮箱登录" is work for the phone.
-    func answer(_ words: String) -> String? {
-        let text = words.lowercased().filter { !"，,。.!！?？、’'".contains($0) }.trimmingCharacters(in: .whitespaces)
-        guard text.count <= 40 else { return nil }
-        let zh = MemoVoiceIntent.chinese(words)
-        func asks(_ chinese: String, _ english: String) -> Bool {
-            Self.matches(text, zh ? "^(?:请问|請問|告诉我|告訴我|你?(?:还|還)?(?:知道|记得|記得))?(?:" + chinese + ")(?:吗|嗎|呢|呀|来着)?$"
-                                  : "^(?:(?:please )?(?:tell me|do you (?:know|remember)) )?(?:" + english + ")$")
+    /// The words are about this detail, so an answer may have it.
+    func asked(_ words: String, _ name: String) -> Bool {
+        let about = switch name {
+        case "me.name": #"名字|姓名|全名|叫什么|叫什麼|叫啥|我是谁|我是誰|\bname\b|\bwho (?:am i|i am)\b"#
+        case "me.phone": #"手机|手機|电话|電話|号码|號碼|\b(?:phone|mobile|number)\b"#
+        case "me.birthday": #"生日|出生|\b(?:birthday|birth|born)\b"#
+        case let name where name.hasPrefix("me.address"): #"地址|住址|住哪|住在|我家|\b(?:address|live)\b"#
+        default: #"邮箱|郵箱|邮件|郵件|\b(?:e-?mail|gmail)\b"#
         }
-        let what = #"(?:是|叫)?(?:什么|什麼|啥|多少|哪个|哪個|哪里|哪裡|几号|幾號)"#
-        func say(_ names: [(String, String, String)]) -> String? {
-            let lines = names.compactMap { name, zhLabel, enLabel in value(name).map { zh ? "你的\(zhLabel)是 \($0)" : "Your \(enLabel) is \($0)" } }
-            return lines.isEmpty ? nil : lines.joined(separator: zh ? "，" : ". ") + (zh ? "。" : ".")
+        return Self.matches(words, about + #"|联系方式|聯繫方式|个人信息|個人信息|个人资料|個人資料|关于我|關於我|了解我|\b(?:contact|my (?:details|info(?:rmation)?|profile)|about me)\b"#)
+    }
+    /// An answer with the details that the owner asked about, and only the labels of others.
+    func told(_ text: String, _ words: String) -> String {
+        facts.reduce(text) { rest, fact in
+            let shown = asked(words, fact.name) ? fact.value : "〔" + Self.label(fact.name, zh: MemoVoiceIntent.chinese(text)) + "〕"
+            return rest.replacingOccurrences(of: #"\{\{\s*"# + NSRegularExpression.escapedPattern(for: fact.name) + #"\s*\}\}"#,
+                                             with: NSRegularExpression.escapedTemplate(for: shown), options: .regularExpression)
         }
-        if asks("我的?(?:名字|姓名|全名)" + what + "|我叫(?:什么|什麼|啥)(?:名字)?|我是(?:谁|誰)", "what(?:s| is) my (?:full )?name|who am i|who i am|my name") {
-            return say([("me.name", "名字", "name")])
-        }
-        let mail = "(?:电子|電子)?(?:邮箱|郵箱|邮件|郵件|email|gmail)(?:地址|账号|賬號)?" + what
-        let personal = ("me.email.personal", "个人邮箱", "personal email"), work = ("me.email.work", "工作邮箱", "work email"), any = ("me.email", "邮箱", "email")
-        if asks("我的?(?:个人|個人|私人)的?" + mail, "what(?:s| is) my (?:personal|private) e-?mail(?: address)?") { return say([personal]) ?? say([any]) }
-        if asks("我的?(?:工作|公司)的?" + mail, "what(?:s| is) my (?:work|office) e-?mail(?: address)?") { return say([work]) }
-        if asks("我的?" + mail, "what(?:s| is) my e-?mail(?: address)?") { return say([personal, work]) ?? say([any]) }
-        if asks("我的?(?:手机|手機|电话|電話)(?:号码?|號碼?)?" + what, "what(?:s| is) my (?:phone|mobile)(?: number)?") { return say([("me.phone", "手机号", "phone number")]) }
-        if asks("我的?(?:家庭)?(?:地址|住址)" + what + "|我家(?:地址" + what + "|在哪里?)", "what(?:s| is) my (?:home )?address|where do i live") { return say([("me.address.home", "家庭地址", "home address")]) }
-        if asks("我的?公司地址" + what, "what(?:s| is) my (?:work|office) address") { return say([("me.address.work", "公司地址", "work address")]) }
-        if asks("我的?生日" + what + "|我(?:什么时候|哪天|几号)(?:生日|出生)", "when(?:s| is) my birthday|when was i born") { return say([("me.birthday", "生日", "birthday")]) }
-        return nil
+    }
+    /// A note for a model, with a placeholder where the owner's name is.
+    func veiled(_ text: String) -> String {
+        guard let name = value("me.name"), name.count >= 2 else { return text }
+        return text.replacingOccurrences(of: #"(?<![A-Z])"# + NSRegularExpression.escapedPattern(for: name) + #"(?![A-Z])"#,
+                                         with: "{{me.name}}", options: [.regularExpression, .caseInsensitive])
     }
 
     // MARK: Typing it
@@ -113,22 +110,35 @@ struct MemoCard: Equatable {
     func wanted(_ words: String, _ used: [String]) -> Bool {
         // Any "don't" is asked about, whatever it was meant for.
         guard !Self.matches(words, #"别|不|勿|没|沒|無|无需|\b(?:don'?t|do not|never|not|without|no)\b"#) else { return false }
-        // Told to give it, not only about it: "看看我的邮箱" is no leave to type it.
-        let gives = Self.matches(words, #"用|填|输入|輸入|写上|寫上|登录|登錄|注册|註冊|寄|送|留|发给|發給|\b(?:use|using|with|enter|type|fill|sign (?:in|up)|log ?in|register|deliver|ship|send|put)\b"#)
         // These words are about how to reach someone, and nothing more.
-        let form = Self.matches(words, #"填.{0,6}(?:联系方式|聯繫方式|个人信息|個人資料|个人资料|我的信息|我的资料)|\b(?:use|with|enter|type|fill in) my (?:details|info(?:rmation)?|contact)"#)
-            && used.allSatisfy { $0 == "me.name" || $0 == "me.phone" || $0.hasPrefix("me.email") }
-        return form || gives && used.allSatisfy { name in
-            let word = switch name {
-            case "me.name": #"我的?名字|姓名|\bmy (?:full )?name\b"#
-            case "me.phone": #"手机号|手機號|我的手机|我的手機|电话号码|電話號碼|我的电话|我的電話|\bmy (?:phone|mobile|number)\b"#
-            case "me.birthday": #"我的?生日|出生日期|\bmy (?:birthday|date of birth)\b"#
-            case "me.address.work": #"公司地址|寄到公司|送到公司|\b(?:my work address|to (?:my|the) office)\b"#
-            case let name where name.hasPrefix("me.address"): #"我的地址|家庭地址|住址|我家|到家|\b(?:my (?:home )?address|to my (?:home|house|place))\b"#
-            default: #"我的?.{0,4}(?:邮箱|郵箱|邮件|郵件|e-?mail)|\bmy (?:personal |work )?e-?mail\b"#
-            }
-            return Self.matches(words, word)
+        if Self.matches(words, #"填.{0,6}(?:联系方式|聯繫方式|个人信息|個人資料|个人资料|我的信息|我的资料)|\b(?:use|with|enter|type|fill in) my (?:details|info(?:rmation)?|contact)"#),
+           used.allSatisfy({ $0 == "me.name" || $0 == "me.phone" || $0.hasPrefix("me.email") }) { return true }
+        return used.allSatisfy { Self.matches(words, Self.giving($0)) }
+    }
+    /// Told to give exactly this. "Open my email and send Bob the report" and
+    /// "用浏览器看看我的邮箱" have such a verb too, but for something else.
+    private static func giving(_ name: String) -> String {
+        let (zh, en) = switch name {
+        case "me.name": (#"(?:名字|姓名|全名|真名)"#, #"(?:full )?name"#)
+        case "me.phone": (#"(?:手机号码?|手機號碼?|电话号码?|電話號碼?)"#, #"(?:(?:phone|mobile) number|number)"#)
+        case "me.birthday": (#"(?:生日|出生日期)"#, #"(?:birthday|date of birth)"#)
+        case "me.address.work": (#"(?:公司|办公|辦公)(?:的)?地址"#, #"(?:work|office) address"#)
+        case let name where name.hasPrefix("me.address"): (#"(?:家庭)?(?:地址|住址)"#, #"(?:home )?address"#)
+        case "me.email.work": (#"(?:工作|公司)?的?(?:电子|電子)?(?:邮箱|郵箱|邮件地址|e-?mail)"#, #"(?:work |office )?e-?mail(?: address)?"#)
+        default: (#"(?:个人|個人|私人|常用)?的?(?:电子|電子)?(?:邮箱|郵箱|邮件地址|e-?mail|gmail)"#, #"(?:personal |private )?(?:e-?mail|gmail)(?: address)?"#)
         }
+        let own = #"(?:我的?|本人的?)"#
+        let direct = #"(?:用|填|填上|填写|填寫|填入|输入|輸入|写上|寫上|写|寫|留|留下)(?:一下)?"# + own + "?" + zh + #"(?!\s*(?:app|应用|應用|客户端|里|裡|看|查|发|發|给|給))"#
+        let moved = "把" + own + zh + #".{0,2}(?:填|写|寫|发|發|留|输|輸|给|給|放)"#
+        let typed = #"\b(?:use|using|with|enter|type|type in|fill in|put|put in|give|provide|send|share)\s+(?:\w+\s+)?my\s+"# + en + #"\b(?!\s+(?:app|inbox|to (?:send|write|check|find|read|look|see|reply)))"#
+        let place = switch name {
+        case "me.name": #"|\b(?:in|under) my (?:full )?name\b"#
+        case "me.address.work": #"|(?:寄|送)(?:到|去|回)(?:我的?)?(?:公司|办公室|辦公室)|\b(?:ship|deliver|send|mail|order)\b.{0,40}\bto (?:my|the) (?:office|work address)\b"#
+        case let name where name.hasPrefix("me.address"): #"|(?:寄|送|快递|快遞)(?:到|去|回)(?:我家|家里|家裡|我的?(?:家庭)?(?:地址|住址))|\b(?:ship|deliver|send|mail|order)\b.{0,40}\bto my (?:home|house|place|address)\b"#
+        case let name where name.hasPrefix("me.email"): #"|(?:发|發|寄)(?:到|给|給)"# + own + zh
+        default: ""
+        }
+        return "(?:" + direct + "|" + moved + "|" + typed + place + ")"
     }
 
     private static func matches(_ text: String, _ pattern: String) -> Bool { text.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil }
