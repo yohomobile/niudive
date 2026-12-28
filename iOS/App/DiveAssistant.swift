@@ -177,6 +177,7 @@ import Foundation
         let response = await memory.respond(to: words, reader: reader)
         try check()
         guard let response else { return .speech(unavailable) }
+        if memory.status == .workspaceSaved { evidence.clear() }
         if semantic, case .matched = memory.status { last = (words, true, now()) }
         else if !semantic { last = nil }
         if preference, response.continueTask, !localOnly {

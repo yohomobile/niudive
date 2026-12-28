@@ -60,7 +60,7 @@ struct NiuMemoPage: View {
                 } else if let draft, let workspace {
                     MemoDraftView(
                         draft: Binding(get: { self.draft ?? draft }, set: { self.draft = $0 }),
-                        workspaceName: workspace.name, busy: (work == .proposing || work == .saving),
+                        workspaceName: workspace.name, isSolo: workspace.isSolo == true, busy: (work == .proposing || work == .saving),
                         cancel: closeDraft, submit: submit)
                 } else if let workspaces {
                     library(workspaces)
@@ -121,7 +121,7 @@ struct NiuMemoPage: View {
 
     private var connection: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("Connect to read memories from your test workspace. You’ll review the Beta terms in your browser. Use synthetic data only.")
+            Text("Connect your workspace to use your memories in NiuDive. Review the Beta terms in your browser. Keep a backup of important information.")
                 .font(.subheadline).foregroundStyle(FlightPalette.detail)
             if client.connected {
                 Button("Retry connection", action: restore).buttonStyle(FlightButton()).disabled(accountBusy)
@@ -135,10 +135,10 @@ struct NiuMemoPage: View {
 
     @ViewBuilder private func library(_ workspaces: [MemoWorkspace]) -> some View {
         if workspaces.isEmpty {
-            FlightRow(title: "No authorized test workspace", note: "Disconnect, then reconnect to choose a workspace.", icon: "folder")
+            FlightRow(title: "No authorized workspace", note: "Disconnect, then reconnect to choose a workspace.", icon: "folder")
                 .flightCard()
         } else {
-            FlightSection(footer: "NiuMemo receives the queries and proposals you submit. Use synthetic data only.") {
+            FlightSection(footer: "NiuMemo receives your searches and proposed changes. Check who can read this workspace before sharing personal details.") {
                 workspaceRow(workspaces)
                 if workspace != nil {
                     TextField("Search memories", text: Binding(get: { query }, set: { editQuery($0) }))
@@ -181,7 +181,7 @@ struct NiuMemoPage: View {
         }
         if work == .restoring { progress("Checking NiuMemo connection…") }
         if !workspaces.isEmpty && !client.canWrite {
-            FlightSection(footer: "Read-only by default. Enable proposals to submit a draft for review.") {
+            FlightSection(footer: "Read-only by default. Enable proposals to save new memories under your NiuMemo settings.") {
                 Button {
                     connect(allowWriting: true)
                 } label: {
@@ -212,6 +212,9 @@ struct NiuMemoPage: View {
                 Text("Your iPhone transcribes speech on-device and sends relevant searches to NiuMemo. Memory replies play aloud with the call mic muted.")
                 if brain == .skydive {
                     Text("NiuDive handles conversation and memory questions on this iPhone. Switch apps to control your phone. Skydive sees your shared screen and receives phone instructions as text.")
+                }
+                if client.canWrite {
+                    Text("Say “Remember that…” to save a new note. If you’re the only workspace member, NiuMemo applies your save settings immediately. Otherwise, review the draft after the call.")
                 }
                 Text("Try “What do you remember about me?” or “读一下我的记忆”. If nothing matches, check the workspace above.")
             }
@@ -259,7 +262,7 @@ struct NiuMemoPage: View {
 
     @ViewBuilder private var personalSettings: some View {
         if client.canPersonal {
-            FlightSection(title: "Personal memories", footer: "Only you in this workspace. To save in a call, say “Remember I prefer a window seat” or “记住蓝鲸项目进度是已完成初稿”. Confirm after hearing the preview. Use test data only.") {
+            FlightSection(title: "Personal memories", footer: "Only you in this workspace. To save in a call, say “Remember I prefer a window seat” or “记住蓝鲸项目进度是已完成初稿”. Confirm after hearing the preview.") {
                 callSwitch("Show personal only", icon: "person.crop.circle", id: "memo.personal.only", value: onlyPersonal) {
                     onlyPersonal = $0
                     search()
@@ -304,7 +307,7 @@ struct NiuMemoPage: View {
 
     @ViewBuilder private func workspaceRow(_ workspaces: [MemoWorkspace]) -> some View {
         if let only = workspaces.first, workspaces.count == 1 {
-            FlightRow(title: "Test workspace", icon: "folder") {
+            FlightRow(title: "Workspace", icon: "folder") {
                 Text(verbatim: only.name).foregroundStyle(FlightPalette.detail).lineLimit(1)
             }
             .accessibilityElement(children: .combine).accessibilityIdentifier("memo.workspace")
@@ -320,7 +323,7 @@ struct NiuMemoPage: View {
                     }
                 }
             } label: {
-                FlightRow(title: "Test workspace", icon: "folder") {
+                FlightRow(title: "Workspace", icon: "folder") {
                     HStack(spacing: 8) {
                         Text(verbatim: workspace?.name ?? "Choose").lineLimit(1)
                         Image(systemName: "chevron.up.chevron.down").font(.footnote).accessibilityHidden(true)
@@ -340,7 +343,7 @@ struct NiuMemoPage: View {
         } else if let readMode {
             if results.isEmpty {
                 if readMode == .recent {
-                    FlightRow(title: "No approved memories yet", note: "New proposals appear here after they’re approved.", icon: "books.vertical")
+                    FlightRow(title: "No approved memories yet", note: "Saved memories appear here. Check pending proposals in NiuMemo.", icon: "books.vertical")
                         .flightCard()
                 } else {
                     FlightRow(title: "No matches", note: "Try different words or clear the query to browse recent memories.", icon: "magnifyingglass")
@@ -643,14 +646,23 @@ struct NiuMemoPage: View {
 
     private func submit() {
         guard !blocked, scene == .active, !accountBusy, client.canWrite, let workspace, let draft,
-              draft.reviewing, draft.valid else { return }
+              (draft.reviewing || workspace.isSolo == true), draft.valid else { return }
         request(.proposing, operation: {
-            try await client.propose(title: draft.checkedTitle, content: draft.checkedContent, in: workspace)
+            try await client.propose(title: draft.checkedTitle, content: draft.checkedContent, in: workspace,
+                                     requireSolo: !draft.reviewing)
         }) { result in
-            self.draft = nil
-            query = ""
-            if scene == .active { load("", in: workspace) }
+            if result != .soloRequired {
+                self.draft = nil
+                query = ""
+                onlyPersonal = false
+                if scene == .active { load("", in: workspace) }
+            }
             switch result {
+            case .soloRequired:
+                self.draft?.reviewing = true
+                problem = "This workspace may now be shared. Review who can read the note before submitting."
+                return
+            case .saved: notice = "Memory saved in NiuMemo."
             case .pending:
                 notice = "Proposal submitted. Your memory will appear after approval."
                 reviewWorkspace = workspace.name
@@ -741,7 +753,7 @@ struct NiuMemoPage: View {
                     return
                 }
                 problem = next == .proposing && client.connected
-                    ? "Couldn’t confirm submission. Check the NiuMemo review queue before sending the proposal again."
+                    ? "Couldn’t confirm the save. Check NiuMemo and pending approvals before trying again."
                     : error.localizedDescription
             }
         }
@@ -761,6 +773,7 @@ private struct MemoDraft {
 private struct MemoDraftView: View {
     @Binding var draft: MemoDraft
     let workspaceName: String
+    let isSolo: Bool
     let busy: Bool
     let cancel: () -> Void
     let submit: () -> Void
@@ -770,8 +783,8 @@ private struct MemoDraftView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             if draft.reviewing {
-                FlightSection(title: "Review proposal", footer: "The memory will appear in the library after approval.") {
-                    FlightRow(title: "Test workspace", icon: "folder") {
+                FlightSection(title: "Review proposal", footer: "This workspace may be shared. The note may be visible to other members as soon as you submit it.") {
+                    FlightRow(title: "Workspace", icon: "folder") {
                         Text(verbatim: workspaceName).foregroundStyle(FlightPalette.detail)
                     }
                     VStack(alignment: .leading, spacing: 8) {
@@ -786,7 +799,7 @@ private struct MemoDraftView: View {
                 Button("Edit draft") { draft.reviewing = false }
                     .buttonStyle(FlightTextButton()).disabled(busy).accessibilityIdentifier("memo.draft.edit")
             } else {
-                FlightSection(title: "New memory", footer: "Use synthetic data only. Keep personal information, passwords and API keys out of memories.") {
+                FlightSection(title: "New memory", footer: "You can save real preferences, plans and project details. Keep passwords, API keys and recovery codes out of memories.") {
                     TextField("Title", text: $draft.title).focused($focus, equals: .title)
                         .padding(.horizontal, 18).frame(minHeight: 54).accessibilityIdentifier("memo.draft.title")
                     VStack(alignment: .leading, spacing: 2) {
@@ -795,13 +808,18 @@ private struct MemoDraftView: View {
                             .accessibilityLabel("Memory").accessibilityIdentifier("memo.draft.content")
                     }
                     .padding(.horizontal, 18).padding(.vertical, 10)
-                }
+                }.disabled(busy)
                 if draft.tooLong {
                     Text("Keep the title to 200 characters and the memory to 20,000 characters.")
                         .font(.footnote).foregroundStyle(FlightPalette.stop)
                 }
-                Button("Review proposal") { focus = nil; draft.reviewing = true }
-                    .buttonStyle(FlightButton()).disabled(!draft.valid).accessibilityIdentifier("memo.draft.review")
+                if isSolo {
+                    Button(busy ? "Saving…" : "Save memory", action: submit)
+                        .buttonStyle(FlightButton()).disabled(busy || !draft.valid).accessibilityIdentifier("memo.draft.submit")
+                } else {
+                    Button("Review proposal") { focus = nil; draft.reviewing = true }
+                        .buttonStyle(FlightButton()).disabled(!draft.valid).accessibilityIdentifier("memo.draft.review")
+                }
             }
             Button("Discard draft", role: .destructive, action: cancel)
                 .buttonStyle(FlightTextButton(color: FlightPalette.stop)).disabled(busy)
@@ -825,7 +843,7 @@ private struct MemoDraftView: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            FlightSection(title: "Personal record", footer: "Use test data only. Choose a unique title. Keep notes under 280 characters. Never enter credentials.") {
+            FlightSection(title: "Personal record", footer: "Choose a unique title. Use up to 280 characters. Keep credentials out of notes.") {
                 Picker("Type", selection: $edit.kind) {
                     Text("Project").tag("project")
                     Text("Task").tag("task")

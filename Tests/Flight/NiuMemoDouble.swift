@@ -7,6 +7,7 @@ struct MemoWorkspace: Identifiable, Hashable {
     let id = UUID()
     let name, slug: String
     let isDefault: Bool
+    var isSolo: Bool?
 }
 
 struct MemoEntry: Identifiable, Hashable {
@@ -54,7 +55,7 @@ struct MemoPageResult {
     var total: Int?
 }
 
-enum MemoProposalReceipt { case pending, duplicate, needsReview }
+enum MemoProposalReceipt { case saved, pending, duplicate, needsReview, soloRequired }
 enum MemoVoiceIntent {
     static func sensitive(_ text: String) -> Bool { text.localizedCaseInsensitiveContains("password") }
 }
@@ -79,7 +80,8 @@ enum MemoVoiceIntent {
     let reviewURL = URL(string: "https://example.test/approvals")
     private var selected: UUID?
     private let workspaces = [
-        MemoWorkspace(name: "Lab", slug: "lab", isDefault: true),
+        MemoWorkspace(name: "Lab", slug: "lab", isDefault: true,
+                      isSolo: ProcessInfo.processInfo.arguments.contains("--test-memo-solo")),
         MemoWorkspace(name: "Sandbox", slug: "sandbox", isDefault: false),
     ]
     private let memory = MemoEntry(title: "Simulated travel note", content: "A synthetic itinerary for UI checks.", stale: false, disputed: false)
@@ -158,8 +160,9 @@ enum MemoVoiceIntent {
         return memory
     }
 
-    func propose(title: String, content: String, in workspace: MemoWorkspace) async throws -> MemoProposalReceipt {
+    func propose(title: String, content: String, in workspace: MemoWorkspace, requireSolo: Bool = false) async throws -> MemoProposalReceipt {
         guard connected, canWrite, workspace.id == workspaces.first?.id else { throw Failure.revoked }
+        if requireSolo { return workspace.isSolo == true ? .saved : .soloRequired }
         return .pending
     }
 

@@ -217,6 +217,25 @@ import XCTest
         XCTAssertFalse(app.buttons["flight.memo"].exists)
     }
 
+    func testNiuMemoSoloSave() {
+        let app = open("--test-memo-single", "--test-memo-solo")
+        button(app, "flight.memo").tap()
+        button(app, "memo.connect").tap()
+        button(app, "memo.enable.write").tap()
+        button(app, "memo.new").tap()
+        let title = app.textFields["memo.draft.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        title.tap()
+        title.typeText("Trip")
+        let editor = app.textViews["memo.draft.content"]
+        editor.tap()
+        editor.typeText("Meet at noon")
+        XCTAssertFalse(app.buttons["memo.draft.review"].exists)
+        button(app, "memo.draft.submit").tap()
+        visible(app, "Memory saved in NiuMemo.")
+        XCTAssertFalse(app.buttons["memo.review.web"].exists)
+    }
+
     func testNiuMemoSubmitCallDraft() {
         let app = open("--test-memo-single", "--test-memo-call-draft")
         button(app, "flight.memo").tap()

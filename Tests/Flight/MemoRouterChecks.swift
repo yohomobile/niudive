@@ -2,6 +2,7 @@ import Foundation
 
 struct MemoWorkspace {
     let id = UUID()
+    var isSolo: Bool?
 }
 
 struct MemoEntry: Decodable {
@@ -17,7 +18,7 @@ struct MemoEntry: Decodable {
 /// Network requests are replaced by a fixture. A held request deliberately
 /// finishes even when canceled to exercise the real gates above the transport.
 @MainActor final class NiuMemoClient {
-    let workspace = MemoWorkspace()
+    var workspace = MemoWorkspace()
     var callID: UUID? = UUID()
     var lastResult: (UUID, String)?
     var lastTurnDiagnostic: String? {
@@ -27,7 +28,7 @@ struct MemoEntry: Decodable {
     var callWorkspaceID: UUID? { workspace.id }
     var sharePreferences: Bool
     var pendingCallDraft: String?
-    let canWrite = false
+    var canWrite = false
     var canPersonal = false, localChoices = false, shareNotes = false
     private(set) var applied = [MemoPersonalEdit]()
     func commitConfirmed(_ change: MemoPersonalEdit, in workspace: MemoWorkspace) async throws -> Bool {
@@ -51,6 +52,11 @@ struct MemoEntry: Decodable {
 
     func loadCallSetting() throws -> UUID? { callID }
     func restore() async throws -> [MemoWorkspace]? { [workspace] }
+    func propose(title: String, content: String, in workspace: MemoWorkspace, requireSolo: Bool = false) async throws -> MemoProposalReceipt {
+        precondition(canWrite && requireSolo && workspace.isSolo == true && workspace.id == callWorkspaceID)
+        rows.insert(MemoEntry(title: title, content: content), at: 0)
+        return .saved
+    }
     func stageCallDraft(_ words: String, for consent: UUID) -> Bool { false }
 
     func search(_ words: String, in workspace: MemoWorkspace, voice: MemoSearchFilter? = nil) async throws -> [MemoEntry] {

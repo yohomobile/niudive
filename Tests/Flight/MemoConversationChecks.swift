@@ -22,6 +22,8 @@ private final class ConversationProvider: URLProtocol, @unchecked Sendable {
     @MainActor static var queries: [String] = []
     @MainActor static var available = [first, second]
     @MainActor static var workspaceStatus = 200
+    @MainActor static var proposalStatus = "created"
+    @MainActor static var proposals: [[String: Any]] = []
     @MainActor static var nextRows: [[String: Any]] = []
     @MainActor static var holdNextSearch = false
     @MainActor static var held: ConversationProvider?
@@ -63,10 +65,18 @@ private final class ConversationProvider: URLProtocol, @unchecked Sendable {
             case "workspace_list":
                 guard Self.workspaceStatus == 200 else { respond(Self.workspaceStatus); return }
                 let spaces = Self.available.map { workspace -> [String: Any] in
-                    ["id": workspace.id.uuidString, "name": workspace.name, "slug": workspace.slug,
-                     "isDefault": workspace.isDefault]
+                    var row: [String: Any] = ["id": workspace.id.uuidString, "name": workspace.name,
+                                              "slug": workspace.slug, "isDefault": workspace.isDefault]
+                    row["isSolo"] = workspace.isSolo
+                    return row
                 }
                 respond(200, result: ["structuredContent": ["workspaces": spaces]])
+            case "memory_propose":
+                let arguments = parameters["arguments"] as! [String: Any]
+                precondition(arguments["workspace"] as? String == Self.first.id.uuidString.lowercased())
+                precondition(arguments["accept_direct_save"] as? Bool == true)
+                Self.proposals.append(arguments)
+                respond(200, result: ["structuredContent": ["status": Self.proposalStatus]])
             case "memory_search":
                 let arguments = parameters["arguments"] as! [String: Any]
                 let workspace = arguments["workspace"] as? String
@@ -165,6 +175,8 @@ private extension InputStream {
         ConversationProvider.queries = []
         ConversationProvider.available = [first, second]
         ConversationProvider.workspaceStatus = 200
+        ConversationProvider.proposalStatus = "created"
+        ConversationProvider.proposals = []
         ConversationProvider.nextRows = []
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [ConversationProvider.self]
@@ -215,6 +227,68 @@ private extension InputStream {
         precondition(call.draft == nil && writer.pendingCallDraft == "my tea is plain")
         writer.discardCallDraft()
         precondition(writer.pendingCallDraft == nil)
+    }
+
+    private static func directSave() async throws {
+        let writer = try client()
+        var solo = first
+        solo.isSolo = true
+        ConversationProvider.available = [solo, second]
+        try writer.setCallMemory(true, in: first)
+        let call = MemoConversation(client: writer)
+        let saved = await call.respond(to: "记住我的狗叫大米")
+        precondition(saved?.continueTask == false && saved?.speech.contains("已保存") == true)
+        precondition(call.status == .workspaceSaved && call.draft == nil)
+        precondition(ConversationProvider.proposals.count == 1)
+        let sent = ConversationProvider.proposals[0]
+        precondition(sent["require_solo"] as? Bool == true && sent["category"] as? String == "note")
+        precondition(sent["content"] as? String == "我的狗叫大米")
+        precondition(ConversationProvider.calls == ["initialize", "workspace_list", "memory_propose"])
+        for text in ["记住我的狗叫什么？", "记住我的狗不是大米", "记住我的密码是123456",
+                     "记住我的狗叫大米然后打开微信", "新建记忆，我的狗可能叫大米", "Remember my dog's name?"] {
+            _ = await call.respond(to: text)
+        }
+        precondition(ConversationProvider.proposals.count == 1 && call.draft == nil)
+        let replies: [(String, MemoCallStatus)] = [
+            ("pending", .pendingApproval), ("skipped_duplicate", .duplicate), ("resolution_required", .needsReview),
+            ("unexpected_status", .unavailable), ("solo_required", .review)
+        ]
+        for (receipt, expected) in replies {
+            ConversationProvider.proposalStatus = receipt
+            let before = ConversationProvider.proposals.count
+            let reply = await call.respond(to: "新建记忆，周五要去公园")
+            precondition(ConversationProvider.proposals.count == before + 1)
+            precondition(reply?.continueTask == false && reply?.speech.contains("已保存") == false)
+            precondition(call.status == expected)
+        }
+        precondition(call.draft == "周五要去公园")
+        try writer.setCallMemory(false, in: first)
+        let count = ConversationProvider.proposals.count
+        _ = await call.respond(to: "记住我的猫叫小米")
+        precondition(ConversationProvider.proposals.count == count)
+        do {
+            _ = try await writer.propose(title: "Another", content: "Another", in: second)
+            preconditionFailure("An unselected workspace must not receive a note")
+        } catch MemoError.authorization {}
+        let shared = try client()
+        var team = first
+        team.isSolo = false
+        ConversationProvider.available = [team]
+        try shared.setCallMemory(true, in: team)
+        let teamCall = MemoConversation(client: shared)
+        _ = await teamCall.respond(to: "记住我的狗叫大米")
+        precondition(ConversationProvider.proposals.isEmpty && teamCall.draft == "我的狗叫大米")
+        let guarded = try await shared.propose(title: "New", content: "Text", in: team, requireSolo: true)
+        precondition(guarded == .soloRequired && ConversationProvider.proposals.isEmpty)
+        let reviewed = try await shared.propose(title: "New", content: "Text", in: team)
+        precondition(reviewed == .saved && ConversationProvider.proposals.count == 1)
+        precondition(ConversationProvider.proposals[0]["require_solo"] == nil)
+        let both = try client(personal: true)
+        ConversationProvider.available = [solo]
+        try both.setCallMemory(true, in: solo)
+        let privateCall = MemoConversation(client: both)
+        _ = await privateCall.respond(to: "记住我的狗叫大米")
+        precondition(privateCall.status == .confirmation && ConversationProvider.proposals.isEmpty)
     }
 
     private static func namedFacts() async throws {
@@ -420,6 +494,7 @@ private extension InputStream {
 
     static func main() async throws {
         try await permissionsAndDrafts()
+        try await directSave()
         try await namedFacts()
         try await privacyAndHints()
         try await followUpAndSuperseding()

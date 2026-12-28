@@ -34,7 +34,7 @@ enum MemoPersonal {
         let drink = text.contains("咖啡") || text.contains("拿铁") || text.contains("coffee") || text.contains("latte")
         let forget = ["忘掉", "忘记我的", "忘記我的", "删除我的", "刪除我的", "forget my "].first(where: text.hasPrefix)
         if let forget {
-            guard !uncertain(words) else { return .cancel }
+            guard !MemoVoiceIntent.uncertain(words) else { return .cancel }
             if flight && !drink { return .forget("preference", seat) }
             if drink && !flight { return .forget("preference", coffee) }
             let subject = String(text.dropFirst(forget.count))
@@ -74,7 +74,7 @@ enum MemoPersonal {
             return .save(.init(kind: kind, key: MemoPersonalEdit.canonical(name), title: name + label, content: content, state: state))
         }
         if case .remember(let fact) = MemoVoiceIntent.parse(words) {
-            guard !uncertain(words) else { return .cancel }
+            guard !MemoVoiceIntent.uncertain(words) else { return .cancel }
             if let edit = namedFact(fact) { return .save(edit) }
         }
         if flight && !drink && window != aisle && !text.contains("酒店") && !text.contains("hotel") && !text.contains("餐厅") &&
@@ -109,11 +109,6 @@ enum MemoPersonal {
               key.range(of: #"^[\p{L}\p{N}][\p{L}\p{M}\p{N} '’\-]*$"#, options: .regularExpression) != nil,
               !["我", "我的", "你", "所有", "全部", "记忆", "記憶", "i", "my", "you", "all", "memories"].contains(key) else { return nil }
         return key
-    }
-
-    private static func uncertain(_ words: String) -> Bool {
-        words.range(of: #"[?？吗嗎]|是不是|什么|什麼|可能|也许|也許|好像|大概|不确定|不確定|不是|不叫|不要|未必|不一定|暂时|暫時|别记|別記|这次|這次|这一次|這一次|本次|然后|然後|并且|並且|\b(?:maybe|might|possibly|probably|perhaps|unsure|not|never|temporarily|if|whether|this time|and then|don't|don’t|isn't|isn’t)\b"#,
-                    options: [.regularExpression, .caseInsensitive]) != nil
     }
 
     private static func taskState(_ s: String) -> String {

@@ -5,6 +5,7 @@ struct MemoWorkspace: Decodable, Identifiable, Hashable {
     let name: String
     let slug: String
     let isDefault: Bool
+    var isSolo: Bool?
 }
 
 struct MemoEntry: Decodable, Identifiable, Hashable {
@@ -64,6 +65,8 @@ struct MemoPageResult: Decodable {
     var total: Int?
 }
 
+enum MemoProposalReceipt { case saved, pending, duplicate, needsReview, soloRequired }
+
 enum MemoError: LocalizedError {
     case authorization, disconnected, storage, unavailable, invalidReply, revokeFailed
 
@@ -87,9 +90,7 @@ private final class MemoRedirectPolicy: NSObject, URLSessionTaskDelegate {
     }
 }
 
-enum MemoProposalReceipt { case pending, duplicate, needsReview }
-
-/// Read-only by default. The voice grant can additionally submit new drafts for review.
+/// The voice grant allows new notes under the selected workspace’s save policy.
 @MainActor final class NiuMemoClient {
     private let origin: URL?
     private let store: any MemoTokenStore
@@ -359,9 +360,14 @@ enum MemoProposalReceipt { case pending, duplicate, needsReview }
     private func rpc(_ method: String, _ params: [String: Any], notification: Bool = false) async throws -> Data {
         guard let origin else { throw MemoError.unavailable }
         let current = generation
+        let selected = tokens?.selectedWorkspaceID
+        let consent = callID
         let session = try await currentTokens()
         try Task.checkCancellation()
         guard current == generation, !revoking else { throw CancellationError() }
+        if params["name"] as? String == "memory_propose" {
+            guard selected == tokens?.selectedWorkspaceID, consent == callID, canWrite, !connecting else { throw CancellationError() }
+        }
         var request = URLRequest(url: origin.appendingPathComponent("mcp"), timeoutInterval: 18)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -457,12 +463,18 @@ enum MemoProposalReceipt { case pending, duplicate, needsReview }
 
     private struct Proposal: Decodable { let status: String }
 
-    func propose(title: String, content: String, in workspace: MemoWorkspace) async throws -> MemoProposalReceipt {
+    func propose(title: String, content: String, in workspace: MemoWorkspace,
+                 requireSolo: Bool = false) async throws -> MemoProposalReceipt {
         guard connected else { throw MemoError.disconnected }
-        guard canWrite else { throw MemoError.authorization }
-        let args = ["workspace": workspace.id.uuidString.lowercased(), "title": title,
-                    "content": content, "category": "note"]
+        guard canWrite, tokens?.selectedWorkspaceID == workspace.id else { throw MemoError.authorization }
+        if requireSolo && workspace.isSolo != true { return .soloRequired }
+        var args: [String: Any] = ["workspace": workspace.id.uuidString.lowercased(), "title": title,
+                                   "content": content, "category": "note", "accept_direct_save": true]
+        // The server rechecks membership at the write, even for a warm call.
+        if requireSolo { args["require_solo"] = true }
         switch try await call("memory_propose", args, as: Proposal.self).status {
+        case "created": return .saved
+        case "solo_required": return .soloRequired
         case "pending": return .pending
         case "skipped_duplicate": return .duplicate
         case "resolution_required": return .needsReview

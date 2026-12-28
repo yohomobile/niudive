@@ -3,10 +3,15 @@ import Foundation
 enum MemoCallStatus: Equatable {
     case off, ready, searching, matched(Int), missing, review, unavailable, blocked
     case confirmation, saved, forgotten, selected, timedOut
+    case workspaceSaved, pendingApproval, duplicate, needsReview
     var label: String {
         switch self {
         case .confirmation: "Waiting for your confirmation"
         case .saved: "Saved in personal memory"
+        case .workspaceSaved: "Saved in NiuMemo"
+        case .pendingApproval: "Pending approval in NiuMemo"
+        case .duplicate: "Matching entry already exists"
+        case .needsReview: "Check similar memories in NiuMemo"
         case .forgotten: "Personal memory removed"
         case .selected: "Choice preview · nothing submitted"
         case .timedOut: "NiuMemo timed out"
@@ -302,6 +307,11 @@ struct MemoResponse {
                 status = .unavailable
                 return MemoResponse(speech: zh ? "没能确认操作结果。请先打开个人记忆核实。" : "Check personal memories before trying again. The outcome is unknown.", continueTask: false)
             }
+            if case .remember(let note) = turn, !note.isEmpty, client.canWrite {
+                status = task.isCancelled ? .timedOut : .unavailable
+                return MemoResponse(speech: zh ? "没能确认是否保存，请先在 NiuMemo 查看记忆和待审核列表。" :
+                    "I couldn’t confirm the save. Check NiuMemo and pending approvals before trying again.", continueTask: false)
+            }
             if task.isCancelled {
                 status = .timedOut
                 return MemoResponse(speech: zh ? "记忆查询超时，请稍后重试。" : "NiuMemo timed out. Try again later.", continueTask: false)
@@ -332,7 +342,7 @@ struct MemoResponse {
         let needsFreshWorkspace: Bool
         switch turn {
         case .status, .recent: needsFreshWorkspace = true
-        case .remember: needsFreshWorkspace = workspace == nil || command == nil
+        case .remember: needsFreshWorkspace = workspace == nil || (command == nil && workspace?.isSolo != true)
         case .lookup, .preference: needsFreshWorkspace = workspace == nil
         }
         if needsFreshWorkspace {
@@ -375,14 +385,38 @@ struct MemoResponse {
             guard client.canWrite else {
                 status = .blocked
                 return MemoResponse(speech: zh ? "如需记录，请在通话结束后开启记忆提议。" :
-                    "Enable proposals in NiuMemo after the call to dictate a draft.", continueTask: false)
+                    "Enable proposals in NiuMemo after the call to save new memories.", continueTask: false)
+            }
+            if workspace.isSolo == true {
+                let title = String(words.prefix(48))
+                let result = try await client.propose(title: title, content: words, in: workspace, requireSolo: true)
+                guard enabled, number == sequence, !Task.isCancelled, client.callWorkspaceID == id else { return nil }
+                switch result {
+                case .saved:
+                    details = nil
+                    status = .workspaceSaved
+                    return MemoResponse(speech: zh ? "记住了，已保存到 NiuMemo。" : "Saved in NiuMemo.", continueTask: false)
+                case .pending:
+                    status = .pendingApproval
+                    return MemoResponse(speech: zh ? "已提交到 NiuMemo，等待审核。" : "Submitted to NiuMemo for approval.", continueTask: false)
+                case .duplicate:
+                    status = .duplicate
+                    return MemoResponse(speech: zh ? "已有相同的记忆或待审核记录，没有重复添加。" :
+                        "A matching memory or proposal already exists. I didn’t add another.", continueTask: false)
+                case .needsReview:
+                    status = .needsReview
+                    return MemoResponse(speech: zh ? "发现相似记忆，请在 NiuMemo 核对，暂未保存。" :
+                        "A similar memory needs review in NiuMemo. Nothing saved.", continueTask: false)
+                case .soloRequired:
+                    self.workspace = nil
+                }
             }
             let saved = client.stageCallDraft(words, for: consent)
             status = .review
             let text: String
             if saved {
-                text = zh ? "已草拟。请在通话结束后十五分钟内打开记忆页确认提交。" :
-                    "Draft ready. Review it in NiuMemo after this call, within fifteen minutes."
+                text = zh ? "这个工作区可能与他人共享。仅保留了草稿，十五分钟后过期。请结束通话后尽快确认。" :
+                    "This workspace may be shared. Review the draft in NiuMemo after the call. It expires in fifteen minutes."
             } else {
                 text = zh ? "已有待确认草稿，这条没有保存。" :
                     "Review the existing draft first. I didn’t save this one."

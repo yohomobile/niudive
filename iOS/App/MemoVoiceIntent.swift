@@ -10,7 +10,7 @@ enum MemoTurn: Equatable {
 }
 
 /// Recognized speech is data, never a tool name. Only the explicit save phrases
-/// open a draft. The caller still has to show it for review before any submission.
+/// can initiate a note. Ambiguous utterances must never become direct writes.
 enum MemoVoiceIntent: Equatable {
     case search(String)
     case remember(String)
@@ -36,7 +36,7 @@ enum MemoVoiceIntent: Equatable {
         }
         let savePrefixes = ["以后帮我记住", "以後幫我記住", "以后请记住", "以後請記住", "以后记住", "以後記住",
                             "帮我记住", "幫我記住", "帮我记下", "幫我記下", "记一下", "記一下",
-                            "记住", "記住", "记下来", "記下來", "记下", "記下", "保存记忆", "保存記憶",
+                            "记住", "記住", "记下来", "記下來", "记下", "記下", "保存记忆", "保存記憶", "新建记忆", "新建記憶",
                             "remember that", "remember", "save a memory", "save this memory", "make a note"]
         for prefix in savePrefixes {
             guard let range = words.range(of: prefix, options: [.anchored, .caseInsensitive]) else { continue }
@@ -47,6 +47,11 @@ enum MemoVoiceIntent: Equatable {
             return draft.isEmpty ? nil : .remember(draft)
         }
         return words.isEmpty ? nil : .search(words)
+    }
+
+    static func uncertain(_ words: String) -> Bool {
+        words.range(of: #"[?？吗嗎]|是不是|什么|什麼|可能|也许|也許|好像|大概|不确定|不確定|不是|不叫|不要|未必|不一定|暂时|暫時|别记|別記|这次|這次|这一次|這一次|本次|然后|然後|并且|並且|\b(?:maybe|might|possibly|probably|perhaps|unsure|not|never|temporarily|if|whether|this time|and then|don't|don’t|isn't|isn’t)\b"#,
+                    options: [.regularExpression, .caseInsensitive]) != nil
     }
 
     private static let memoryName = #"(?<![a-z])(?:(?:niu|new|[牛纽紐钮鈕妞]牛?|尼[乌烏])[\s-]*me[\s-]*mo|[牛纽紐钮鈕妞]\s*(?:米莫|米默|咪莫|迷莫|米摩|密莫|咪摩|米膜))(?![a-z])"#
@@ -88,7 +93,10 @@ enum MemoVoiceIntent: Equatable {
             if !sensitive(words), addressed(words) { return .status }
             return nil
         }
-        if case .remember(let draft) = intent { return .remember(draft) }
+        if case .remember(let draft) = intent {
+            guard !uncertain(words), !matches(normalized(draft), secondaryAction) else { return nil }
+            return .remember(draft)
+        }
         guard case .search(let question) = intent else { return nil }
         let lower = normalized(question)
         guard !matches(lower, secondaryAction) else { return nil }

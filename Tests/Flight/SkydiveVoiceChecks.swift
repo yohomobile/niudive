@@ -119,6 +119,7 @@ private final class TestEars: CallEars {
         precondition(unavailable.closed && !blocked.input.enabled)
         blocked.close()
         try await dialogue()
+        try await directSave()
         try await foregroundSpeech(sample)
         try await stopping(sample)
         try await owner()
@@ -177,6 +178,37 @@ private final class TestEars: CallEars {
         precondition(readings == 2 && spoken.last != entry.content && controls == 601 && typed.count == 2)
         voice.close()
         print("PASS local chat, typed and spoken decisions, original phone selections, revalidation after inference")
+    }
+
+    private static func directSave() async throws {
+        let client = NiuMemoClient(sharePreferences: false, rows: [])
+        client.workspace.isSolo = true
+        client.canWrite = true
+        let memory = MemoConversation(client: client)
+        let ears = TestEars()
+        let voice = SkydiveVoice(memory: memory, models: .offline) { ears }
+        var spoken = [String]()
+        voice.permitted = { true }
+        voice.speak = { spoken.append($0) }
+        voice.forward = { _ in preconditionFailure("Memory dictation must stay local to NiuDive") }
+        voice.start()
+        ears.emit("记住我的狗叫小麦", final: false)
+        ears.emit("记住我的狗叫大米")
+        try await until { spoken.count == 1 }
+        precondition(memory.status == .workspaceSaved && spoken[0].contains("已保存"))
+        precondition(client.rows.map(\.content) == ["我的狗叫大米"] && client.pendingCallDraft == nil)
+        voice.close()
+
+        let next = SkydiveVoice(memory: MemoConversation(client: client), models: .offline) { TestEars() }
+        next.permitted = { true }
+        next.speak = { spoken.append($0) }
+        next.start(localOnly: true)
+        precondition(!next.accept("记住我的狗叫小米"))
+        precondition(next.accept("读最新一条记忆"))
+        try await until { spoken.count == 2 }
+        precondition(spoken.last?.contains("大米") == true && client.rows.count == 1)
+        next.close()
+        print("PASS direct save on final speech, cross-call readback and foreground write protection")
     }
 
     private static func foregroundSpeech(_ sample: MemoEntry) async throws {
