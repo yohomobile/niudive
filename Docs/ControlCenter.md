@@ -19,9 +19,9 @@ If setup isn’t finished, a notification says so. If Mobile Dive is already on 
 
 ## Use it in a shortcut
 
-**Memories only.** Use **Ask NiuMemo** from NiuDive's home screen, or add the **Ask NiuMemo** action to Shortcuts. This works on cellular without screen sharing or starting the control VPN. It opens NiuDive in the foreground. Connect and select an authorized workspace first. After setup, tap again to ask a question.
+**Using memories in a call.** Open **Settings → NiuMemo** in NiuDive, choose a workspace, set **Speech language** and turn on **Use NiuMemo during calls**. Run **Start a Call**. Try a question about a saved trip or plan, then ask a follow-up. No wake phrase is needed. During a Skydive call you can return to NiuDive for read-only memory questions. Switch back to another app to request phone actions.
 
-**Screen control without Wi-Fi.** Start online and wait. The app tries the paired connection first. If iOS refuses controls on cellular alone, join a trusted Wi-Fi network and return to NiuDive. It resumes automatically. Otherwise, follow the Airplane Mode steps on screen. To switch to a memory question before changing the network, tap **Ask NiuMemo instead**. This cancels startup and waits for local control to close.
+**Screen control without Wi-Fi.** Start online and wait. The app tries the paired connection first. If iOS refuses controls on cellular alone, join a trusted Wi-Fi network and return to NiuDive. It resumes automatically. Otherwise, follow the Airplane Mode steps on screen.
 
 For regular cellular use you can build a shortcut to handle the network change. Airplane Mode briefly disconnects cellular service, including calls. Only use this when a brief interruption is safe.
 

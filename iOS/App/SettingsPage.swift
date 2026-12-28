@@ -109,12 +109,20 @@ private struct MandarinVoiceRow: View {
         case .none: "Not downloaded"
         case .loading(let part): "Downloading… \(Int(part * 100))%"
         case .ready: "Ready"
-        case .failed: "Download failed"
+        case .failed: "Unavailable"
+        }
+    }
+    private var note: LocalizedStringKey {
+        guard voice.mandarinState == .ready else { return "中文语音包" }
+        switch voice.lastMandarinRoute {
+        case .pack: return "上次中文回复使用了语音包"
+        case .system: return "上次中文回复使用了系统语音"
+        case nil: return "中文回复和记忆朗读自动使用"
         }
     }
     private var offered: Bool { voice.mandarinState == .none || voice.mandarinState == .failed }
     var body: some View {
-        FlightRow(title: "Mandarin voice", note: "中文语音包", icon: "character.bubble") {
+        FlightRow(title: "Mandarin voice", note: note, icon: "character.bubble") {
             HStack(spacing: 10) {
                 Text(status).foregroundStyle(voice.mandarinState == .failed ? FlightPalette.stop : FlightPalette.detail)
                     .lineLimit(1).monospacedDigit().accessibilityIdentifier("flight.mandarin.status")

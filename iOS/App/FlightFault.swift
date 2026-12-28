@@ -94,7 +94,7 @@ extension FlightFault {
         message: "iOS couldn’t open its controls on cellular alone.",
         steps: ["Join **Wi-Fi** if you can.",
                 "Tap **Try again** while online. Only change **Airplane Mode** if NiuDive asks.",
-                "For memories alone, choose **Ask NiuMemo** on the home screen."])
+                "Turn **Airplane Mode** off when asked or if you cancel."])
     static let notFound = Self(code: 31, title: "Restart to bring back controls",
         message: "iOS isn’t running the service that lets NiuDive tap and type. A restart usually fixes that.",
         steps: ["Restart your iPhone and unlock it.",

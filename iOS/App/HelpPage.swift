@@ -22,7 +22,7 @@ struct Topic: Identifiable {
             ways: [("mic", "Say it", "Skydive is still listening."), ("bell", "Tap its notification", "Reply or allow a step right there."),
                    ("keyboard", "Type in NiuDive", "The call goes on while you’re here.")]),
         Topic(question: "What does OpenAI see?", title: "What OpenAI gets", id: "privacy",
-            words: "Your whole screen and your voice, only during a call. That includes notifications and every app you open.",
+            words: "During a Skydive call, OpenAI sees your shared screen, including notifications, and hears your voice by default. If you enable call memory, your iPhone transcribes speech, sends regular commands to Skydive as text and sends memory searches to NiuMemo.",
             note: "Keep private things off screen, or stop the call first."),
     ]
     static let setup = [
@@ -31,7 +31,7 @@ struct Topic: Identifiable {
             words: "iOS runs one VPN at a time, so a call pauses yours. Turn it back on afterward if it stays off.",
             note: "Clash, sing-box and Surge can share theirs instead. Fix a problem has the setting."),
         Topic(question: "Does it work on cellular?", title: "Starting on cellular", id: "cellular",
-            words: "Tap Ask NiuMemo for voice-only memory questions on Wi-Fi or cellular. No screen sharing, local VPN or Airplane Mode is needed.",
+            words: "A call can continue on cellular. Some iPhones need Wi-Fi or a brief network change to start screen control.",
             steps: ["For screen control, start the call while online. Join **Wi-Fi** if available.",
                     "If iOS blocks controls on cellular, wait for NiuDive to ask before turning on **Airplane Mode**.",
                     "Return to NiuDive. Turn **Airplane Mode** off when asked or if you cancel."],

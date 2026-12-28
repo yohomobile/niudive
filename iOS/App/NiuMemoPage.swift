@@ -3,11 +3,11 @@ import SwiftUI
 @MainActor
 struct NiuMemoPage: View {
     let available: Bool
-    var startVoice = false
     var close: (() -> Void)?
     @Environment(\.isSceneCaptured) private var captured
     @Environment(\.scenePhase) private var scene
     @AppStorage("brain") private var brain = Brain.skydive
+    @AppStorage("NiuMemoSpeechLanguage") private var speechLanguage = ""
     @FocusState private var searchFocused: Bool
     @State private var workspaces: [MemoWorkspace]?
     @State private var workspace: MemoWorkspace?
@@ -31,9 +31,6 @@ struct NiuMemoPage: View {
     @State private var reviewWorkspace: String?
     @State private var problem: String?
     @State private var confirmDisconnect = false
-    @State private var initialVoiceHandled = false
-    @State private var startRecording = false
-    @State private var voiceControlID = UUID()
     @State private var work: Work? = .restoring
     @State private var task: Task<Void, Never>?
     @State private var ticket = UUID()
@@ -109,8 +106,7 @@ struct NiuMemoPage: View {
             if next == .active {
                 if !blocked, work == nil, client.connected { restore() }
             } else {
-                initialVoiceHandled = true
-                stopSpeech()
+                MemoSpeech.stop()
                 clearRead()
                 query = ""
                 draft = nil
@@ -162,10 +158,12 @@ struct NiuMemoPage: View {
                 }
                 Button(searchTerm.isEmpty ? "Browse recent" : "Search", action: search).buttonStyle(FlightButton())
                     .disabled(accountBusy).accessibilityIdentifier("memo.search")
-                voiceControls.padding(16).flightCard()
-                if !results.isEmpty && readMode == .recent {
+                if MemoSpeech.speaking {
+                    Button("Stop speaking", systemImage: "stop.fill", action: MemoSpeech.stop)
+                        .buttonStyle(FlightTextButton()).accessibilityIdentifier("memo.test.stop")
+                } else if !results.isEmpty && readMode == .recent {
                     Button("Test memory playback", systemImage: "speaker.wave.2") {
-                        if let workspace { load("", in: workspace, voice: true) }
+                        if let workspace { load("", in: workspace, readTitles: true) }
                     }.buttonStyle(FlightTextButton()).disabled(accountBusy).accessibilityIdentifier("memo.test.playback")
                 }
                 callMemorySettings
@@ -200,13 +198,21 @@ struct NiuMemoPage: View {
                 callSwitch("Use NiuMemo during calls", icon: "books.vertical", id: "memo.call.enabled", value: callMemoryEnabled) {
                     setCallMemory($0, sharePreferences: false)
                 }
+                FlightRow(title: "Speech language", icon: "waveform") {
+                    Picker("Speech language", selection: $speechLanguage) {
+                        Text("System").tag("")
+                        Text("English").tag("en-US")
+                        Text("普通话").tag("zh-CN")
+                        Text("國語").tag("zh-TW")
+                    }.labelsHidden().pickerStyle(.menu).accessibilityIdentifier("memo.call.language")
+                }
             }
             VStack(alignment: .leading, spacing: 8) {
                 Text("Your iPhone transcribes speech on-device and sends relevant searches to NiuMemo. Memory replies play aloud with the call mic muted.")
                 if brain == .skydive {
-                    Text("Skydive receives ordinary commands as text and still sees your shared screen. You can also tap Ask NiuMemo during a call.")
+                    Text("NiuDive handles conversation and memory questions on this iPhone. Switch apps to control your phone. Skydive sees your shared screen and receives phone instructions as text.")
                 }
-                Text("Choose the language you speak. Ask “What do you remember about me?” or “读一下我的记忆”. If nothing matches, check the workspace above.")
+                Text("Try “What do you remember about me?” or “读一下我的记忆”. If nothing matches, check the workspace above.")
             }
                 .font(.footnote).foregroundStyle(FlightPalette.detail).padding(.horizontal, 18)
             if callMemoryEnabled {
@@ -230,8 +236,10 @@ struct NiuMemoPage: View {
                     }
                 }.padding(.horizontal, 16)
             }
-            if callMemoryEnabled && brain != .skydive {
-                FlightSection(footer: "Share a relevant seat or coffee preference with your selected AI, which may be a remote provider.") {
+            if callMemoryEnabled {
+                FlightSection(footer: brain == .skydive
+                    ? "After you say confirm preview, Skydive receives the selected seat or coffee option for the current screen. Nothing is submitted automatically."
+                    : "Share a relevant seat or coffee preference with your selected AI, which may be a remote provider.") {
                     callSwitch("Use preferences for tasks", icon: "wand.and.stars", id: "memo.call.preferences", value: callPreferencesEnabled) {
                         setCallMemory(true, sharePreferences: $0)
                     }
@@ -249,7 +257,7 @@ struct NiuMemoPage: View {
                     search()
                 }
                 Button {
-                    stopSpeech()
+                    MemoSpeech.stop()
                     editing = .init(kind: "project", key: "", title: "", content: "", state: "open")
                 } label: {
                     FlightRow(title: "Add a personal record", icon: "plus.circle") { RowArrow() }
@@ -284,15 +292,6 @@ struct NiuMemoPage: View {
             .buttonStyle(RowButton()).accessibilityIdentifier("memo.call.draft.discard")
         }
         .disabled(accountBusy || confirmDisconnect)
-    }
-
-    private var voiceControls: some View {
-        let current = voiceControlID
-        return MemoVoiceControls(autoStart: startRecording) { intent in
-            guard current == voiceControlID, !confirmDisconnect else { return }
-            voiceIntent(intent)
-        }
-        .id(current).disabled(accountBusy || work == .fetching || confirmDisconnect)
     }
 
     @ViewBuilder private func workspaceRow(_ workspaces: [MemoWorkspace]) -> some View {
@@ -406,7 +405,7 @@ struct NiuMemoPage: View {
     private var disconnectButton: some View {
         FlightSection {
             Button(role: .destructive) {
-                stopSpeech()
+                MemoSpeech.stop()
                 confirmDisconnect = true
             } label: {
                 FlightRow(title: work == .disconnecting ? "Disconnecting…" : "Disconnect NiuMemo", icon: "rectangle.portrait.and.arrow.right")
@@ -452,7 +451,7 @@ struct NiuMemoPage: View {
 
     private func editQuery(_ value: String) {
         guard query != value else { return }
-        stopSpeech()
+        MemoSpeech.stop()
         clearRead()
         problem = nil
         notice = nil
@@ -461,21 +460,14 @@ struct NiuMemoPage: View {
     }
 
     private func restore() {
-        stopSpeech()
+        MemoSpeech.stop()
         clearRead()
-        let initialRequest = startVoice && !initialVoiceHandled && scene == .active
-        initialVoiceHandled = true
-        let voiceID = voiceControlID
-        request(.restoring, operation: { try await client.restore() }) {
-            let startHere = initialRequest && voiceControlID == voiceID && scene == .active && !blocked
-            showWorkspaces($0, launchVoice: startHere)
-        }
+        request(.restoring, operation: { try await client.restore() }, receive: showWorkspaces)
     }
 
     private func connect(allowWriting: Bool, personal: Bool = false) {
         guard scene == .active, !accountBusy else { return }
-        stopSpeech()
-        initialVoiceHandled = true
+        MemoSpeech.stop()
         clearRead()
         request(.connecting, operation: { try await client.connect(allowWriting: allowWriting, personal: personal) }) {
             showWorkspaces($0)
@@ -484,13 +476,12 @@ struct NiuMemoPage: View {
         }
     }
 
-    private func showWorkspaces(_ workspaces: [MemoWorkspace]?, launchVoice: Bool = false) {
+    private func showWorkspaces(_ workspaces: [MemoWorkspace]?) {
         self.workspaces = workspaces
         workspace = workspaces.flatMap { client.preferredWorkspace(in: $0) }
         query = ""
         if let workspace, scene == .active {
             load("", in: workspace)
-            startRecording = launchVoice
             do {
                 try client.selectWorkspace(workspace)
             } catch {
@@ -541,34 +532,27 @@ struct NiuMemoPage: View {
         load(searchTerm, in: workspace)
     }
 
-    private func load(_ term: String, in workspace: MemoWorkspace, voice: Bool = false) {
-        stopSpeech()
+    private func load(_ term: String, in workspace: MemoWorkspace, readTitles: Bool = false) {
+        MemoSpeech.stop()
         searchFocused = false
         clearRead()
         let mode: ReadMode = term.isEmpty ? .recent : .search
         readMode = mode
         let filter = MemoSearchFilter(personalOnly: onlyPersonal)
-        if voice {
-            request(.reading, operation: {
-                if term.isEmpty { return try await client.search("", in: workspace, voice: filter) }
-                return try await client.recall(term, in: workspace, voice: filter)
-            }) { found in
-                results = found
-                if scene == .active, !blocked { MemoSpeech.sayMatches(found, question: term) }
-            }
-        } else {
-            request(.reading, operation: {
-                try await client.searchPage(term, in: workspace, voice: filter)
-            }) { page in
-                results = page.memories
-                nextPage = page.nextCursor
+        request(.reading, operation: {
+            try await client.searchPage(term, in: workspace, voice: filter)
+        }) { page in
+            results = page.memories
+            nextPage = page.nextCursor
+            if readTitles, scene == .active, !blocked, !confirmDisconnect, self.workspace?.id == workspace.id {
+                MemoSpeech.sayTitles(page.memories)
             }
         }
     }
 
     private func previewSeat() {
         guard let workspace, !blocked, scene == .active, localChoices, work == nil else { return }
-        stopSpeech()
+        MemoSpeech.stop()
         seatPreview = nil
         request(.fetching, operation: { try await client.seatPreview(in: workspace) }) { choice in
             guard scene == .active, !blocked, client.localChoices else { return }
@@ -588,32 +572,9 @@ struct NiuMemoPage: View {
         }
     }
 
-    private func voiceIntent(_ intent: MemoVoiceIntent) {
-        guard !blocked, scene == .active, !accountBusy, let workspace else { return }
-        startRecording = false
-        switch intent {
-        case .search(let question):
-            query = question
-            load(question, in: workspace, voice: true)
-        case .remember(let words):
-            guard client.canWrite else {
-                notice = "Enable proposals, then dictate the memory again."
-                MemoSpeech.say("Enable proposals first. Then use the microphone again.")
-                return
-            }
-            openDraft(words)
-        }
-    }
-
-    private func stopSpeech() {
-        startRecording = false
-        voiceControlID = UUID()
-        MemoSpeech.stop()
-    }
-
     private func open(_ row: MemoEntry) {
         guard scene == .active, !accountBusy, let workspace, !blocked else { return }
-        stopSpeech()
+        MemoSpeech.stop()
         if row.isPersonal, let kind = row.kind, let key = row.key {
             let filter = MemoSearchFilter(kind: kind, personalOnly: true, key: key, historyId: row.id)
             request(.fetching, operation: {
@@ -650,7 +611,7 @@ struct NiuMemoPage: View {
     }
 
     private func openDraft(_ words: String = "") {
-        stopSpeech()
+        MemoSpeech.stop()
         clearRead()
         notice = nil
         reviewWorkspace = nil
@@ -693,7 +654,7 @@ struct NiuMemoPage: View {
 
     private func disconnect() {
         guard scene == .active else { return }
-        stopSpeech()
+        MemoSpeech.stop()
         clearRead()
         draft = nil
         query = ""
@@ -715,8 +676,7 @@ struct NiuMemoPage: View {
     }
 
     private func reset() {
-        initialVoiceHandled = true
-        stopSpeech()
+        MemoSpeech.stop()
         cancelRequest()
         clearResults()
         showWorkspaces(nil)

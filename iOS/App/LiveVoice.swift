@@ -26,8 +26,10 @@ final class LiveVoice: VoiceInput, @unchecked Sendable {
     var lastLoud: Double { lock.withLock { loud } }
 
     func pushPCM(_ pcm: Data) {
-        let ready: [Data] = lock.withLock {
-            guard on, output != nil else { return [] }
+        // Keep the listener that owned these samples. A scene change can
+        // replace it between conversion and delivery.
+        let delivery: ((Data) -> Void, [Data])? = lock.withLock {
+            guard on, let output else { return nil }
             var pieces = [Data](), peak: Int32 = 0
             pcm.withUnsafeBytes { raw in
                 for sample in raw.bindMemory(to: Int16.self) {
@@ -47,9 +49,8 @@ final class LiveVoice: VoiceInput, @unchecked Sendable {
             }
             if peak > 900 { loud = ProcessInfo.processInfo.systemUptime }
             delivered += UInt(pcm.count / 2)
-            return pieces
+            return pieces.isEmpty ? nil : (output, pieces)
         }
-        guard !ready.isEmpty, let output = lock.withLock({ output }) else { return }
-        ready.forEach(output)
+        if let (send, pieces) = delivery { pieces.forEach(send) }
     }
 }

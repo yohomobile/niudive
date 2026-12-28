@@ -11,7 +11,7 @@ import AVFAudio
     private lazy var notices = SessionNotices.local(desk) { [weak self] words in self?.speak(words) }
     private lazy var voice = SpokenReply(microphone)
     private func speak(_ words: String) {
-        guard phase == .live, !privateMemoActive else { return }
+        guard phase == .live else { return }
         voice.say(words, forceMute: (session as? PhoneSession)?.localVoice != nil)
     }
     @Published private(set) var signedIn=false
@@ -29,9 +29,6 @@ import AVFAudio
     @Published private(set) var todo=[String]()
     @Published private(set) var todoNow=0
     private(set) var airplane:AirplaneChange?
-    var offersMemoInstead: Bool {
-        phase == .waking && !checking && airplane == .on && link?.kind == .cellular
-    }
     @Published private(set) var level:Float=0
     @Published private(set) var lastAnswer:String?
     /// A step Skydive won't take without its owner.
@@ -75,12 +72,10 @@ import AVFAudio
     private var session:(any PhoneCall)?
     private var callMemo: MemoConversation?
     @Published private(set) var memoryStatus = ""
-    @Published private(set) var privateMemoActive = false
+    @Published private(set) var localAnswer: String?
+    var nativeConversation: Bool { (session as? PhoneSession)?.localVoice != nil }
+    private var phoneQuestionAt: Double?
     var hasMemoDraft: Bool { NiuMemoClient.shared.pendingCallDraft != nil }
-    var canAskMemo: Bool {
-        callMemo?.enabled == true && ask == nil && (session as? PhoneSession)?.voiceConnected == true
-    }
-
     private var auth:Task<Void,Never>?
     private var call:Task<Void,Never>?
     private var monitor:Task<Void,Never>?
@@ -163,57 +158,21 @@ import AVFAudio
 
     // MARK: On-device memory turns
 
-    // Stop the automatic recognizer before the owner opens the explicit
-    // mic. A fresh recognizer prevents foreground words crossing into a call.
+    /// On return to NiuDive the same opted-in mic stays local. Screen,
+    /// gestures and the remote command channel keep their background gate.
     func memoSceneChanged(_ scene: ScenePhase) {
-        guard phase == .live, let rtc = session as? PhoneSession, rtc.voiceConnected, let route = rtc.localVoice else { return }
-        if scene == .background {
-            if rtc.alive { route.start() }
-        } else {
-            route.pause()
-            if voice.readingMemory { voice.stop() }
-        }
-    }
-
-    func askCallMemo() {
-        guard phase == .live, canAskMemo, !privateMemoActive, app.applicationState == .active,
-              app.isProtectedDataAvailable, let memory = callMemo, let rtc = session as? PhoneSession else { return }
-        rtc.localVoice?.pause()
-        voice.stop()
-        askedAt = now
-        let id = ticket
-        let began = rtc.beginPrivateMemo(status: { [weak self, weak rtc] state in
-            guard let self, let rtc, self.ticket == id, self.session === rtc else { return }
-            self.privateMemoActive = state != .finished && state != .unavailable
-            switch state {
-            case .preparing: self.memoryStatus = "Preparing NiuMemo…"
-            case .listening: self.memoryStatus = "Listening · Skydive muted"
-            case .processing: self.memoryStatus = MemoCallStatus.searching.label
-            case .unavailable, .finished:
-                if self.voice.readingMemory { self.voice.stop() }
-                memory.cancelTurn()
-                self.memoryStatus = state == .finished ? memory.status.label :
-                    "Try the NiuMemo mic outside a call to set up speech."
-            }
-        }, receive: { [weak self, weak rtc] words in
-            guard let self, let rtc, self.session === rtc, self.ticket == id,
-                  self.privateMemoActive, self.app.applicationState == .active,
-                  self.app.isProtectedDataAvailable, !Task.isCancelled else { return }
-            guard let reply = await memory.respond(to: words, dedicated: true),
-                  self.session === rtc, self.ticket == id, self.privateMemoActive,
-                  self.app.applicationState == .active, self.app.isProtectedDataAvailable,
-                  !Task.isCancelled else { return }
-            await self.voice.sayMemory(reply.speech)
-        })
-        if !began { memoryStatus = "Try again when Skydive is ready." }
-    }
-
-    func cancelCallMemo() {
-        guard privateMemoActive else { return }
-        callMemo?.cancelTurn(clearTopic: true)
+        localAnswer = nil
+        guard phase == .live, let rtc = session as? PhoneSession, let route = rtc.localVoice else { return }
+        route.pause()
         if voice.readingMemory { voice.stop() }
-        (session as? PhoneSession)?.cancelPrivateMemo()
-        privateMemoActive = false
+        guard rtc.voiceConnected else { return }
+        switch scene {
+        case .active:
+            if callMemo?.enabled == true && app.isProtectedDataAvailable { route.start(localOnly: true) }
+        case .background:
+            if rtc.alive { route.start() }
+        default: break
+        }
     }
 
     // MARK: Answering Skydive
@@ -231,8 +190,13 @@ import AVFAudio
         desk.withdraw()
     }
     @discardableResult func reply(_ words:String)->Bool {
-        guard phase == .live,!privateMemoActive,session?.say(words)==true else {return false}
-        (session as? PhoneSession)?.localVoice?.interrupt()
+        guard phase == .live else { return false }
+        if let route = (session as? PhoneSession)?.localVoice {
+            guard ask == nil else { return false }
+            voice.stop()
+            return route.accept(words, typed: true)
+        }
+        guard session?.say(words)==true else {return false}
         askedAt=now
         voice.stop()
         goBack()
@@ -684,12 +648,12 @@ import AVFAudio
         let memory = MemoConversation(client: .shared)
         callMemo = memory.enabled ? memory : nil
         callMemo?.prepare()
-        memoryStatus = callMemo?.status.label ?? ""
+        memoryStatus = memory.status.label
         memory.onStatus = { [weak self] status in
             guard let self, self.ticket == id else { return }
             self.askedAt = self.now
             self.memoryStatus = status.label
-            if self.brain == .skydive, !self.privateMemoActive {
+            if self.brain == .skydive, self.app.applicationState == .background {
                 var stage = CallStage()
                 stage.begin("NiuMemo", at: Date())
                 stage.turn(status == .searching ? .thinking : .done, status.label, at: Date())
@@ -719,7 +683,7 @@ import AVFAudio
                 }
                 self.prepareControlLink(id)
             }
-            if SpeechChoice.aloud,BetterVoice.shared.reads("en") {
+            if SpeechChoice.aloud, BetterVoice.shared.reads("en") || BetterVoice.shared.reads("zh") {
                 let prepared=screen.prepareControlPlayback { voice.begin(systemSpeech:false) }
                 link?.mark(prepared ? "voice-output-ready":"voice-output-unavailable")
             }
@@ -791,26 +755,60 @@ import AVFAudio
     }
     private func wire(_ service:any PhoneCall,_ id:UUID){
         if let rtc = service as? PhoneSession, let route = rtc.localVoice {
-            route.permitted = { [weak self, weak rtc] in
-                guard let self, let rtc else { return false }
-                return self.session === rtc && self.ready(id) && rtc.acceptsVoice &&
-                    self.ask == nil && !self.privateMemoActive && !self.voice.talking
+            route.permitted = { [weak self, weak rtc, weak route] in
+                guard let self, let rtc, let route, self.session === rtc,
+                      self.ask == nil, !self.voice.talking else { return false }
+                if route.localOnly {
+                    guard self.ticket == id, self.phase == .live, self.app.applicationState == .active,
+                          self.app.isProtectedDataAvailable, !self.recovery.paused,
+                          let capture = self.capture, self.now - capture.lastAudioAt < 2 else { return false }
+                    return self.callMemo?.enabled == true && rtc.acceptsLocalSpeech
+                }
+                return self.ready(id) && rtc.acceptsVoice
+            }
+            route.answeringPhone = { [weak self, weak rtc] in
+                guard let self, rtc?.awaitingReply == true, let at = self.phoneQuestionAt else { return false }
+                return self.now - at < 60
             }
             route.heard = { [weak self] in
                 guard let self else { return }
                 self.askedAt = self.now
+                self.phoneQuestionAt = nil
+                self.localAnswer = nil
+            }
+            route.onLocal = { [weak self] in
+                guard let self, self.ticket == id else { return }
+                self.lastAnswer = nil
+            }
+            route.typedCommand = { [weak self, weak rtc] words in
+                guard let self, let rtc, self.session === rtc, self.ticket == id,
+                      self.phase == .live, self.ask == nil, rtc.acceptsLocalSpeech,
+                      self.app.isProtectedDataAvailable, rtc.say(words) else { return false }
+                self.goBack()
+                return true
+            }
+            route.chat = { [weak self, weak route] text in
+                guard let self, route?.permitted() == true, !Task.isCancelled else { return }
+                self.lastAnswer = text
+                if SpeechChoice.aloud { await self.voice.sayMemory(text) }
             }
             route.forward = { [weak self, weak rtc] words in
-                self?.activity.show(CallStage())
-                return rtc?.say(words) == true
+                guard let self, let rtc, self.session === rtc, self.ready(id), rtc.acceptsVoice,
+                      self.ask == nil, rtc.localVoice?.localOnly == false else { return false }
+                self.activity.show(CallStage())
+                return rtc.say(words)
             }
             route.speak = { [weak self, weak route] line in
                 guard let self, route?.permitted() == true, !Task.isCancelled else { return }
+                if route?.localOnly == true {
+                    // A local result is never used as a remote answer, notification or idle summary.
+                    self.localAnswer = line
+                }
                 await self.voice.sayMemory(line)
             }
             route.failed = { [weak self, weak rtc] in
                 guard let self, let rtc, self.session === rtc, self.ticket == id, self.phase == .live else { return }
-                self.finish(.session("Voice input stopped. Try Ask NiuMemo before starting a new call, or turn off call memory."), code: "voice-unavailable")
+                self.finish(.session("Voice input stopped. Check the speech language in Library before calling again."), code: "voice-unavailable")
             }
         }
         if let router = service as? RouterCall {
@@ -826,6 +824,7 @@ import AVFAudio
         service.onAnswer={ [weak self] value in
             guard let self,self.ticket==id else {return}
             self.lastAnswer=value
+            self.phoneQuestionAt = self.now
             self.notices.answer(value)
         }
         service.onStep={ [weak self] event in
@@ -845,7 +844,6 @@ import AVFAudio
         service.onHangup={ [weak self] in if self?.ticket==id {self?.finish(nil,code:"hangup")} }
         service.onAsk={ [weak self] request in
             guard let self,self.ticket==id,self.phase == .live else {return false}
-            guard !self.privateMemoActive else { return false }
             (self.session as? PhoneSession)?.localVoice?.interrupt()
             if self.voice.readingMemory { self.voice.stop() }
             self.ask=request
@@ -872,7 +870,6 @@ import AVFAudio
     /// the same screen and microphone. Nothing that was planned is repeated.
     private func dropped(_ id:UUID,_ service:any PhoneCall,_ reason:FlightFault?,code:String){
         guard ticket==id,session===service else {return}
-        cancelCallMemo()
         callMemo?.cancelTurn(clearTopic: true)
         if voice.readingMemory { voice.stop() }
         // A long call may drop now and then. Only drops in a row count.
@@ -1089,7 +1086,7 @@ import AVFAudio
         if let capture,now-capture.lastAudioAt>MicWatch.limit+2 {finish(.noMedia,code:"audio-stopped");return}
         // Dialled again while NiuDive was open, so it couldn't listen yet.
         if session?.voice.deliveredFrames==0 {session?.arm()}
-        if let rtc = session as? PhoneSession, rtc.alive, !privateMemoActive { rtc.localVoice?.start() }
+        if let rtc = session as? PhoneSession, rtc.alive { rtc.localVoice?.start() }
         if app.applicationState == .active {inFront=now}
         if now-max(lineUp,inFront)>8 && (frames==0 || session?.voice.deliveredFrames==0) {
             finish(.noMedia,code:"no-media");return
@@ -1171,9 +1168,10 @@ import AVFAudio
             let message = code=="quiet" ? "The call ended after 2 minutes without a request." : reason?.message
             notices.finish(message)
         }
-        cancelCallMemo()
         callMemo?.end()
         callMemo = nil
+        localAnswer = nil
+        phoneQuestionAt = nil
         memoryStatus = ""
         voice.finish()
         ticket=UUID()

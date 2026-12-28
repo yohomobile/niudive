@@ -117,8 +117,7 @@ private final class MemoStub: URLProtocol, @unchecked Sendable {
         let chinese = MemoVoiceIntent.reply([example], question: "咖啡")
         precondition(english.contains("Hot oat latte") && !english.contains("示例") && english.contains("disputed"))
         precondition(chinese.contains("拿铁") && chinese.contains("过时") && chinese.contains("争议") && !chinese.contains("Hot"))
-        precondition(MemoVoiceIntent.reply([example, example], question: "Coffee?").contains("on screen"))
-        precondition(!MemoVoiceIntent.reply([example, example], question: "Coffee?", inCall: true).contains("on screen"))
+        precondition(!MemoVoiceIntent.reply([example, example], question: "Coffee?").contains("on screen"))
         let voice = try MemoAuthorization(origin: origin, allowWriting: true)
         let items = URLComponents(url: voice.url, resolvingAgainstBaseURL: false)!.queryItems!
         precondition(items.first { $0.name == "client_id" }?.value == "niudive-ios-voice-beta")

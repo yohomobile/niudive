@@ -88,20 +88,16 @@ private final class RecallFixture: URLProtocol, @unchecked Sendable {
     static func main() async throws {
         for text in ["NiuMemo", "Niu Memo，能读到吗？", "牛米莫连接好了吗？",
                      "你能讀到我連接的牛memo裡面的記憶嗎？", "你能读取到我的长期记忆吗",
-                     "你现在可以读到我连接的记忆内容吗？", "Is my New Memo connected?"] {
+                     "你现在可以读到我连接的记忆内容吗？", "Is my New Memo connected?",
+                     "这次会话有 NiuMemo MCP 工具吗？", "你有 Niu Memo MCP 工具吗？", "Do you have the NiuMemo MCP tool?"] {
             precondition(Intent.route(text) == .status, text)
-            precondition(Intent.standalone(text) == .search(""), text)
         }
         for text in ["给我看看我都有些什么记忆", "读一下所有的记忆", "可以帮我念一下牛米莫里面存的全部记忆吗",
                      "Niu Memo 里有什么？", "Niu Memo 的记忆有哪些？", "我的 NiuMemo 里面有什么记忆？",
                      "读取我连接的NiuMemo记忆库", "你能读一下我记忆里面的所有内容吗",
                      "Show me the memories I have in NiuMemo", "What have I saved in Niu Memo?"] {
             precondition(Intent.route(text) == .recent, text)
-            precondition(Intent.standalone(text) == .search(""), text)
         }
-        precondition(Intent.standalone("牛 Memo 读取我的咖啡偏好") == .search("咖啡"))
-        precondition(Intent.standalone("NiuMemo，读取我的记忆，再发送给朋友") == nil)
-        precondition(Intent.standalone("请帮我记住我喜欢茶") == .remember("我喜欢茶"))
         precondition(Intent.route("我最近在忙什么？") == .lookup("工作"))
         precondition(Intent.route("这周我都在跟进哪些项目？") == .lookup("项目"))
         precondition(Intent.route("提醒我上周承诺的事情") == .lookup("承诺"))

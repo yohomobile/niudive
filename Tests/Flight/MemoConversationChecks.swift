@@ -3,9 +3,9 @@ import Foundation
 private final class ConversationVault: MemoTokenStore {
     var tokens: MemoTokens?
 
-    init(proposals: Bool) {
+    init(proposals: Bool, personal: Bool = false) {
         tokens = MemoTokens(access: "offline-access", refresh: "offline-refresh", expires: .distantFuture,
-                            voiceClient: true, proposals: proposals)
+                            voiceClient: true, proposals: proposals, personalClient: personal, personal: personal)
     }
 
     func read() -> MemoTokens? { tokens }
@@ -71,6 +71,9 @@ private final class ConversationProvider: URLProtocol, @unchecked Sendable {
                 let arguments = parameters["arguments"] as! [String: Any]
                 let workspace = arguments["workspace"] as? String
                 precondition([Self.first, Self.second].contains { $0.id.uuidString.lowercased() == workspace })
+                if let filter = arguments["voice"] as? [String: Any], filter["kind"] as? String == "note" {
+                    precondition(filter["personalOnly"] as? Bool == true && filter["key"] as? String == "狗")
+                }
                 Self.queries.append(arguments["query"] as! String)
                 if Self.holdNextSearch {
                     Self.holdNextSearch = false
@@ -78,6 +81,27 @@ private final class ConversationProvider: URLProtocol, @unchecked Sendable {
                     Self.heldRows = Self.nextRows
                 } else {
                     returnRows(Self.nextRows)
+                }
+            case "personal_save", "personal_forget":
+                let args = parameters["arguments"] as! [String: Any]
+                precondition(args["confirmed"] as? Bool == true)
+                precondition(args["workspace"] as? String == Self.first.id.uuidString.lowercased())
+                let prior = Self.nextRows.first
+                precondition(args["id"] as? String == prior?["id"] as? String)
+                precondition(args["base_version"] as? Int == prior?["version"] as? Int)
+                if name == "personal_forget" {
+                    precondition(prior != nil)
+                    Self.nextRows = []
+                    respond(200, result: ["structuredContent": ["status": "forgotten"]])
+                } else {
+                    precondition(args["kind"] as? String == "note" && args["key"] as? String == "狗")
+                    var row = args
+                    row["id"] = (prior?["id"] as? String) ?? UUID().uuidString.lowercased()
+                    row["version"] = ((prior?["version"] as? Int) ?? 0) + 1
+                    row["stale"] = false
+                    row["disputed"] = false
+                    Self.nextRows = [row]
+                    respond(200, result: ["structuredContent": ["status": "saved", "memory": row]])
                 }
             default:
                 preconditionFailure("Unexpected provider tool in offline conversation test")
@@ -136,7 +160,7 @@ private extension InputStream {
         ["id": UUID().uuidString, "title": title, "content": content, "stale": stale, "disputed": disputed]
     }
 
-    private static func client(proposals: Bool = true) throws -> NiuMemoClient {
+    private static func client(proposals: Bool = true, personal: Bool = false) throws -> NiuMemoClient {
         ConversationProvider.calls = []
         ConversationProvider.queries = []
         ConversationProvider.available = [first, second]
@@ -145,7 +169,7 @@ private extension InputStream {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [ConversationProvider.self]
         let client = NiuMemoClient(origin: ConversationProvider.origin,
-                                   store: ConversationVault(proposals: proposals), configuration: config) { _ in
+                                   store: ConversationVault(proposals: proposals, personal: personal), configuration: config) { _ in
             preconditionFailure("Offline conversation must not open the authorization browser")
         }
         _ = try client.loadCallSetting()
@@ -191,6 +215,55 @@ private extension InputStream {
         precondition(call.draft == nil && writer.pendingCallDraft == "my tea is plain")
         writer.discardCallDraft()
         precondition(writer.pendingCallDraft == nil)
+    }
+
+    private static func namedFacts() async throws {
+        for (words, key, content) in [
+            ("记住我的狗叫大米", "狗", "我的狗叫大米"),
+            ("記住我的貓叫阿福。", "貓", "我的貓叫阿福"),
+            ("记住我的狗的名字是小麦", "狗", "我的狗的名字是小麦"),
+            ("Remember my dog is named Rice.", "dog", "my dog is named Rice"),
+            ("Please remember that my dog's name is Bean", "dog", "my dog's name is Bean"),
+            ("Remember my meeting point is the east entrance", "meeting point", "my meeting point is the east entrance")
+        ] {
+            guard case .save(let edit) = MemoPersonal.parse(words) else { preconditionFailure(words) }
+            precondition(edit.kind == "note" && edit.key == key && edit.content == content && edit.replacing == nil)
+        }
+        guard case .forget("note", "dog") = MemoPersonal.parse("Forget my dog") else { preconditionFailure() }
+        guard case .save(let seat) = MemoPersonal.parse("记住我的飞机座位偏好是靠窗"),
+              case .save(let coffee) = MemoPersonal.parse("Remember my usual coffee is a latte"),
+              case .save(let project) = MemoPersonal.parse("记住蓝鲸项目进度是已完成") else { preconditionFailure() }
+        precondition(seat.key == MemoPersonal.seat && coffee.key == MemoPersonal.coffee && project.kind == "project")
+        for words in ["我的狗叫大米", "记住我的狗叫什么？", "记住我的狗不是大米", "记住我的狗可能叫大米",
+                      "记住这次我的狗叫阿福", "Remember my dog is named Rice?", "Remember my pet is not a dog",
+                      "Remember my name is maybe Bob", "Remember my password is a synthetic fixture", "My dog is named Rice"] {
+            if case .save = MemoPersonal.parse(words) { preconditionFailure(words) }
+        }
+
+        let writer = try client(proposals: false, personal: true)
+        try writer.setCallMemory(true, in: first)
+        var call = MemoConversation(client: writer)
+        let preview = await call.respond(to: "记住我的狗叫大米")
+        precondition(call.status == .confirmation && preview?.speech.contains("我的狗叫大米") == true)
+        precondition(ConversationProvider.nextRows.isEmpty)
+        _ = await call.respond(to: "确认保存")
+        precondition(call.status == .saved && ConversationProvider.nextRows.first?["content"] as? String == "我的狗叫大米")
+        call.end()
+
+        call = MemoConversation(client: writer)
+        let updated = await call.respond(to: "记住我的狗叫小麦")
+        precondition(updated?.speech.contains("更新") == true && call.status == .confirmation)
+        _ = await call.respond(to: "确认保存")
+        precondition(call.status == .saved && ConversationProvider.nextRows.first?["content"] as? String == "我的狗叫小麦")
+        precondition(ConversationProvider.nextRows.first?["version"] as? Int == 2)
+        _ = await call.respond(to: "忘记我的狗")
+        precondition(call.status == .confirmation && !ConversationProvider.nextRows.isEmpty)
+        _ = await call.respond(to: "确认忘记")
+        _ = await call.respond(to: "确认忘记")
+        precondition(ConversationProvider.nextRows.isEmpty)
+        precondition(ConversationProvider.calls.filter { $0 == "personal_save" }.count == 2)
+        precondition(ConversationProvider.calls.filter { $0 == "personal_forget" }.count == 1)
+        print("PASS bilingual named notes, preview, cross-call correction and single-use forget")
     }
 
     private static func privacyAndHints() async throws {
@@ -347,6 +420,7 @@ private extension InputStream {
 
     static func main() async throws {
         try await permissionsAndDrafts()
+        try await namedFacts()
         try await privacyAndHints()
         try await followUpAndSuperseding()
         try await workspaceSwitchAndRevocation()

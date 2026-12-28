@@ -76,8 +76,13 @@ struct MemoResponse {
     init(client: NiuMemoClient, clock: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }) {
         self.client = client
         self.clock = clock
-        consent = try? client.loadCallSetting()
-        status = consent == nil ? .off : .ready
+        do {
+            consent = try client.loadCallSetting()
+            status = consent == nil ? .off : .ready
+        } catch {
+            consent = nil
+            status = .unavailable
+        }
     }
 
     // Called while the call is connecting. Fetch capability metadata only.
@@ -89,12 +94,30 @@ struct MemoResponse {
         }
     }
 
+    func prefetch(_ receive: @escaping @MainActor (MemoPageResult) -> Void) -> Task<Void, Never>? {
+        guard enabled else { return nil }
+        prepare()
+        let ready = preparation
+        return Task { [weak self] in
+            let prepared = await ready?.value
+            guard let self, !Task.isCancelled, enabled, let space = workspace ?? prepared,
+                  let recent = try? await client.searchPage("", in: space, voice: MemoSearchFilter()),
+                  !Task.isCancelled, enabled else { return }
+            receive(recent)
+        }
+    }
+
     func cancelTurn(clearTopic: Bool = false) {
         sequence &+= 1
         pending?.cancel()
         pending = nil
         if clearTopic { previous = nil; review = nil; seatSource = nil }
         if status == .searching { status = enabled ? .ready : .unavailable }
+    }
+
+    func forwardedCommand(since start: TimeInterval) {
+        if enabled && status != .ready { status = .ready }
+        record("Ordinary command forwarded", since: start)
     }
 
     func end() {
@@ -107,7 +130,7 @@ struct MemoResponse {
         status = .off
     }
 
-    func plan(_ words: String, dedicated: Bool = false) -> MemoTurn? {
+    func plan(_ words: String) -> MemoTurn? {
         guard !ended else { return nil }
         if words.contains("一条") || words.contains("正文") || words.hasPrefix("Read ") || words.hasPrefix("read ") {
             let sentence = words.lowercased().trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
@@ -123,17 +146,13 @@ struct MemoResponse {
         if MemoVoiceIntent.sensitive(words) && MemoVoiceIntent.isMemoryRequest(words) { return .lookup("") }
         let topic = previous.flatMap { clock() - $0.at < 75 ? $0.query : nil }
         if let turn = MemoVoiceIntent.route(words, following: topic) {
-            if case .preference = turn, consent == nil, !dedicated { return nil }
+            if case .preference = turn, consent == nil { return nil }
             return turn
         }
         // An ambiguous or compound memory request must not fall through
         // to model/device execution. Ask the owner for a focused question.
         if MemoVoiceIntent.isMemoryRequest(words) { return .lookup("") }
-        guard dedicated, let intent = MemoVoiceIntent.parse(words) else { return nil }
-        switch intent {
-        case .search(let question): return .lookup(question)
-        case .remember(let text): return .remember(text)
-        }
+        return nil
     }
 
     private func personalCommand(_ words: String) -> MemoPersonal.Command? {
@@ -148,9 +167,12 @@ struct MemoResponse {
         }
     }
 
-    func respond(to words: String, dedicated: Bool = false) async -> MemoResponse? {
+    // A reader gets a resolved, consent-scoped workspace only inside this
+    // turn's existing cancellation, authorization and deadline boundary.
+    typealias Reader = @MainActor (NiuMemoClient, MemoWorkspace) async throws -> (speech: String, matches: Int)
+    func respond(to words: String, reader: Reader? = nil) async -> MemoResponse? {
         cancelTurn()
-        guard let turn = plan(words, dedicated: dedicated) else {
+        guard let turn = plan(words) ?? (reader == nil ? nil : .lookup(words)) else {
             previous = nil
             review = nil
             seatSource = nil
@@ -165,7 +187,7 @@ struct MemoResponse {
         }
         let zh = MemoVoiceIntent.chinese(words)
         let preference: Bool
-        if case .preference = turn { preference = !dedicated } else { preference = false }
+        if case .preference = turn { preference = true } else { preference = false }
         guard !MemoVoiceIntent.sensitive(words) else {
             previous = nil
             status = .blocked
@@ -190,7 +212,7 @@ struct MemoResponse {
         let number = sequence
         status = .searching
         let task = Task { [weak self] in
-            try? await self?.resolve(turn, words: words, command: command, zh: zh, preference: preference, sequence: number)
+            try? await self?.resolve(turn, words: words, command: command, zh: zh, preference: preference, sequence: number, reader: reader)
         }
         pending = task
         let timer = Task {
@@ -235,7 +257,7 @@ struct MemoResponse {
             "I couldn’t access NiuMemo. Check your connection and access.", continueTask: false)
     }
 
-    private func resolve(_ turn: MemoTurn, words: String, command: MemoPersonal.Command?, zh: Bool, preference: Bool, sequence number: Int) async throws -> MemoResponse? {
+    private func resolve(_ turn: MemoTurn, words: String, command: MemoPersonal.Command?, zh: Bool, preference: Bool, sequence number: Int, reader: Reader?) async throws -> MemoResponse? {
         guard let consent, enabled, let id = client.callWorkspaceID, number == sequence else { return nil }
         if let preparation {
             let space = await preparation.value
@@ -264,8 +286,8 @@ struct MemoResponse {
         case .status:
             previous = nil
             status = .ready
-            return MemoResponse(speech: zh ? "可以，NiuMemo 已连接到这通通话选定的工作区。你可以问我一条具体的记忆。" :
-                "Yes. NiuMemo is connected to the workspace selected for this call. You can ask about a specific memory.", continueTask: false)
+            return MemoResponse(speech: zh ? "NiuDive 已连接到 NiuMemo。你可以直接问我有关记忆的问题。" :
+                "Yes. NiuDive is connected to NiuMemo for this call. You can ask about a memory directly.", continueTask: false)
         case .recent:
             previous = nil
             let rows = try await client.search("", in: workspace, voice: MemoSearchFilter())
@@ -273,7 +295,7 @@ struct MemoResponse {
             if ["读一条", "读出内容", "念一条", "朗读正文", "最新一条", "read the latest", "read one memory"].contains(where: words.lowercased().contains),
                let row = rows.first(where: { !$0.disputed && !$0.stale && MemoVoiceIntent.safeForPlayback($0) }) {
                 status = .matched(1)
-                return MemoResponse(speech: MemoVoiceIntent.reply([row], question: zh ? "记忆" : "memory", inCall: true), continueTask: false)
+                return MemoResponse(speech: MemoVoiceIntent.reply([row], question: zh ? "记忆" : "memory"), continueTask: false)
             }
             let titles = MemoVoiceIntent.recentTitles(rows)
             status = titles.isEmpty ? .missing : .matched(titles.count)
@@ -303,6 +325,14 @@ struct MemoResponse {
             }
             return MemoResponse(speech: text, continueTask: false)
         case .lookup(let query), .preference(let query):
+            if case .lookup = turn, let reader {
+                let answer = try await reader(client, workspace)
+                guard enabled, number == sequence, !Task.isCancelled else { return nil }
+                // Only keep the topic of a successful question, never an answer.
+                previous = answer.matches > 0 ? (String(query.prefix(180)), clock()) : nil
+                status = answer.matches > 0 ? .matched(answer.matches) : .missing
+                return MemoResponse(speech: answer.speech, continueTask: false)
+            }
             let matches = try await client.recall(query, in: workspace, voice: MemoPersonal.filter(words, query: query))
             guard number == sequence, enabled, !Task.isCancelled else { return nil }
             let safe = matches.filter(MemoVoiceIntent.safeForPlayback).filter {
@@ -313,7 +343,7 @@ struct MemoResponse {
             let found = preference ? source.filter { !$0.stale && !$0.disputed } : source
             previous = found.isEmpty ? nil : (String(query.prefix(180)), clock())
             status = found.isEmpty ? .missing : .matched(found.count)
-            let speech = MemoVoiceIntent.reply(found, question: zh ? "记忆" : "memory", inCall: true, focus: query)
+            let speech = MemoVoiceIntent.reply(found, question: zh ? "记忆" : "memory", focus: query)
             let hint = preference && allowsHints ? Self.hint(found, for: query) : nil
             return MemoResponse(speech: speech, continueTask: preference, preference: hint)
         }
@@ -452,7 +482,7 @@ struct MemoResponse {
             }
             var parts = hits.prefix(resume ? 1 : 3).map { row -> String in
                 let date = row.updatedAt.map { String($0.prefix(10)) + " " } ?? ""
-                return date + String(row.title.prefix(35)) + " " + MemoVoiceIntent.reply([row], question: zh ? "记忆" : "memory", inCall: true)
+                return date + String(row.title.prefix(35)) + " " + MemoVoiceIntent.reply([row], question: zh ? "记忆" : "memory")
             }
             if hits.count > 3 || cursor != nil {
                 let count = hits.count

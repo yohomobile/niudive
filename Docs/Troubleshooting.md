@@ -179,7 +179,7 @@ Mobile Dive couldn’t confirm that Mobile Dive Local is off.
 
 **Start once without cellular**
 
-iOS couldn’t open controls over cellular. A voice-only memory question needs no control connection. Tap **Ask NiuMemo** on the home screen.
+iOS couldn’t open controls over cellular.
 
 1. Stay online. Join trusted Wi-Fi if available.
 2. Tap **Try again**. If a connection is already starting, joining Wi-Fi resumes it automatically.

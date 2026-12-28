@@ -12,6 +12,12 @@ import DiveVoice
     private(set) var state = State.none
     /// The Mandarin pack, offered to everyone from Settings.
     private(set) var mandarinState = State.none
+    /// The last route chosen in this process. No utterance or history.
+    enum MandarinRoute { case pack, system }
+    private(set) var lastMandarinRoute: MandarinRoute?
+    func usedMandarinPack(_ usedPack: Bool) {
+        lastMandarinRoute = usedPack ? .pack : .system
+    }
     /// False once it has taken the app down on this phone.
     @ObservationIgnored private var trusted = UserDefaults.standard.object(forKey: SpeechChoice.better) as? Bool ?? true
 
@@ -42,6 +48,7 @@ import DiveVoice
             UserDefaults.standard.set(false, forKey: Self.mandarinTrustKey)
             try? files.removeItem(at: tryingMandarin)
         }
+        if !mandarinTrusted { mandarinState = .failed }
     }
     private func fetch(_ progress: @escaping @Sendable (Double) -> Void) async throws {
         try await VoiceFiles.download(to: folder, progress: progress)
@@ -65,6 +72,7 @@ import DiveVoice
     }
     private func loadMandarin() {
         guard mandarinState == .none || mandarinState == .failed else { return }
+        lastMandarinRoute = nil
         mandarinState = .loading(0)
         Task {
             do {

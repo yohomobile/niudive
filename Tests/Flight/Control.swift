@@ -23,9 +23,7 @@ import Foundation
         defaults.set(true,forKey: ControlVPN.key)
         precondition(ControlVPN.maySwitch(in: defaults))
         precondition(requests.take() == nil)
-        precondition(AskNiuMemo.supportedModes == .foreground(.immediate))
-        _ = try await AskNiuMemo().perform()
-        precondition(requests.take() == .memo && requests.take() == nil && ControlHost.presses.isEmpty)
+        precondition(DiveShortcuts.appShortcuts.count == 1)
         precondition(DiveControlIntent.supportedModes == .background)
         if #available(macOS 27.0, *) { precondition(DiveControlIntent.allowedExecutionTargets == .main) }
         _ = try await DiveControlIntent(.start).perform()

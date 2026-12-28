@@ -5,6 +5,7 @@ import Foundation
 @MainActor final class SkydiveVoice {
     let input = LiveVoice(rate: 16_000)
     private let memory: MemoConversation
+    private let assistant: DiveAssistant
     private let makeEars: () -> any CallEars
     private var ears: (any CallEars)?
     private var listener: Task<Void, Never>?
@@ -12,15 +13,21 @@ import Foundation
     private var epoch = 0
     private var turn = 0
     private var closed = false
+    private(set) var localOnly = false
 
     var permitted: () -> Bool = { false }
     var forward: (String) -> Bool = { _ in false }
     var speak: (String) async -> Void = { _ in }
     var failed: () -> Void = {}
+    var answeringPhone: () -> Bool = { false }
     var heard: () -> Void = {}
+    var onLocal: () -> Void = {}
+    var typedCommand: ((String) -> Bool)?
+    var chat: ((String) async -> Void)?
 
-    init(memory: MemoConversation, makeEars: @escaping () -> any CallEars) {
+    init(memory: MemoConversation, models: DiveAssistant.Models = .init(), makeEars: @escaping () -> any CallEars) {
         self.memory = memory
+        self.assistant = DiveAssistant(memory: memory, models: models)
         self.makeEars = makeEars
     }
 
@@ -29,6 +36,7 @@ import Foundation
     func prepare() async throws {
         guard !closed else { throw CancellationError() }
         if ears != nil { return }
+        assistant.prepare()
         let source = makeEars()
         let id = epoch
         do {
@@ -41,8 +49,15 @@ import Foundation
         }
     }
 
-    func start() {
-        guard !closed, listener == nil else { return }
+    /// A transcript cannot cross the boundary between the shared app and
+    /// NiuDive. Restart the recognizer even if the inactive event was skipped.
+    func start(localOnly: Bool = false) {
+        guard !closed else { return }
+        if self.localOnly != localOnly {
+            if listener != nil || ears != nil { pause() }
+            self.localOnly = localOnly
+        }
+        guard listener == nil else { return }
         let id = epoch
         listener = Task { [weak self] in
             do {
@@ -67,7 +82,7 @@ import Foundation
         turn &+= 1
         reply?.cancel()
         reply = nil
-        memory.cancelTurn(clearTopic: clearTopic)
+        assistant.cancel(clear: clearTopic)
     }
 
     func pause() {
@@ -84,59 +99,59 @@ import Foundation
     func close() {
         closed = true
         pause()
+        assistant.close()
         input.stop()
     }
 
-    private func accept(_ raw: String) {
+    @discardableResult func accept(_ raw: String, typed: Bool = false) -> Bool {
         let words = raw.trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: #"^(?:(?:hey|hi)[\s,]+|[嘿嗨][\s，、]*)?sky\s*dive(?![a-z])[\s,，。:：、.]*"#,
                                   with: "", options: [.regularExpression, .caseInsensitive])
-        guard permitted(), words.contains(where: { $0.isLetter || $0.isNumber }) else { return }
-        heard()
+        guard !closed, permitted(), words.contains(where: { $0.isLetter || $0.isNumber }) else { return false }
         let start = ProcessInfo.processInfo.systemUptime
-        let plan = memory.plan(words)
-        interrupt(clearTopic: plan == nil)
+        let plan = assistant.plan(words, answeringPhone: answeringPhone())
+        guard !localOnly || plan.foreground || (typed && plan == .phone) else { return false }
+        heard()
+        interrupt(clearTopic: plan == .phone)
         let number = turn
-        let zh = MemoVoiceIntent.chinese(words)
-        if plan == nil {
-            if MemoVoiceIntent.sensitive(words) {
-                reply = Task { [weak self] in
-                    guard let self, turn == number, !Task.isCancelled, permitted() else { return }
-                    await speak(zh ? "这句话没有发送，请换个简短的说法，避免敏感内容。" :
-                        "I didn’t send that. Try a shorter request without sensitive details.")
-                }
-            } else if !forward(words) {
-                failed()
-            } else {
-                memory.record("Ordinary command forwarded", since: start)
-            }
-            return
+        if plan == .phone {
+            let sent = typed ? typedCommand?(words) == true : forward(words)
+            if sent { memory.forwardedCommand(since: start) }
+            else if !typed { failed() }
+            return sent
         }
-        reply = Task { [weak self, memory] in
-            guard !Task.isCancelled, self?.turn == number, self?.permitted() == true else { return }
-            let answer = await memory.respond(to: words)
+        onLocal()
+        reply = Task { [weak self, assistant] in
+            guard self?.turn == number, !Task.isCancelled, self?.permitted() == true else { return }
+            let result: DiveAssistant.Result
+            do {
+                result = try await assistant.resolve(plan, words: words, localOnly: self?.localOnly != false, typed: typed)
+            } catch {
+                guard !Task.isCancelled, self?.turn == number else { return }
+                result = .speech(MemoVoiceIntent.chinese(words) ? "这次没能完成，请再试一次。" : "Please try again.")
+            }
             guard let self, turn == number, !Task.isCancelled, permitted() else { return }
-            memory.record(memory.status.label, since: start)
-            guard let answer else {
-                await speak(zh ? "暂时无法读取记忆，请检查 NiuMemo 授权。" :
-                    "I couldn’t access your memories. Check your NiuMemo connection.")
-                return
+            switch result {
+            case .ignored: return
+            case .conversation(let line):
+                memory.record("On-device conversation", since: start)
+                if let chat { await chat(line) } else { await speak(line) }
+            case .speech(let line):
+                memory.record(memory.status.label, since: start)
+                await speak(line)
+            case .phone:
+                guard typed || !localOnly else { return }
+                assistant.cancel(clear: true)
+                let sent = typed ? typedCommand?(words) == true : forward(words)
+                if sent { memory.forwardedCommand(since: start) }
+                else if typed { await speak(MemoVoiceIntent.chinese(words) ? "没有发出指令，请再试一次。" : "Command not sent. Please try again.") }
+                else { failed() }
+            case .preview(let preference):
+                guard !localOnly, memory.enabled, memory.allowsHints else { return }
+                if forward(preference.preview) { memory.record("Confirmed preview", since: start) }
+                else { failed() }
             }
-            // There is no separate preference field in Skydive. Never put a
-            // memory, a generated instruction or a hint in an owner message.
-            let depends = MemoResponse.requiresPreference(words)
-            // If no preference matched an independent request, do not
-            // serialize a negative spoken response before handling it.
-            if !depends, answer.continueTask, memory.enabled, memory.status == .missing {
-                if !forward(words) { failed() }
-                return
-            }
-            let clarify = depends && answer.continueTask
-            let next = zh ? " 请告诉我下一步怎么做。" : " Tell me what to do next."
-            await speak(answer.speech + (clarify ? next : ""))
-            guard turn == number, !Task.isCancelled, permitted(), memory.enabled,
-                  case .preference = plan, answer.continueTask, !depends else { return }
-            if !forward(words) { failed() }
         }
+        return true
     }
 }

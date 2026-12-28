@@ -66,20 +66,8 @@ final class PhoneEars: CallEars, @unchecked Sendable {
     private static let turn = NSLock()
     nonisolated(unsafe) private static var leaving: Task<Void, Never>?
 
-    // A canceled foreground turn may still be exiting its recognition loop.
-    // Automatic opening waits for that loop and then for analyzer shutdown.
-    nonisolated(unsafe) private static var privateExit: Task<Void, Never>?
-    static func waitForPrivateExit(_ task: Task<Void, Never>) {
-        turn.withLock { privateExit = task }
-    }
-
-    static func waitForClose() async {
-        await turn.withLock { leaving }?.value
-    }
-
     func open() async throws {
-        await Self.turn.withLock { Self.privateExit }?.value
-        await Self.waitForClose()
+        await Self.turn.withLock { Self.leaving }?.value
         try Task.checkCancellation()
         try await Self.install(speechLocale)
         try Task.checkCancellation()
@@ -206,7 +194,7 @@ final class PhoneEars: CallEars, @unchecked Sendable {
         if let analyzer { Self.retire(analyzer) }
     }
 
-    static func retire(_ analyzer: SpeechAnalyzer) {
+    private static func retire(_ analyzer: SpeechAnalyzer) {
         Self.turn.withLock {
             let before = Self.leaving
             Self.leaving = Task { await before?.value; await analyzer.cancelAndFinishNow() }

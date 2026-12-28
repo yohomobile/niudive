@@ -20,18 +20,6 @@ enum MemoVoiceIntent: Equatable {
         return spokenIntent(text)
     }
 
-    /// The dedicated microphone already has a selected workspace. Use an
-    /// empty search only for an explicit overview or connection check.
-    static func standalone(_ text: String) -> Self? {
-        guard !sensitive(text), !matches(normalized(text), secondaryAction) else { return nil }
-        switch route(text) {
-        case .status, .recent: return .search("")
-        case .remember(let draft): return .remember(draft)
-        case .lookup(let query), .preference(let query): return query.isEmpty ? nil : .search(query)
-        case nil: return parse(text)
-        }
-    }
-
     private static func spokenIntent(_ text: String) -> Self? {
         let spaces = CharacterSet.whitespacesAndNewlines
         let separators = spaces.union(CharacterSet(charactersIn: ",，。:：!?！？.、"))
@@ -171,7 +159,7 @@ enum MemoVoiceIntent: Equatable {
         value.unicodeScalars.contains { (0x3400...0x9fff).contains($0.value) }
     }
 
-    static func reply(_ found: [MemoEntry], question: String, inCall: Bool = false, focus: String? = nil) -> String {
+    static func reply(_ found: [MemoEntry], question: String, focus: String? = nil) -> String {
         let zh = chinese(question)
         guard let item = found.first(where: safeForPlayback) else {
             return zh ? "没查到匹配的已批准记忆。" : "No approved memory matched your search."
@@ -193,7 +181,6 @@ enum MemoVoiceIntent: Equatable {
             let excerpt = focusedExcerpt(body, for: focus ?? question)
             sentences.append(excerpt)
         }
-        if found.count > 1 && !inCall { sentences.append(zh ? "屏幕上还有其他匹配结果。" : "There are more matches on screen.") }
         return sentences.joined(separator: " ")
     }
 
@@ -375,6 +362,10 @@ enum MemoVoiceIntent: Equatable {
         #"(?:(?:我|我们|我們).*(?:上次|之前|以前|昨天|平时|平時|记过|記過|记录过|記錄過)|^(?:上次|之前|昨天)).*(?:什么|什麼|哪里|哪裡|在哪|哪家|哪个|哪個|多少|几点|幾點|吗|嗎|呢)"#
     ].map { compile($0) }
     private static let statusPatterns = [
+        // Connection questions are answered by the app after checking the
+        // current grant. Do not search for the tool name or list titles.
+        #"^(?:你|[这這]次[会會][话話]|本次通[话話])?(?:有|有[没沒]有|能用)niumemomcp(?:工具)?[吗嗎]?$"#,
+        #"^(?:do you have|can you use) (?:the )?niumemo mcp(?: tool)?$"#,
         #"^(?:现在|現在|目前)?[你您]?(?:现在|現在|目前|真的)?(?:能不能|可不可以|能否|是否|已经|已經|可以|有[没沒]有|能|能[够夠])?(?:正常|成功|直接)?(?:访问|訪問|看|[读讀]取?|查|[连連]上|[连連]接|[调調]取|[调調]用|用)(?:得到|到|[见見]|了|上|成功)?我?[们們]?的?(?:已[经經]?)?(?:关联|關聯|保存|[连連链鏈]接|[连連]上|接入)?[好了]?的?(?:niumemo)?(?:[里裡]面?|中|[内內])?的?(?:任何|所有|全部)?(?:记忆|記憶|niumemo)[库庫]?(?:的?[内內]容|数据|資料)?了?(?:[吗嗎么麼呢]|[没沒]有)$"#,
         #"^(?:我的)?(?:niumemo|记忆库|記憶庫)(?:现在|現在|目前)?(?:已|已经|已經|有沒有|有没有|是否)?(?:连上|連上|连接|連接|接入|关联|關聯|可用|开通|開通)(?:上|好|成功|正常)?(?:了)?(?:吗|嗎|么|麼|呢|没有|沒有)?$"#,
         #"^(?:check |test )?(?:my )?niumemo (?:status|connection|access)$"#,

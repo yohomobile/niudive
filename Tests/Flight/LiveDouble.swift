@@ -135,11 +135,7 @@ enum MindLog { static func add(_ words: String) {}; static func woke() {} }
 
 @MainActor final class FlightLive: ObservableObject {
     @Published var memoryStatus = ""
-    @Published var privateMemoActive = false
     var hasMemoDraft: Bool { false }
-    var canAskMemo: Bool { false }
-    func askCallMemo() {}
-    func cancelCallMemo() {}
     func memoSceneChanged(_ scene: ScenePhase) {}
     let account = OfflineAccount()
     let controls = CallControlSync(save: { _ in true }, reload: {}, requestIdleRead: { false }, idleWasRead: { true }, retry: {})
@@ -154,10 +150,11 @@ enum MindLog { static func add(_ words: String) {}; static func woke() {} }
     var report: String { FlightPath.sample(fault) }
     var status = ""
     var todo = [String](), todoNow = 0
-    var offersMemoInstead: Bool { phase == .waking && !checking && todo.count == 3 && todoNow == 0 }
     var level: Float = 0
     var events = 0
     var activeSeconds = 0
+    var localAnswer: String?
+    var nativeConversation = false
     var lastAnswer: String?
     @Published var ask: OwnerAsk?
     func allow(_ yes: Bool) { ask = nil; lastAnswer = yes ? "You said yes." : "You said no." }
@@ -220,6 +217,7 @@ enum MindLog { static func add(_ words: String) {}; static func woke() {} }
             if state == "question" { lastAnswer = "The 7:30 and 8:15 tables are both free. Which one should I book?" }
             if state == "asking" { ask = OwnerAsk(["title": "Send “Running ten minutes late” to Sam in Messages"]) }
             phase = .live
+            memoryStatus = "Call memory off"
             activeSeconds = 24
             level = 0.58
             events = 3

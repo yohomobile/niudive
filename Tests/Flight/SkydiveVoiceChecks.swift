@@ -39,7 +39,7 @@ private final class TestEars: CallEars {
         let library = MemoConversation(client: client)
         let active = TestEars(), resumed = TestEars()
         var sources = [active, resumed]
-        let voice = SkydiveVoice(memory: library) { sources.removeFirst() }
+        let voice = SkydiveVoice(memory: library, models: .offline) { sources.removeFirst() }
         var commands = [String](), spoken = [String](), failures = 0, ready = true
         voice.permitted = { ready }
         voice.speak = { spoken.append($0) }
@@ -51,7 +51,7 @@ private final class TestEars: CallEars {
         active.emit("打开计算器", final: false)
         active.emit("Skydive，你能读到我连接的记忆吗？")
         try await until { spoken.count == 1 }
-        precondition(spoken[0].contains("NiuMemo") && commands.isEmpty && client.searches.isEmpty)
+        precondition(spoken[0].contains("NiuMemo") && commands.isEmpty && client.searches.allSatisfy(\.isEmpty))
 
         active.emit("我的咖啡怎么点？")
         try await until { spoken.count == 2 }
@@ -86,8 +86,8 @@ private final class TestEars: CallEars {
         try await until { commands.last == "Open Maps" }
         precondition(commands.count == 2 && spoken.count == 6)
 
-        // Foreground private tap closes the automatic transcriber, including
-        // lookup continuations. Resuming uses a new source and no old audio.
+        // Going inactive closes transcription, including lookup continuations.
+        // Resuming uses a new source and no old audio.
         client.holdNext = true
         active.emit("What’s my coffee order?")
         try await until { client.pending != nil }
@@ -114,10 +114,122 @@ private final class TestEars: CallEars {
 
         let unavailable = TestEars()
         unavailable.cannotOpen = true
-        let blocked = SkydiveVoice(memory: library) { unavailable }
+        let blocked = SkydiveVoice(memory: library, models: .offline) { unavailable }
         do { try await blocked.prepare(); fatalError("No raw audio fallback allowed") } catch {}
         precondition(unavailable.closed && !blocked.input.enabled)
         blocked.close()
-        print("PASS Skydive automatic voice, status, private recall, commands, interruptions, resume, failure and revoke")
+        try await dialogue()
+        try await foregroundSpeech(sample)
+        print("PASS Skydive automatic voice, read-only foreground, private recall, commands, interruptions, resume, failure and revoke")
+    }
+
+    private static func dialogue() async throws {
+        let entry = MemoEntry(title: "海风", content: "树屋旁边是风车。")
+        let client = NiuMemoClient(sharePreferences: false, rows: [entry])
+        let memory = MemoConversation(client: client)
+        var intents = 0, readings = 0, controls = 0, typed = [String](), spoken = [String]()
+        let models = DiveAssistant.Models(decide: { text, _ in
+            intents += 1
+            if text == "地球有多大？" { return .chat }
+            if text == "Find the green button" { return .phone }
+            return .memory("海风 树屋")
+        }, chat: { _, _ in "本机回答" }, read: { question, _, notes in
+            precondition(question == "木屋附近有啥？" && notes.contains { $0.contains("风车") })
+            readings += 1
+            if readings == 2 { client.rows = [] } // Source withdrawn during inference.
+            return MemoReading(answer: "树屋旁边是风车。", sources: [0])
+        })
+        let voice = SkydiveVoice(memory: memory, models: models) { TestEars() }
+        voice.permitted = { true }
+        voice.speak = { spoken.append($0) }
+        voice.forward = { _ in controls += 1; return true }
+        voice.typedCommand = { typed.append($0); return true }
+
+        let commands = ["打开计算器", "Open Maps", "我想打开计算器", "Call my wife", "上滑", "Tap Settings"]
+        var elapsed = [Double]()
+        for i in 0..<600 {
+            let start = ProcessInfo.processInfo.systemUptime
+            precondition(voice.accept(commands[i % commands.count]))
+            elapsed.append((ProcessInfo.processInfo.systemUptime - start) * 1000)
+        }
+        precondition(controls == 600 && client.searches.isEmpty && intents == 0)
+        elapsed.sort()
+        print(String(format: "PASS 600 ordinary text commands, zero model or memory requests. Median %.3f ms P95 %.3f ms",elapsed[299],elapsed[569]))
+        voice.answeringPhone = { true }
+        precondition(voice.accept("第二个") && voice.accept("7:30", typed: true))
+        precondition(controls == 601 && typed == ["7:30"])
+        voice.answeringPhone = { false }
+        precondition(voice.accept("地球有多大？"))
+        try await until { spoken.count == 1 }
+        precondition(spoken.last == "本机回答" && client.searches.isEmpty)
+
+        voice.start(localOnly: true)
+        precondition(voice.accept("Find the green button", typed: true))
+        try await until { typed.count == 2 }
+        precondition(typed.last == "Find the green button")
+        precondition(voice.accept("木屋附近有啥？", typed: true))
+        try await until { spoken.count == 2 }
+        precondition(spoken.last == entry.content && readings == 1 && memory.status == .matched(1))
+        precondition(voice.accept("木屋附近有啥？"))
+        try await until { spoken.count == 3 }
+        precondition(readings == 2 && spoken.last != entry.content && controls == 601 && typed.count == 2)
+        voice.close()
+        print("PASS local chat, typed and spoken decisions, original phone selections, revalidation after inference")
+    }
+
+    private static func foregroundSpeech(_ sample: MemoEntry) async throws {
+        let client = NiuMemoClient(sharePreferences: true, rows: [sample])
+        client.canPersonal = true
+        client.localChoices = true
+        let library = MemoConversation(client: client)
+        let background = TestEars(), front = TestEars(), resumed = TestEars()
+        var sources = [background, front, resumed]
+        var commands = [String](), spoken = [String]()
+        let voice = SkydiveVoice(memory: library, models: .offline) { sources.removeFirst() }
+        voice.permitted = { true }
+        voice.forward = { commands.append($0); return true }
+        voice.speak = { spoken.append($0) }
+        voice.failed = { fatalError("Unexpected recognizer failure") }
+
+        voice.start()
+        background.emit("Open Calendar")
+        try await until { commands == ["Open Calendar"] }
+        voice.start(localOnly: true)
+        voice.start(localOnly: true)
+        precondition(background.closed && voice.localOnly)
+        background.emit("Open Maps")
+        front.emit("打开计算器")
+        front.emit("帮我按上次的习惯订酒店")
+        front.emit("以后帮我记住我喜欢靠窗座位")
+        front.emit("确认保存")
+        front.emit("忘记我的座位偏好")
+        front.emit("确认忘记")
+        front.emit("我的咖啡怎么点？", final: false)
+        front.emit("你有 NiuMemo MCP 工具吗？")
+        try await until { spoken.count == 1 }
+        precondition(spoken[0].contains("NiuMemo") && client.searches.allSatisfy(\.isEmpty))
+        precondition(client.applied.isEmpty && client.pendingCallDraft == nil && commands == ["Open Calendar"])
+        front.emit("我的咖啡怎么点？")
+        try await until { spoken.count == 2 }
+        precondition(spoken[1].contains("燕麦") && client.searches.filter { !$0.isEmpty }.count == 1)
+
+        // A result arriving after switching apps cannot speak or continue an action.
+        client.holdNext = true
+        front.emit("我的咖啡怎么点？")
+        try await until { client.pending != nil }
+        voice.start()
+        precondition(front.closed && !voice.localOnly)
+        client.release()
+        front.emit("Open Contacts")
+        resumed.emit("Open Notes")
+        try await until { commands.last == "Open Notes" }
+        precondition(commands == ["Open Calendar", "Open Notes"] && spoken.count == 2)
+        resumed.emit("我的咖啡怎么点？")
+        try await until { library.status == .matched(1) && spoken.count == 3 }
+        resumed.emit("Open Calendar")
+        try await until { commands.count == 3 }
+        precondition(library.status == .ready && client.lastTurnDiagnostic?.contains("Ordinary command forwarded") == true)
+        voice.close()
+        precondition(sources.isEmpty && resumed.closed && !voice.input.enabled)
     }
 }

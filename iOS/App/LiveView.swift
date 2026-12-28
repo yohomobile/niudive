@@ -17,7 +17,6 @@ struct LiveView: View {
     @AppStorage("flight.completedSetup") private var completedSetup = false
     @AppStorage(SpeechChoice.speaks) private var speaks = false
     @State private var pendingCheck = false
-    @State private var memoAfterStop = false
     @State private var draft = ""
     /// Whole spins of the cloud, one for each tap.
     @State private var turns = 0.0
@@ -25,7 +24,7 @@ struct LiveView: View {
     @State private var micDenied = AVAudioApplication.shared.recordPermission == .denied
 
     private enum Panel: Identifiable {
-        case settings, help, options, router, mind, memo, memoVoice
+        case settings, help, options, router, mind, memo
         var id: Self { self }
     }
 
@@ -55,7 +54,7 @@ struct LiveView: View {
     }
     /// What Skydive said last, while the call is open.
     private var said: String? {
-        guard live, model.ask == nil, let text = model.lastAnswer, !text.isEmpty else { return nil }
+        guard live, model.ask == nil, let text = model.localAnswer ?? model.lastAnswer, !text.isEmpty else { return nil }
         return text
     }
     private func send() {
@@ -82,13 +81,7 @@ struct LiveView: View {
             .onChange(of: model.supportStep) { _, step in
                 if step == .offer { completedSetup = false }
             }
-            .onChange(of: model.phase) { _, phase in
-                guard memoAfterStop, phase != .stopping else { return }
-                memoAfterStop = false
-                if phase == .idle, model.fault == nil { openMemoVoice() }
-            }
             .onChange(of: scene) { _, phase in
-                if phase != .active { memoAfterStop = false; model.cancelCallMemo() }
                 model.memoSceneChanged(phase)
                 if phase == .active { micDenied = AVAudioApplication.shared.recordPermission == .denied }
                 // Loading takes up to 18 seconds, so it begins before the call does.
@@ -113,7 +106,7 @@ struct LiveView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 header.padding(.leading, 22).padding(.trailing, 12).padding(.top, 6)
-                if idle { memoShortcuts.padding(.horizontal, 22).padding(.top, 6) }
+                if idle { library.padding(.horizontal, 22).padding(.top, 6) }
                 if live, !model.memoryStatus.isEmpty {
                     callMemo.padding(.horizontal, 22).padding(.top, 6)
                 }
@@ -177,9 +170,9 @@ struct LiveView: View {
                         sheet = nil
                     }, connect: connectRouter, paste: pasteKey, close: { sheet = nil })
                 case .router: RouterPage(connect: connectRouter, paste: pasteKey, close: { sheet = nil })
-                case .memo, .memoVoice:
+                case .memo:
                     NavigationStack {
-                        NiuMemoPage(available: idle, startVoice: panel == .memoVoice, close: { sheet = nil })
+                        NiuMemoPage(available: idle, close: { sheet = nil })
                     }
                     .foregroundStyle(FlightPalette.ink).tint(FlightPalette.ink)
                     .presentationDragIndicator(.visible)
@@ -274,56 +267,24 @@ struct LiveView: View {
 
     // Only a generic status belongs on a shared screen.
     private var callMemo: some View {
-        HStack(spacing: 10) {
-            Label(model.memoryStatus, systemImage: model.privateMemoActive ? "mic.fill" : "books.vertical")
-                .font(.subheadline).accessibilityIdentifier("flight.memo.status")
-            Spacer(minLength: 0)
-            if model.canAskMemo || model.privateMemoActive {
-                Button(model.privateMemoActive ? "Cancel" : "Ask NiuMemo") {
-                    if model.privateMemoActive { model.cancelCallMemo() } else { model.askCallMemo() }
-                }
-                .font(.subheadline.weight(.semibold)).frame(minHeight: 44)
-                .accessibilityIdentifier("flight.memo.ask")
-            }
-        }
-        .padding(.horizontal, 16).frame(minHeight: 48)
-        .flightCard(radius: 17).frame(maxWidth: 520).frame(maxWidth: .infinity)
+        Label(model.memoryStatus, systemImage: "books.vertical")
+            .font(.subheadline).foregroundStyle(FlightPalette.detail)
+            .accessibilityIdentifier("flight.memo.status")
     }
 
-    /// Voice-only is independent of the screen-control setup and its VPN.
-    private func openMemoVoice() {
-        guard idle, scene == .active, UIApplication.shared.isProtectedDataAvailable,
-              sheet == nil, page == nil, !showTest else { return }
-        sheet = .memoVoice
-    }
-
-    private var memoShortcuts: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
-        return layout {
-            Button(action: openMemoVoice) {
-                HStack(spacing: 10) {
-                    Image(systemName: "mic.fill")
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Ask NiuMemo").font(.subheadline.weight(.semibold))
-                        Text("No VPN or screen sharing").font(.caption).foregroundStyle(FlightPalette.detail)
-                    }
-                }
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-                .padding(.horizontal, 14).padding(.vertical, 3).contentShape(Rectangle())
-            }
-            .buttonStyle(RowButton())
-            .accessibilityHint("Ask by voice over Wi-Fi or cellular.")
-            .accessibilityIdentifier("flight.memo.voice")
-            if typeSize.isAccessibilitySize { Divider() } else { Divider().frame(height: 28) }
-            Button { sheet = .memo } label: {
+    private var library: some View {
+        Button { sheet = .memo } label: {
+            HStack {
                 Label(model.hasMemoDraft ? "Review draft" : "Library", systemImage: "books.vertical")
                     .font(.subheadline.weight(.medium))
-                    .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : nil, minHeight: 48, alignment: .leading)
-                    .padding(.horizontal, 14).contentShape(Rectangle())
+                Spacer()
+                RowArrow()
             }
-            .buttonStyle(RowButton()).accessibilityIdentifier("flight.memo")
+            .frame(minHeight: 48)
+            .padding(.horizontal, 16).contentShape(Rectangle())
         }
+        .buttonStyle(RowButton()).accessibilityIdentifier("flight.memo")
+        .accessibilityHint("Manage memories and call access.")
         .flightCard(radius: 17).frame(maxWidth: 520).frame(maxWidth: .infinity)
     }
 
@@ -335,19 +296,6 @@ struct LiveView: View {
             if sharing {
                 FlightTitle(title: headline).padding(.bottom, 28)
                 FlightSteps(steps: model.todo.isEmpty ? SharePanel.steps : model.todo, now: model.todo.isEmpty ? 0 : model.todoNow)
-                if model.offersMemoInstead {
-                    Button {
-                        guard model.offersMemoInstead, scene == .active else { return }
-                        memoAfterStop = true
-                        model.stop()
-                    } label: {
-                        Label("Ask NiuMemo instead", systemImage: "mic.fill")
-                            .font(.body.weight(.semibold)).frame(minHeight: 48)
-                    }
-                    .padding(.top, 18)
-                    .accessibilityHint("Cancel this call and ask by voice without changing Airplane Mode.")
-                    .accessibilityIdentifier("flight.memo.instead")
-                }
                 if airy { Spacer(minLength: 0) }
             } else {
                 if airy { Spacer(minLength: 8) }
@@ -406,7 +354,7 @@ struct LiveView: View {
         if !model.status.isEmpty && model.phase != .idle { return model.status }
         switch model.phase {
         case .idle: return micDenied ? "\(model.brain.name) needs to hear you." : model.checked ? "\(model.brain.name) can control this iPhone. The local VPN is off again." : ""
-        case .live: return model.privateMemoActive ? "Stay here until your private answer ends." : "Use any app. Come back here to reply or stop."
+        case .live: return "Use any app. Come back here to reply or stop."
         case .waking, .connecting, .testing: return "Keep NiuDive open."
         case .sharing, .stopping: return ""
         }
@@ -449,7 +397,7 @@ struct LiveView: View {
     private var answering: some View {
         let empty = draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         return HStack(alignment: .bottom, spacing: 4) {
-            TextField("Reply to \(model.brain.name)", text: $draft, axis: .vertical).lineLimit(1...4)
+            TextField(model.nativeConversation ? "Ask NiuDive" : "Reply to \(model.brain.name)", text: $draft, axis: .vertical).lineLimit(1...4)
                 .focused($writing).submitLabel(.send)
                 .onChange(of: draft) { _, text in
                     if text.hasSuffix("\n") { send() }
@@ -477,7 +425,7 @@ struct LiveView: View {
             Button("Stop \(model.brain.name)", action: model.stop).buttonStyle(FlightTextButton(color: FlightPalette.stop))
                 .accessibilityIdentifier("flight.stop")
         } else if live {
-            if !model.privateMemoActive { answering }
+            answering
             primary("Stop \(model.brain.name)", id: "stop", tone: .stop, perform: model.stop)
         } else if !idle {
             primary("Cancel", id: "stop", tone: .quiet) {
@@ -530,14 +478,6 @@ struct LiveView: View {
 
     /// Control Center, the Action button or Siri. Unfinished setup just stays on screen.
     private func pressed(_ action: CallRequest.Action) async {
-        if action == .memo {
-            if live, scene == .active, model.canAskMemo {
-                model.askCallMemo()
-                return
-            }
-            openMemoVoice()
-            return
-        }
         if live {
             if action == .toggle { model.stop() }
             return

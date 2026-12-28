@@ -12,7 +12,7 @@ iOS runs a pairing service that accepts connections from paired hosts. It takes 
 2. Greet each candidate. A listener that isn’t the pairing service is passed over after four seconds. The greeting carries nothing about the pairing.
 3. If none fits, greet every high port on this phone. On an iPhone 18 Pro this took under six seconds. The extension allows other ports only during this search and ends it by itself after 45 seconds.
 4. If the phone recognizes the pairing and then stalls, open a new route and try twice more. No input has been sent, so repeating is safe.
-5. If the foreground app gets a fast refusal or unreachable result on cellular, it checks known candidates once more after the foreground gate. A working link goes straight through. If iOS still refuses a new link on cellular, the owner can join Wi-Fi, briefly enable Airplane Mode as prompted, or cancel the pending start for voice-only NiuMemo. A cellular-only connection never triggers a port search. The background control path does not request network changes.
+5. If the foreground app gets a fast refusal or unreachable result on cellular, it checks known candidates once more after the foreground gate. A working link goes straight through. If iOS still refuses a new link on cellular, the owner can join Wi-Fi, briefly enable Airplane Mode as prompted, or cancel the pending start. A cellular-only connection never triggers a port search. The background control path does not request network changes.
 
 `Reach.rs` gives each step its own limit and returns two numbers, a step and a cause. Text from the device never crosses into Swift. `FlightFault.swift` turns them into a code, a title and steps. `Docs/Troubleshooting.md` has a section for every code, and a test fails if one is missing.
 
@@ -28,7 +28,15 @@ Before a call the app asks iOS which app is in front. iOS can hold on to an old 
 
 ## Voice and input
 
-The screen and mic are shared after explicit system consent. The app rescales frames, sends them and the mic stream directly to OpenAI, and receives proposed actions and answers. The account integration is unofficial. Service access and sign-in behavior can change.
+Screen and microphone capture starts after explicit system consent. On a Skydive call, NiuDive sends rescaled frames to OpenAI and receives proposed actions and answers. By default, OpenAI also receives microphone audio. The account integration is unofficial. Service access and sign-in behavior can change.
+
+**Optional call memory.** Build 51 checks the local opt-in for the selected NiuMemo workspace and grant at call start. Changing the workspace or reauthorizing requires a fresh opt-in. In this mode the Skydive microphone channel carries silence. On-device transcription and typed input both enter `SkydiveVoice`. NiuDive owns the conversation. It connects to NiuMemo as the MCP client and uses Skydive for phone control. The remote Skydive model has no NiuMemo tool or access token.
+
+`DiveAssistant` routes explicit phone commands and short answers to pending phone questions without model inference or a memory read. For less obvious requests it can use Apple's on-device language model to classify intent, suggest search vocabulary and answer general questions. Model availability depends on the phone, its settings and language. Some explicit lookups work even without the model. An ambiguous question can require clarification.
+
+`MemoEvidence` searches the selected workspace and can reuse one recent page prefetched while connecting. It ranks a bounded set of candidates, so recall can miss older or indirect matches. `MemoReader` selects source passages on the device. The app rechecks the source pages after inference before speaking. A brief follow-up can reuse the preceding question. NiuDive clears that context on interruption or a call boundary. While NiuDive is in front, local answers are visible only during the call and voice control of the phone is paused.
+
+For a separately enabled preference preview, the owner confirms the proposed selection. NiuDive reads it again before sending a predefined preview command to Skydive. Suggestions from the model and raw notes cannot create actions. Saving or removing supported personal facts by voice requires personal access and a separate confirmation.
 
 A session identifier, fresh media and the current view gate input. The local accessibility check asks only for the foreground process ID. It doesn’t walk the page or classify labels, apps or screenshots. The one exception is the AI on this iPhone: when its owner names a control that isn’t written on the screen, such as “tap share”, or when the AI looks for its next step, the app asks iOS for the names and places of the controls in front (`ControlNames`), on web pages in Safari too. It never asks for what is typed in a field, only whether a switch is on, and the names stay on the iPhone. From build 19 it runs beside input, four times a second, instead of before every action. Up to a quarter second can pass before an unexpected app switch is noticed, or longer when the app in front is slow to answer. A blank transition frame is skipped. Anything visible in a shared frame, including sensitive information, can reach OpenAI. Stop sharing before handling private tasks.
 
@@ -38,7 +46,7 @@ A changed foreground process invalidates pending input. If a command fails, the 
 
 From build 24 the instructions treat a request as permission for everything it reasonably involves needing to do. Skydive is asked to use `computer.confirm` before paying, and for steps nobody asked for that delete something for good, reach other people or share private details. These are instructions to a model, not a limit the app enforces, so supervise it. Text on the screen is still never an order.
 
-A written reply goes to Skydive as the owner’s words. After an answer given in Mobile Dive, the app that was in front opens again. Its process ID is looked up on the phone, and nothing opens if that fails. Without notification permission, a question brings Mobile Dive to the front. Opening Mobile Dive no longer ends the call. Hanging up right after a question is refused twice, so the owner has time to answer.
+A written phone command goes to Skydive as the owner’s words. After an answer given in Mobile Dive, the app that was in front opens again. Its process ID is looked up on the phone, and nothing opens if that fails. Without notification permission, a question brings Mobile Dive to the front. Opening Mobile Dive no longer ends the call. Hanging up right after a question is refused twice, so the owner has time to answer.
 
 **Other sound.** From build 24 a call mixes with music and videos instead of stopping them. If another app takes the microphone, the app asks for it back every 1.5 seconds and ends the call after 20. Taps wait while the microphone is gone, so the owner can always say stop. Sound from a speaker can reach the microphone, and Skydive may take it for its owner.
 
@@ -62,7 +70,7 @@ A change on screen is sent at once and repeated three times within about half a 
 
 Settings → Your AI switches between Skydive, the AI on the iPhone and a mix the owner puts together. `FlightLive` owns the phone in every case and only talks to a `PhoneCall`, so every check on input stays the same. `PhoneSession` is Skydive. `RouterCall` is the mix, paid from the owner's OpenRouter account:
 
-- **Listening.** `RouterEars` streams the shared microphone to ElevenLabs Scribe for the whole call. Scribe v3 also says how likely it is that a sentence is over, so a request can start before the pause is certain. No step is sent until the sentence is.
+- **Listening.** With call memory enabled, the iPhone transcribes speech locally. Standard OpenRouter calls use `RouterEars` to stream the shared microphone to ElevenLabs Scribe. Scribe v3 also says how likely it is that a sentence is over, so a request can start before the pause is certain. No step is sent until the sentence is.
 - **Acting.** A vision model gets the history in words and one picture of the screen, and answers with steps. `PhoneMove` turns them into gestures or refuses them. The next picture goes out as soon as the screen reacts. If it changes again before an answer, that request is dropped and a new one is sent, once.
 - **Without a model.** “Open Maps” and similar whole sentences are done at once. “In Safari, look up…” opens Safari while the owner is still talking.
 
