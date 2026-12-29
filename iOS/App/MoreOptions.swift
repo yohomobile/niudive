@@ -72,7 +72,7 @@ private struct Comparison: View {
                 // Columns would leave room for a few letters each.
                 ForEach(Self.ways) { way in
                     VStack(alignment: .leading, spacing: 12) {
-                        Text(way.name).font(.headline)
+                        Text(way.name.local).font(.headline)
                         ForEach(Self.facts, id: \.title) { fact in
                             VStack(alignment: .leading, spacing: 4) { label(fact.title); cell(fact, way) }
                         }
@@ -80,7 +80,7 @@ private struct Comparison: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {
-                line { way in Text(way.name).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8) }
+                line { way in Text(way.name.local).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8) }
                     .accessibilityHidden(true)
                 ForEach(Self.facts, id: \.title) { fact in
                     VStack(alignment: .leading, spacing: 7) {

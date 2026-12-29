@@ -147,7 +147,7 @@ private struct Words: View {
     var code = false
     let id: String
     var body: some View {
-        TextField(prompt, text: $text, axis: .vertical).lineLimit(2...8)
+        TextField(code ? prompt : prompt.local, text: $text, axis: .vertical).lineLimit(2...8)
             .font(code ? .callout.monospaced() : .body)
             .textInputAutocapitalization(code ? .never : .sentences).autocorrectionDisabled(code)
             .keyboardType(code ? .asciiCapable : .default)

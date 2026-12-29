@@ -45,7 +45,7 @@ import SwiftUI
                     .accessibilityIdentifier("tokenqiao.result")
                 }
             }
-            FlightSection(title: "Listening", footer: "This iPhone turns your speech into text, one language at a time. TokenQiao and the model’s provider get that text, what you type to NiuDive and your shared screen, never your voice or NiuMemo notes.") {
+            FlightSection(title: "Hears you", footer: "This iPhone turns your speech into text, one language at a time. TokenQiao and the model’s provider get that text, what you type to NiuDive and your shared screen, never your voice or NiuMemo notes.") {
                 Picker(selection: $speechLanguage) {
                     Text("System").tag("")
                     Text("English").tag("en-US")

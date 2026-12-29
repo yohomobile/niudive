@@ -49,8 +49,13 @@ struct TopicPage: View {
     var body: some View {
         ChoicePage(title: "") {
             FlightTitle(title: topic.title, words: topic.words)
-            if !topic.steps.isEmpty { FlightSteps(steps: topic.steps) }
-            if topic.id == "approve" { Pairing.Help() }
+            // A box of its own. With the words above, the list would leave its corners square.
+            if !topic.steps.isEmpty {
+                FlightSection {
+                    FlightSteps(steps: topic.steps)
+                    if topic.id == "approve" { Pairing.Help() }
+                }
+            }
             if !topic.ways.isEmpty {
                 FlightSection {
                     ForEach(topic.ways, id: \.icon) { FlightRow(title: $0.title, note: $0.note, icon: $0.icon) }
