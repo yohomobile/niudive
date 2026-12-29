@@ -561,20 +561,6 @@ private final class PhoneMedia: NSObject, SCStreamOutput, SCStreamDelegate, @unc
         Task.detached(priority: .userInitiated) { try? AVAudioSession.sharedInstance().setActive(true) }
     }
 
-    /// Background launches can be denied an app audio session. Retry after
-    /// returning to NiuDive without restarting the approved screen stream.
-    func recoverPlayback() {
-        guard systemSpeech, stage == .live, UIApplication.shared.applicationState == .active,
-              Self.audioOwner == nil || Self.audioOwner === self else { return }
-        do {
-            try AVAudioSession.sharedInstance().setActive(true)
-            Self.audioOwner = self
-            systemSpeech = false
-        } catch {
-            // System speech keeps working while iOS owns the audio route.
-        }
-    }
-
     private func observeInterruptions() {
         let center = NotificationCenter.default
         notices.append(center.addObserver(forName: AVAudioSession.didBecomeInactiveNotification,
@@ -640,7 +626,6 @@ private final class PhoneMedia: NSObject, SCStreamOutput, SCStreamDelegate, @unc
     var onApproval: (() throws -> Void)?
     let failure: (CaptureStep, Int)? = nil
     let systemSpeech = false
-    func recoverPlayback() {}
     func prepareControlPlayback(_ startPlayer: () -> Bool) -> Bool { false }
     func startApprovedCapture() async {}
     var onReady: (() -> Void)?

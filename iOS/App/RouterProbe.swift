@@ -4,17 +4,16 @@ import UIKit
 extension RouterSetup {
     /// The chosen model, counting the way its owner said.
     var fitted: RouterModel {
-        // NiuDive custom endpoint: its own model ID instead of the OpenRouter one.
-        var hands = CustomEndpoint.active?.hands ?? hands
+        var hands = hands
         hands.pixels = tuning.pixels ?? hands.pixels
         return hands
     }
     /// A whole request, the same for a call and for the test below.
-    func body(_ messages: [[String: Any]], hands: RouterModel, folds: Bool, tools: [[String: Any]] = [], manual: String = "") -> [String: Any] {
-        var body = options(for: hands, outside: CustomEndpoint.active != nil)
+    func body(_ messages: [[String: Any]], hands: RouterModel, folds: Bool) -> [String: Any] {
+        var body = options(for: hands)
         let more = tuning.words?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        body["messages"] = [["role": "system", "content": PhoneMove.manual(pixels: hands.pixels, folds: folds) + manual + (more.isEmpty ? "" : "\nThe owner added: " + more)]] + messages
-        body["tools"] = (PhoneMove.tools(pixels: hands.pixels, chains: hands.chains == true) + tools).map { tool -> [String: Any] in
+        body["messages"] = [["role": "system", "content": PhoneMove.manual(pixels: hands.pixels, folds: folds) + (more.isEmpty ? "" : "\nThe owner added: " + more)]] + messages
+        body["tools"] = PhoneMove.tools(pixels: hands.pixels, chains: hands.chains == true).map { tool -> [String: Any] in
             ["type": "function", "function": tool.filter { $0.key != "type" }]
         }
         return body
@@ -34,9 +33,6 @@ enum RouterProbe {
     private static let target = (column: 2, row: 1), columns = 3, rows = 4
 
     static func run(_ setup: RouterSetup) async -> Outcome {
-        // NiuDive custom endpoint
-        let custom = CustomEndpoint.active
-        if custom != nil, RouterVault.read() == nil { return .failed("Add the custom endpoint’s key under More options first.") }
         guard let key = RouterVault.read() else { return .failed("Connect OpenRouter first.") }
         guard let image = keypad().cgImage, let photo = ScreenPatch.photo(image, tall: setup.tuning.side ?? 1024) else { return .missed }
         let hands = setup.fitted, size = (Double(photo.width), Double(photo.height))
@@ -44,33 +40,13 @@ enum RouterProbe {
             ["type": "text", "text": "Tap the 6." + (hands.pixels ? " The screen now, \(photo.width) by \(photo.height) pixels:" : " The screen now:")],
             ["type": "image_url", "image_url": ["url": "data:image/jpeg;base64," + photo.data.base64EncodedString()]],
         ] as [[String: Any]]]], hands: hands, folds: false)
-        if let custom {
-            // Use the same vision and tool payload as the call. Tool arguments
-            // can be split across several chunks.
-            var name = "", arguments = ""
-            let start = ContinuousClock.now
-            do {
-                try await custom.readStream(body, key: key) { delta in
-                    for call in delta["tool_calls"] as? [[String: Any]] ?? [] where (call["index"] as? Int ?? 0) == 0 {
-                        guard let function = call["function"] as? [String: Any] else { continue }
-                        name += function["name"] as? String ?? ""
-                        arguments += function["arguments"] as? String ?? ""
-                    }
-                    return true
-                }
-            } catch {
-                return .failed((error as? GlideError)?.message ?? CustomEndpoint.unreachable)
-            }
-            let spent = (ContinuousClock.now - start) / .seconds(1)
-            return keypadOutcome(name, arguments, pixels: hands.pixels, size: size, seconds: spent)
-        }
         body["stream"] = false
         var request = URLRequest(url: URL(string: "https://openrouter.ai/api/v1/chat/completions")!, timeoutInterval: 30)
         request.httpMethod = "POST"
         request.setValue("Bearer " + key, forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
-        let http = StraightOnly.session
+        let http = URLSession(configuration: .ephemeral)
         // So the time is the model's and not the first connection's.
         _ = await RouterCatalog.credit()
         let start = ContinuousClock.now
@@ -86,14 +62,8 @@ enum RouterProbe {
         let message = (answer?["choices"] as? [[String: Any]])?.first?["message"] as? [String: Any]
         guard let call = (message?["tool_calls"] as? [[String: Any]])?.first?["function"] as? [String: Any],
               let name = call["name"] as? String, let arguments = call["arguments"] as? String else { return .missed }
-        return keypadOutcome(name, arguments, pixels: hands.pixels, size: size, seconds: spent)
-    }
-
-    private static func keypadOutcome(_ name: String, _ arguments: String, pixels: Bool,
-                                      size: (Double, Double), seconds: Double) -> Outcome {
-        if right(name, arguments, size: pixels ? size : (1000, 1000)) { return .hit(seconds: seconds) }
-        if right(name, arguments, size: pixels ? (1000, 1000) : size) { return .turned(pixels: !pixels) }
-        return .missed
+        func fits(_ pixels: Bool) -> Bool { right(name, arguments, size: pixels ? size : (1000, 1000)) }
+        return fits(hands.pixels) ? .hit(seconds: spent) : fits(!hands.pixels) ? .turned(pixels: !hands.pixels) : .missed
     }
     /// Whether a step lands on the six.
     static func right(_ name: String, _ arguments: String, size: (Double, Double) = (1000, 1000)) -> Bool {
