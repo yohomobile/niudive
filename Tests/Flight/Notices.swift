@@ -23,7 +23,8 @@ import Foundation
         notices.stalled()
         notices.stalled()
         try await Task.sleep(for: .milliseconds(100))
-        precondition(got.count == 2)
+        precondition(got.count == 2 &&
+                     got.last == .issue("NiuDive can’t tap or type right now. Check your connection or stop sharing."))
         notices.recovered()
         notices.stalled()
         notices.issue("Repeat")

@@ -59,8 +59,6 @@ struct SessionVault {
     private let http = URLSession(configuration: .ephemeral)
     private let vault = SessionVault()
     private var session = SessionVault().read()
-    /// Whether the last call had notes with it. Never the notes.
-    private(set) var informed=false
     func restoreIfNeeded() {
         if session == nil && !busy { session = vault.read() }
     }
@@ -147,7 +145,6 @@ struct SessionVault {
         session = saved
     }
     func logout() throws {
-        informed=false
         try vault.clear()
         session = nil
     }
@@ -181,7 +178,6 @@ struct SessionVault {
         let session = (["type":"skydive","computer":computer,"context":instructions.text] as [String:Any]).merging(memory) { own,_ in own }
         let body: [String:Any] = ["session":session,"transport":["type":"webrtc","dcid":0,"sdp":sdp]]
         request.httpBody = try JSONSerialization.data(withJSONObject:body)
-        informed=instructions.informed
         var (data,response) = try await http.data(for:request)
         try Task.checkCancellation()
         if (response as? HTTPURLResponse)?.statusCode == 401 {

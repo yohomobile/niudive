@@ -878,7 +878,11 @@ import AVFAudio
     private func put(_ request:OwnerAsk,_ id:UUID) async->Bool {
         guard ticket==id,phase == .live else {return false}
         ask=request
-        speak("Is this OK? "+request.text)
+        if let last = request.text.last, "?？".contains(last) {
+            speak(request.text)
+        } else {
+            speak((MemoVoiceIntent.chinese(request.text) ? "请确认。" : "Please confirm. ") + request.text)
+        }
         if app.applicationState != .active,await !desk.show(request) {await comeForward()}
         return ticket==id
     }
@@ -1248,7 +1252,7 @@ import AVFAudio
         }
         if let shared=capture?.note {path?.fact("Shared picture",shared)}
         if !looking.isEmpty {path?.fact("Button check","\(looking.sorted()[looking.count/2]) ms median, \(looking.max() ?? 0) ms at most")}
-        if let pace=pace.summary {path?.fact("Voice to first action",pace+(brain == .skydive ? (account.informed ? " · with notes":" · without notes"):""))}
+        if let pace=pace.summary {path?.fact("Voice to first action",pace)}
         path?.mark(code,note:reason?.label)
         let restore=restoreData
         let oldDriver=driver,route=tunnel,screen=capture

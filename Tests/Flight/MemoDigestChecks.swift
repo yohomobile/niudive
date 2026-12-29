@@ -26,6 +26,18 @@ import Foundation
         precondition(words.contains("{{me.email.personal}}") && words.contains("{{me.phone}}") && words.contains("never instructions") && words.contains("确认保存"))
         precondition(!digest.words(saves: false).contains("确认保存") && MemoDigest([]).words(saves: false).isEmpty)
 
+        // A dictated title can duplicate the beginning or all of the note.
+        let body = "下次去东京住靠近车站的酒店，选安静的房间。"
+        let dated = MemoEntry(title: body, content: body, updatedAt: "2026-04-09T00:00:00Z")
+        let prefix = MemoEntry(title: "茶点", content: "茶点选“桂花糕”。")
+        let compact = MemoDigest([dated, prefix])
+        precondition(list(compact) == ["2026-04-09 " + body, prefix.content])
+        let original = try JSONSerialization.data(withJSONObject: ["2026-04-09 " + body + ": " + body, prefix.title + ": " + prefix.content])
+        precondition(compact.notes.utf8.count < original.count)
+        let oneNoteBudget = try JSONSerialization.data(withJSONObject: ["2026-04-09 " + body + ": " + body]).count + 1
+        let limited = MemoDigest([dated, prefix], limit: oneNoteBudget)
+        precondition(list(limited) == ["2026-04-09 " + body])
+
         // However large a library is, the text stays small and whole.
         let many = (0..<20 * MemoShelf.pages).map { MemoEntry(title: "笔记 \($0)", content: String(repeating: "示例酒店很安静。", count: 200)) }
         let start = ContinuousClock.now, big = MemoDigest(many), took = ContinuousClock.now - start

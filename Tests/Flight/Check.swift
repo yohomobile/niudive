@@ -455,7 +455,7 @@ import XCTest
         defer { app.terminate() }
         if app.buttons["flight.skip"].exists { button(app,"flight.skip").tap() }
         connection(app,"flight.check").tap()
-        visible(app,"Connection works")
+        visible(app,"iPhone connected")
         button(app,"flight.start")
         XCTAssertFalse(app.buttons["flight.stop"].exists)
         XCTAssertFalse(app.staticTexts["Share your screen"].exists)

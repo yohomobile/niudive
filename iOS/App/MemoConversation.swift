@@ -6,11 +6,11 @@ enum MemoCallStatus: Equatable {
     case workspaceSaved, pendingApproval, duplicate, needsReview
     var label: String {
         switch self {
-        case .confirmation: "Waiting for your confirmation"
+        case .confirmation: "Please confirm"
         case .saved: "Saved in personal memory"
         case .workspaceSaved: "Saved in NiuMemo"
         case .pendingApproval: "Pending approval in NiuMemo"
-        case .duplicate: "Matching entry already exists"
+        case .duplicate: "Already saved or waiting for approval"
         case .needsReview: "Check similar memories in NiuMemo"
         case .forgotten: "Personal memory removed"
         case .missing: "No matching memory"
@@ -128,8 +128,8 @@ enum MemoCallStatus: Equatable {
         let before = turn, number = sequence, zh = MemoVoiceIntent.chinese(words)
         if aloud, playing() {
             status = .blocked
-            return zh ? "没有保存：另一个 App 正在播放声音，无法确定是你说的。请暂停播放后再说一次，或者打字。"
-                      : "Not saved. Another app is playing sound, so this might not have been you. Pause it and say that again, or type it."
+            return zh ? "没有保存。先暂停其他 App 的声音，再说一遍，或者打字。"
+                      : "Not saved. Pause the sound from the other app and try again, or type your note."
         }
         let next = Task { [weak self] () -> String? in
             _ = await before?.value
@@ -143,12 +143,12 @@ enum MemoCallStatus: Equatable {
         if case .personal(.confirm) = change {} else { review = nil }
         guard enabled else {
             status = .unavailable
-            return zh ? "没有保存：暂时无法使用 NiuMemo，请检查连接和授权。" : "Not saved. Check your NiuMemo connection and access."
+            return zh ? "没有保存。请在 NiuMemo 里检查连接和权限。" : "Not saved. Check your connection in NiuMemo."
         }
         if case .refused(let secret) = change {
             status = .blocked
-            return secret ? (zh ? "没有保存。请勿在记忆中使用密码或其他敏感信息。" : "Not saved. Keep passwords and sensitive data out of memories.")
-                          : (zh ? "没有保存。请单独说出要记住的确切内容。" : "Not saved. Say exactly what to remember, by itself.")
+            return secret ? (zh ? "没有保存。记忆里不要放密码等敏感信息。" : "Not saved. Leave passwords and other sensitive details out of notes.")
+                          : (zh ? "没有保存。再说一次要记住的内容。" : "Not saved. Try again with just the note you want to keep.")
         }
         let number = sequence
         status = .working
@@ -199,7 +199,7 @@ enum MemoCallStatus: Equatable {
         }
         guard client.canWrite else {
             status = .blocked
-            return zh ? "没有保存。如需记录，请在通话结束后开启记忆提议。" : "Not saved. Enable proposals in NiuMemo after the call."
+            return zh ? "没有保存。通话结束后，可以去 NiuMemo 开启保存权限。" : "Not saved. After the call, allow saving in NiuMemo."
         }
         var space = try await space()
         if space.isSolo != true { space = try await self.space(fresh: true) }
@@ -210,13 +210,13 @@ enum MemoCallStatus: Equatable {
             switch result {
             case .saved:
                 status = .workspaceSaved
-                return zh ? "记住了，已保存到 NiuMemo。" : "Saved in NiuMemo."
+                return zh ? "已保存到 NiuMemo。" : "Saved in NiuMemo."
             case .pending:
                 status = .pendingApproval
                 return zh ? "已提交到 NiuMemo，等待审核。" : "Submitted to NiuMemo for approval."
             case .duplicate:
                 status = .duplicate
-                return zh ? "已有相同的记忆或待审核记录，没有重复添加。" : "A matching memory or proposal already exists. I didn’t add another."
+                return zh ? "已有一样的笔记，可能还在等审核。" : "That note is already saved or waiting for approval."
             case .needsReview:
                 status = .needsReview
                 return zh ? "发现相似记忆，请在 NiuMemo 核对，暂未保存。" : "A similar memory needs review in NiuMemo. Nothing saved."
@@ -227,8 +227,8 @@ enum MemoCallStatus: Equatable {
         let saved = client.stageCallDraft(words, for: consent)
         status = .review
         if saved {
-            return zh ? "这个工作区可能与他人共享。仅保留了草稿，十五分钟后过期。请结束通话后尽快确认。" :
-                "This workspace may be shared. Review the draft in NiuMemo after the call. It expires in fifteen minutes."
+            return zh ? "草稿写好了。通话结束后去 NiuMemo 确认，草稿保留十五分钟。" :
+                "Draft ready. Review it in NiuMemo after the call. It expires in fifteen minutes."
         }
         return zh ? "已有待确认草稿，这条没有保存。" : "Review the existing draft first. I didn’t save this one."
     }

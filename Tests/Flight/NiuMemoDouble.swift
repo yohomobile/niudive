@@ -128,7 +128,7 @@ enum MemoVoiceIntent {
     }
 
     func discardCallDraft() { pendingCallDraft = nil }
-    func notesForCalls() async -> (count: Int, bytes: Int)? { (1, 120) }
+    func prepareCallNotes() {}
 
     private func clearCallMemory() {
         callWorkspaceID = nil
