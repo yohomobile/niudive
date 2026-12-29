@@ -20990,13 +20990,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一番簡単なのはSkydiveを使うChatGPTです。次の2つはChatGPTプランがなくても使えます。"
+            "value" : "一番簡単なのはSkydiveを使うChatGPTです。この2つはChatGPTプランがなくても使えます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skydive를 쓰는 ChatGPT가 가장 쉬워요. 아래 두 가지는 ChatGPT 요금제 없이 돼요."
+            "value" : "Skydive를 쓰는 ChatGPT가 가장 쉬워요. 이 두 가지는 ChatGPT 요금제 없이 돼요."
           }
         },
         "ms" : {
@@ -21074,19 +21074,19 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ChatGPT 加 Skydive 最省事。下面两种不需要 ChatGPT 套餐。"
+            "value" : "ChatGPT 加 Skydive 最省事。这两种不需要 ChatGPT 套餐。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ChatGPT 配合 Skydive 最簡單。以下兩種毋須 ChatGPT 計劃。"
+            "value" : "ChatGPT 配合 Skydive 最簡單。這兩種毋須 ChatGPT 計劃。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ChatGPT 搭配 Skydive 最簡單。以下兩種不需要 ChatGPT 方案。"
+            "value" : "ChatGPT 搭配 Skydive 最簡單。這兩種不需要 ChatGPT 方案。"
           }
         }
       }
