@@ -72,6 +72,13 @@ public enum VoiceFiles {
     ]
     public static let bytes = items.reduce(0) { $0 + $1.size }
 
+    public static func stored(in folder: URL) -> Bool {
+        sources.keys.contains { FileManager.default.fileExists(atPath: folder.appending(path: $0).path) }
+    }
+    /// Also what an unfinished download left. The folder itself is shared.
+    public static func remove(from folder: URL) {
+        for top in sources.keys { try? FileManager.default.removeItem(at: folder.appending(path: top)) }
+    }
     /// Every file is there in full. Their contents were checked on arrival.
     public static func complete(in folder: URL) -> Bool {
         items.allSatisfy { item in

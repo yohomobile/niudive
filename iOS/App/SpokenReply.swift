@@ -20,6 +20,8 @@ import NaturalLanguage
     private var until = 0.0
     /// What has been handed to a voice since the last silence.
     private var voiced = ""
+    /// More of an answer is on its way from a voice that makes it in pieces.
+    private var following = false
     /// Seconds and sound levels, for the report. Never the words.
     var onSpoken: ((String) -> Void)?
 
@@ -77,6 +79,8 @@ import NaturalLanguage
         engine?.stop()
         engine = nil
         player = nil
+        // The owner may get a better one before the next call.
+        voices = [:]
     }
 
     func say(_ text: String) {
@@ -86,11 +90,12 @@ import NaturalLanguage
             begin(systemSpeech: true)
         }
         // An answer that grew carries on. A new one replaces the old.
-        let more = speaking && !voiced.isEmpty && text.hasPrefix(voiced)
+        let more = (speaking || following) && !voiced.isEmpty && text.hasPrefix(voiced)
         let words = (more ? String(text.dropFirst(voiced.count)) : text).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !words.isEmpty else { return }
         turn?.cancel()
         if !more { hush() }
+        following = true
         // A system-managed voice may be using a different output route.
         let inEar = !systemSpeech && Self.inEar, open = inEar || SpeechChoice.open
         microphone.speaking(muted: !open)
@@ -99,19 +104,23 @@ import NaturalLanguage
         turn = Task { [weak self] in
             guard let self else { return }
             let start = now, language = Self.language(of: words)
-            let sound = systemSpeech ? nil : await BetterVoice.shared.sound(for: words, language: language)
+            let pieces = systemSpeech ? [words] : BetterVoice.shared.pieces(of: words, language: language)
+            let sound = systemSpeech ? nil : await BetterVoice.shared.sound(for: pieces[0], language: language)
             guard !Task.isCancelled else { return }
             let thought = now - start
-            if let sound { play(sound) } else {
-                let utterance = AVSpeechUtterance(string: words)
-                utterance.voice = voice(for: language)
-                synthesizer.speak(utterance)
+            guard await silent(iphone: sound != nil) else { return }
+            if let sound { play(sound) } else { speak(words, language) }
+            if sound != nil, pieces.count > 1, let place = text.range(of: words, options: .backwards) {
+                voiced = text[..<place.lowerBound] + pieces[0]
+                guard await follow(pieces.dropFirst(), language) else { return }
             }
             voiced = text
+            following = false
+            let handed = now
             // Longer than any voice needs, in case one never says it is done.
             let limit = max(until, now + 3 + 0.3 * Double(text.count))
             repeat { do { try await Task.sleep(for: .milliseconds(80)) } catch { return } }
-                while now - start < thought + 0.5 || (speaking && now < limit)
+                while now - handed < 0.5 || (speaking && now < limit)
             // The room still echoes for a moment.
             do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
             voiced = ""
@@ -128,6 +137,7 @@ import NaturalLanguage
     }
     private func hush() {
         voiced = ""
+        following = false
         if now < until {
             until = 0
             player?.stop()
@@ -139,6 +149,38 @@ import NaturalLanguage
             synthesizer.stopSpeaking(at: .immediate)
             synthesizer = Self.fresh(systemSpeech: systemSpeech)
         }
+    }
+    private func speak(_ words: String, _ language: String) {
+        let utterance = AVSpeechUtterance(string: words)
+        utterance.voice = voice(for: language)
+        synthesizer.speak(utterance)
+    }
+    /// The two voices don't know of each other. One waits for the other to
+    /// finish what came before, but not for ever. False when something else is
+    /// to be said instead.
+    private func silent(iphone: Bool) async -> Bool {
+        let limit = now + 3 + 0.3 * Double(voiced.count)
+        while iphone ? synthesizer.isSpeaking && now < limit : now < until {
+            do { try await Task.sleep(for: .milliseconds(80)) } catch { return false }
+        }
+        return true
+    }
+    /// The rest of a long answer, each piece as soon as it's made. False when
+    /// something else is to be said instead.
+    private func follow(_ pieces: ArraySlice<String>, _ language: String) async -> Bool {
+        for (index, piece) in zip(pieces.indices, pieces) {
+            let sound = await BetterVoice.shared.sound(for: piece, language: language)
+            guard !Task.isCancelled else { return false }
+            guard let sound else {
+                // The phone's own voice says what is left, after what is playing.
+                guard await silent(iphone: false) else { return false }
+                speak(pieces[index...].joined(), language)
+                break
+            }
+            play(sound)
+            voiced += piece
+        }
+        return true
     }
     private func play(_ sound: [Float]) {
         guard let player, let buffer = AVAudioPCMBuffer(pcmFormat: Self.sound, frameCapacity: AVAudioFrameCount(sound.count)) else { return }
@@ -164,16 +206,7 @@ import NaturalLanguage
     /// The best voice of the phone's own for a language.
     private func voice(for language: String) -> AVSpeechSynthesisVoice? {
         if let known = voices[language] { return known }
-        let home = Locale.preferredLanguages.first ?? "en-US"
-        // Never a Cantonese voice for Mandarin because it sounds better.
-        let mandarin = UserDefaults.standard.string(forKey: "NiuMemoSpeechLanguage") == "zh-TW" ? "zh-TW" : "zh-CN"
-        let found = AVSpeechSynthesisVoice.speechVoices().filter {
-            (language != "zh" || $0.language == mandarin) && $0.language.prefix { $0 != "-" } == language && !$0.voiceTraits.contains(.isNoveltyVoice) && !$0.voiceTraits.contains(.isPersonalVoice)
-        }
-        let local = found.contains { $0.language == home } ? home : found.first?.language
-        let better = found.filter { $0.quality != .default }
-            .max { ($0.quality.rawValue, $0.language == local ? 1 : 0) < ($1.quality.rawValue, $1.language == local ? 1 : 0) }
-        let chosen = better ?? local.flatMap(AVSpeechSynthesisVoice.init(language:))
+        let chosen = PhoneVoice.best(for: language)
         voices[language] = chosen
         return chosen
     }
