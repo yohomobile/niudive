@@ -194,9 +194,21 @@ struct LiveView: View {
         return trouble
     }
 
+    /// A tap on the hand for what the owner waits for with the app open: a
+    /// finished setup step, a tap that landed, or something that went wrong.
+    /// iOS plays none of these in the background or while the microphone is on.
+    private var felt: some View {
+        home
+            .sensoryFeedback(.success, trigger: setup.pairingRevision)
+            .sensoryFeedback(.success, trigger: setup.hit) { _, hit in hit }
+            .sensoryFeedback(.success, trigger: model.readyForLogin) { _, ready in ready && guided }
+            .sensoryFeedback(.success, trigger: model.signedIn) { _, signedIn in signedIn && guided }
+            .sensoryFeedback(.error, trigger: (setup.fault ?? model.fault)?.label) { _, code in code != nil }
+    }
+
     /// The pairing and the check after it.
     private var following: some View {
-        home
+        felt
             .onChange(of: setup.paired) { _, paired in
                 model.pairingChanged()
                 pendingCheck = paired
