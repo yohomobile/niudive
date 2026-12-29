@@ -17,9 +17,29 @@ import XCTest
     func button(_ app: XCUIApplication, _ name: String) -> XCUIElement {
         let element = app.buttons[name].firstMatch
         XCTAssertTrue(element.waitForExistence(timeout: 6), name)
-        if !element.isHittable { app.swipeUp() }
+        reach(app, element)
         XCTAssertTrue(element.isHittable && element.isEnabled, name)
         return element
+    }
+    /// Scroll until the element can be tapped. On a short screen one swipe can
+    /// go past it, so come back when it has left through the top.
+    func reach(_ app: XCUIApplication, _ element: XCUIElement) {
+        for _ in 0..<4 where !element.isHittable {
+            if element.exists && element.frame.minY < 120 {
+                app.swipeDown(velocity: .slow)
+            } else {
+                app.swipeUp()
+            }
+        }
+    }
+    /// The system's back button. iPhone Duo puts it beside the page, outside
+    /// the navigation bar.
+    func back(_ app: XCUIApplication, from title: String) {
+        let inBar = app.navigationBars[title].buttons.firstMatch
+        let beside = app.buttons["BackButton"].firstMatch
+        let shown = inBar.waitForExistence(timeout: 3) ? inBar : beside
+        XCTAssertTrue(shown.waitForExistence(timeout: 3) && shown.isHittable, "Back from \(title)\n\(shown.exists ? "" : app.debugDescription)")
+        shown.tap()
     }
     /// A row on the page behind Settings → Connection.
     func connection(_ app: XCUIApplication, _ name: String) -> XCUIElement {
@@ -137,7 +157,7 @@ import XCTest
         button(app,"options.router").tap()
         button(app,"router.connect")
         capture(app,"openrouter")
-        app.navigationBars["OpenRouter"].buttons.firstMatch.tap()
+        back(app, from: "OpenRouter")
         button(app,"options.local").tap()
         button(app,"local.start")
         capture(app,"local")
@@ -253,7 +273,7 @@ import XCTest
         XCTAssertFalse(app.buttons["memo.new"].exists, "Reading is the default permission.")
         button(app, "memo.enable.write").tap()
         XCTAssertTrue(app.buttons["memo.new"].waitForExistence(timeout: 5))
-        memoSwitch(app, "memo.call.enabled").tap()
+        turn(app, "memo.call.enabled", on: true)
         button(app, "memo.call.draft.review").tap()
         let editor = app.textViews["memo.draft.content"]
         XCTAssertTrue(editor.waitForExistence(timeout: 5))
@@ -274,13 +294,9 @@ import XCTest
         XCTAssertFalse(app.switches["memo.call.enabled"].exists)
         button(app, "memo.workspace").tap()
         button(app, "Lab (lab)").tap()
-        let useMemory = memoSwitch(app, "memo.call.enabled")
-        XCTAssertEqual(useMemory.value as? String, "0")
         XCTAssertFalse(app.switches["memo.call.preferences"].exists)
-        useMemory.tap()
-        let preferences = memoSwitch(app, "memo.call.preferences")
-        XCTAssertEqual(preferences.value as? String, "0")
-        preferences.tap()
+        turn(app, "memo.call.enabled", on: true)
+        turn(app, "memo.call.preferences", on: true)
 
         button(app, "memo.done").tap()
         button(app, "flight.memo").tap()
@@ -299,10 +315,7 @@ import XCTest
         let app = open("--test-memo-single", "-brain", "skydive")
         button(app, "flight.memo").tap()
         button(app, "memo.connect").tap()
-        let useMemory = memoSwitch(app, "memo.call.enabled")
-        XCTAssertEqual(useMemory.value as? String, "0")
-        useMemory.tap()
-        XCTAssertEqual(useMemory.value as? String, "1")
+        turn(app, "memo.call.enabled", on: true)
         XCTAssertEqual(memoSwitch(app, "memo.call.preferences").value as? String, "0")
     }
 
@@ -311,7 +324,7 @@ import XCTest
         button(app, "flight.memo").tap()
         button(app, "memo.connect").tap()
         button(app, "memo.enable.write").tap()
-        memoSwitch(app, "memo.call.enabled").tap()
+        turn(app, "memo.call.enabled", on: true)
 
         button(app, "memo.done").tap()
         button(app, "flight.memo").tap()
@@ -323,9 +336,8 @@ import XCTest
         button(app, "Discard draft").tap()
         XCTAssertFalse(app.buttons["memo.call.draft.review"].exists)
 
-        let useMemory = memoSwitch(app, "memo.call.enabled")
-        useMemory.tap()
-        useMemory.tap()
+        turn(app, "memo.call.enabled", on: false)
+        turn(app, "memo.call.enabled", on: true)
         button(app, "memo.done").tap()
         button(app, "flight.memo").tap()
         button(app, "memo.call.draft.discard").tap()
@@ -338,7 +350,7 @@ import XCTest
         button(app, "flight.memo").tap()
         button(app, "memo.connect").tap()
         button(app, "memo.enable.write").tap()
-        memoSwitch(app, "memo.call.enabled").tap()
+        turn(app, "memo.call.enabled", on: true)
         button(app, "memo.call.draft.review").tap()
         visible(app, "Keep passwords, credentials and other sensitive information out of NiuMemo.")
         XCTAssertFalse(app.textViews["memo.draft.content"].exists)
@@ -346,9 +358,23 @@ import XCTest
 
     private func memoSwitch(_ app: XCUIApplication, _ id: String) -> XCUIElement {
         let control = app.switches[id].firstMatch
-        for _ in 0..<3 where !control.isHittable { app.swipeUp() }
+        reach(app, control)
         XCTAssertTrue(control.waitForExistence(timeout: 5) && control.isHittable && control.isEnabled, id)
         return control
+    }
+
+    /// Tap a switch and check that it turned. Like a drag in `slide`, a tap can
+    /// get lost on a busy Mac. Tap again only while the old value still shows.
+    private func turn(_ app: XCUIApplication, _ id: String, on: Bool) {
+        let control = memoSwitch(app, id), wanted = on ? "1" : "0"
+        XCTAssertEqual(control.value as? String, on ? "0" : "1", id)
+        for _ in 0..<3 where control.value as? String != wanted {
+            memoSwitch(app, id).tap()
+            let turned = expectation(for: NSPredicate(format: "value == %@", wanted), evaluatedWith: control)
+            if XCTWaiter().wait(for: [turned], timeout: 4) == .completed { return }
+            print("Lost tap on \(id)")
+        }
+        XCTAssertEqual(control.value as? String, wanted, id)
     }
 
     func testNiuMemoRevoke() {
@@ -410,7 +436,7 @@ import XCTest
         button(app, "ai.hands").tap()
         visible(app, "Tested on an iPhone screen")
         capture(app, "ai-models")
-        app.navigationBars["Sees and taps"].buttons.firstMatch.tap()
+        back(app, from: "Sees and taps")
         button(app, "ai.advanced").tap()
         button(app, "ai.model.test").tap()
         let elapsed = 1.2.formatted(.number.precision(.fractionLength(1)))
@@ -427,9 +453,9 @@ import XCTest
         app.swipeDown()
         app.swipeUp()
         capture(app, "ai-advanced-lower")
-        app.navigationBars["Advanced"].buttons.firstMatch.tap()
+        back(app, from: "Advanced")
         visible(app, "1 changed")
-        app.navigationBars["Your AI"].buttons.firstMatch.tap()
+        back(app, from: "Your AI")
         XCTAssertTrue(button(app, "settings.brain").label.contains("OpenRouter"))
         capture(app, "ai-settings")
     }
@@ -453,7 +479,7 @@ import XCTest
         app.images["Local touch target"].firstMatch.tap()
         visible(app,"Touch verified","Only the actual event can confirm")
         capture(app,"target")
-        app.navigationBars["Test one tap"].buttons.firstMatch.tap()
+        back(app, from: "Test one tap")
         // Setup checked the controls by itself when the app opened.
         button(app,"flight.connect")
     }
