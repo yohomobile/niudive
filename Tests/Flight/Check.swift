@@ -260,6 +260,9 @@ import XCTest
         editor.tap()
         editor.typeText("Meet at noon")
         XCTAssertFalse(app.buttons["memo.draft.review"].exists)
+        // The keyboard can cover the save button until the page moves.
+        app.staticTexts["New memory"].firstMatch.swipeUp()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 4))
         button(app, "memo.draft.submit").tap()
         visible(app, "Memory saved in NiuMemo.")
         XCTAssertFalse(app.buttons["memo.review.web"].exists)

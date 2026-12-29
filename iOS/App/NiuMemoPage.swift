@@ -79,6 +79,8 @@ struct NiuMemoPage: View {
                 }
             }
         }
+        // The keyboard can cover the save button. Any scroll puts it away.
+        .scrollDismissesKeyboard(.immediately)
         .privacySensitive()
         .interactiveDismissDisabled((work == .proposing || work == .saving))
         .navigationBarBackButtonHidden((work == .proposing || work == .saving))
