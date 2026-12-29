@@ -261,7 +261,9 @@ import XCTest
         editor.typeText("Meet at noon")
         XCTAssertFalse(app.buttons["memo.draft.review"].exists)
         // The keyboard can cover the save button until the page moves.
-        app.staticTexts["New memory"].firstMatch.swipeUp()
+        let note = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'You can save real'")).firstMatch
+        note.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+            .press(forDuration: 0.05, thenDragTo: title.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)))
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 4))
         button(app, "memo.draft.submit").tap()
         visible(app, "Memory saved in NiuMemo.")
@@ -386,7 +388,12 @@ import XCTest
         button(app, "settings.memo").tap()
         button(app, "memo.connect").tap()
         button(app, "memo.disconnect").tap()
-        button(app, "Cancel").tap()
+        XCTAssertTrue(app.buttons["Disconnect"].waitForExistence(timeout: 5))
+        // A wide screen shows the question as a bubble: no Cancel, tap beside it.
+        if app.buttons["Cancel"].exists { button(app, "Cancel").tap() } else {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.95)).tap()
+        }
+        XCTAssertTrue(app.buttons["Disconnect"].waitForNonExistence(timeout: 5))
         button(app, "memo.workspace").tap()
         button(app, "Lab (lab)").tap()
         searchMemo(app, for: "revoked")
