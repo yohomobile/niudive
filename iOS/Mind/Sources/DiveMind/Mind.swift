@@ -34,7 +34,7 @@ public actor Mind {
         /// Which of the two halves it was.
         public var part: Int? { ["eye": 0, "first picture": 0, "mind": 1, "first word": 1][place] }
         public var description: String { "\(place): \(String(reflecting: cause)) · \((cause as NSError).domain) \((cause as NSError).code) \((cause as NSError).userInfo)" }
-        public var errorDescription: String? { "iOS couldn’t open the AI (\(place))." }
+        public var errorDescription: String? { String(localized: "iOS couldn’t open the AI (\(place)).") }
     }
     private static func at<T>(_ place: String, _ work: () async throws -> T) async throws -> T {
         do { return try await work() } catch let error where error is CancellationError || error is Stuck { throw error } catch { throw Stuck(place: place, cause: error) }
@@ -82,7 +82,7 @@ public actor Mind {
         }
     }
     /// iOS made it ready for another chip each time.
-    public struct Astray: LocalizedError { public var errorDescription: String? { "iOS couldn’t prepare the AI for the Neural Engine. Restart this iPhone, then try again." } }
+    public struct Astray: LocalizedError { public var errorDescription: String? { String(localized: "iOS couldn’t prepare the AI for the Neural Engine. Restart this iPhone, then try again.") } }
 
     /// The name iOS gives this phone's chip, like h18p.
     public static var chip: String { AIModel.deviceArchitectureName }
@@ -105,7 +105,7 @@ public actor Mind {
         let head = words.encode(text: "<|im_start|>system\n" + instructions, addSpecialTokens: false).map(Int32.init)
         let tail = words.encode(text: "<|im_end|>\n<|im_start|>user\n<|vision_start|>", addSpecialTokens: false).map(Int32.init)
         let room = Shape.pictureAt - head.count - tail.count
-        guard room >= 0 else { throw Trouble(words: "The instructions are \(-room) tokens too long.") }
+        guard room >= 0 else { throw Trouble(words: String(localized: "The instructions are \(-room) tokens too long.")) }
         system = head + Array(repeating: Shape.newline, count: room) + tail
         eye = try await Self.at("eye") { try await AIModel(contentsOf: parts[0], options: Self.options) }
         StaticShapeEngine.opening = Shape.opening
@@ -173,9 +173,9 @@ public actor Mind {
     }
     private func weigh(_ request: String, start: String, step: String, kinds: [String] = [], among: [String], halt: Halt) async throws -> Choice {
         let clock = ContinuousClock(), begun = clock.now
-        guard let blank else { throw Trouble(words: "The AI isn’t ready.") }
+        guard let blank else { throw Trouble(words: String(localized: "The AI isn’t ready.")) }
         let tokens = prompt(request, start: start + step), spot = prompt(request, start: start).count, names = among.map { words.encode(text: $0, addSpecialTokens: false).map(Int32.init) }
-        guard spot < tokens.count, tokens.count + (names.map(\.count).max() ?? 0) < Shape.length else { throw Trouble(words: "The list is too long: \(tokens.count) tokens.") }
+        guard spot < tokens.count, tokens.count + (names.map(\.count).max() ?? 0) < Shape.length else { throw Trouble(words: String(localized: "The list is too long: \(tokens.count) tokens.")) }
         StaticShapeEngine.halted = { halt.on }
         if !engine.hasOpening { try await engine.reset(to: 0) }
         let (odds, first, runs) = try await engine.odds(picture: blank, rows: Shape.rows, columns: Shape.columns, placeholder: Shape.pad, tokens: tokens, spot: spot,
@@ -193,7 +193,7 @@ public actor Mind {
         let clock = ContinuousClock(), begun = clock.now
         func spent() -> Double { (clock.now - begun) / .seconds(1) }
         let tokens = prompt(request, start: start)
-        guard tokens.count + limit < Shape.length else { throw Trouble(words: "The request is too long: \(tokens.count) tokens.") }
+        guard tokens.count + limit < Shape.length else { throw Trouble(words: String(localized: "The request is too long: \(tokens.count) tokens.")) }
         let same = seen?.image === picture
         if !same { seen = nil; seen = (picture, try await features(picture)) }
         guard let seen else { throw CancellationError() }

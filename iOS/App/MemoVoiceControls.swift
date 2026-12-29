@@ -40,9 +40,9 @@ import Observation
             (titles.first.map(MemoVoiceIntent.chinese) ?? false)
         let text: String
         if titles.isEmpty {
-            text = zh ? "已连接，当前工作区没有可以朗读的近期标题。" : "Connected. No recent titles are available to read in this workspace."
+            text = zh ? "已连接，当前工作区没有可以朗读的近期标题。" : String(localized: "Connected. No recent titles are available to read in this workspace.")
         } else {
-            text = zh ? "近期记忆有：" + titles.joined(separator: "、") : "Recent memories include " + titles.joined(separator: ", ")
+            text = zh ? "近期记忆有：" + titles.joined(separator: "、") : String(localized: "Recent memories include \(titles.formatted(.list(type: .and, width: .narrow)))")
         }
         stop()
         if MemoVoiceIntent.chinese(text) {

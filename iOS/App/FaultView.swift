@@ -38,16 +38,16 @@ struct FaultSheet: View {
             FlightTitle(title: fault.title, words: fault.message)
             FlightSection {
                 Link(destination: fault.link) {
-                    FlightRow(title: "Read the guide", icon: "book") { RowArrow(value: "\(fault.label)", leaves: true) }
+                    FlightRow(title: "Read the guide", icon: "book") { RowValue(value: "\(fault.label)", leaves: true) }
                 }
-                .buttonStyle(RowButton()).accessibilityIdentifier("flight.fault.guide")
+                .accessibilityIdentifier("flight.fault.guide")
             }
             FlightSection(title: "Report",
                 footer: Brain.chosen == .phone
                     ? "What you said, each step it took, setup steps, times, iPhone model and iOS version. Never pictures or accounts. Nothing is sent unless you share it."
                     : "Setup steps, counts, sound levels, screen sizes, iPhone model and iOS version. Never names, accounts or what was on screen. Nothing is sent unless you share it.") {
                 ScrollView(.horizontal) {
-                    Text(verbatim: report).font(.caption.monospaced()).lineSpacing(4).textSelection(.enabled).padding(.vertical, 9)
+                    Text(verbatim: report).font(.caption.monospaced()).textSelection(.enabled)
                         .accessibilityIdentifier("flight.fault.report")
                 }
                 .scrollIndicators(.hidden)

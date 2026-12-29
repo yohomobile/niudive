@@ -10,7 +10,7 @@ struct YourAIPage: View {
     var body: some View {
         ChoicePage(title: "Your AI") {
             FlightSection(footer: brain == .skydive ? "OpenAI hears you and sees your screen. Changes apply from the next call." : "Changes apply from the next call.") {
-                Pick(title: "Skydive", note: "With your ChatGPT plan. Easiest.", icon: "sparkle", chosen: brain == .skydive) { use(.skydive) }.accessibilityIdentifier("ai.skydive")
+                Pick(title: "Skydive", note: "With your ChatGPT plan. Easiest.", icon: "sparkles", chosen: brain == .skydive) { use(.skydive) }.accessibilityIdentifier("ai.skydive")
                 if PhoneMind.shared.present {
                     Pick(title: "Local", note: "On this iPhone. Free and private, experimental", icon: "iphone", chosen: brain == .phone) { use(.phone) }.accessibilityIdentifier("ai.phone")
                 }
@@ -29,20 +29,20 @@ private struct MixSections: View {
     @State private var last = RouterTally.last
 
     var body: some View {
-        FlightSection(footer: footer) { Tradeoff(setup: $setup) }
+        FlightSection(footer: footer) { Tradeoff(setup: $setup).task { credit = await RouterCatalog.credit() } }
         FlightSection {
             NavigationLink { HandsPage(hands: $setup.hands) } label: {
-                FlightRow(title: "Sees and taps", icon: "hand.tap") { RowArrow(value: "\(setup.hands.name)") }
+                FlightRow(title: "Sees and taps", icon: "hand.tap") { RowValue(value: "\(setup.hands.name)") }
             }
-            .buttonStyle(RowButton()).accessibilityIdentifier("ai.hands")
+            .accessibilityIdentifier("ai.hands")
             NavigationLink { EarsPage(ears: $setup.ears) } label: {
-                FlightRow(title: "Hears you", icon: "ear") { RowArrow(value: "\(setup.ears.name)") }
+                FlightRow(title: "Hears you", icon: "ear") { RowValue(value: "\(setup.ears.name)") }
             }
-            .buttonStyle(RowButton()).accessibilityIdentifier("ai.ears")
+            .accessibilityIdentifier("ai.ears")
             NavigationLink { AdvancedPage(setup: $setup) } label: {
-                FlightRow(title: "Advanced", icon: "slider.horizontal.3") { RowArrow(value: setup.changes == 0 ? nil : "\(setup.changes) changed") }
+                FlightRow(title: "Advanced", icon: "slider.horizontal.3") { RowValue(value: setup.changes == 0 ? nil : "\(setup.changes) changed") }
             }
-            .buttonStyle(RowButton()).accessibilityIdentifier("ai.advanced")
+            .accessibilityIdentifier("ai.advanced")
         }
         FlightSection(footer: "ElevenLabs hears you. \(setup.hands.maker) sees your screen.") {
             if let last {
@@ -52,13 +52,11 @@ private struct MixSections: View {
                 FlightRow(title: "OpenRouter credit", icon: "creditcard") {
                     HStack(spacing: 6) {
                         if let credit { Text(credit, format: .currency(code: "USD")).foregroundStyle(FlightPalette.detail).monospacedDigit() }
-                        RowArrow(leaves: true)
+                        RowValue(leaves: true)
                     }
                 }
             }
-            .buttonStyle(RowButton())
         }
-        .task { credit = await RouterCatalog.credit() }
     }
     private var footer: LocalizedStringKey? {
         if setup.hands.passed == nil { return "Not tested by us." }
@@ -66,7 +64,7 @@ private struct MixSections: View {
     }
     /// What the choices above did for its owner, in numbers only.
     private func words(_ tally: RouterTally) -> String {
-        ["\(tally.requests) \(tally.requests == 1 ? "request" : "requests")", tally.each.map { ModelPrice.seconds($0) + " a step" }, ModelPrice.words(tally.dollars * 100)]
+        [String(localized: "\(tally.requests) requests"), tally.each.map { String(localized: "\(ModelPrice.seconds($0)) a step") }, ModelPrice.words(tally.dollars * 100)]
             .compactMap { $0 }.joined(separator: " · ")
     }
 }
@@ -82,21 +80,21 @@ private struct Tradeoff: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(title).font(.title3.weight(.bold))
+            Text(title).font(.headline)
             VStack(spacing: 6) {
                 Slider(value: place, in: 0...2, step: 1) { Text("Speed or accuracy") } minimumValueLabel: {
                     Image(systemName: "hare")
                 } maximumValueLabel: {
                     Image(systemName: "scope")
                 }
-                .tint(FlightPalette.blue).opacity(setup.preset == nil ? 0.45 : 1).accessibilityIdentifier("ai.tradeoff")
+                .opacity(setup.preset == nil ? 0.45 : 1).accessibilityIdentifier("ai.tradeoff")
                 .accessibilityValue(Text(title))
                 HStack { Text("Faster"); Spacer(); Text("More accurate") }.font(.caption).foregroundStyle(FlightPalette.detail)
             }
             if setup.hands.passed != nil {
                 HStack(alignment: .top, spacing: 10) {
                     Fact(value: setup.hands.pace.map(ModelPrice.seconds), label: "a step")
-                    Fact(value: setup.hands.passed.map { "\($0) of \(RouterModel.trials)" }, label: "tests passed")
+                    Fact(value: setup.hands.passed.map { String(localized: "\($0) of \(RouterModel.trials)") }, label: "tests passed")
                     Fact(value: setup.hands.each.map(ModelPrice.words), label: "a request")
                 }
             }
@@ -124,9 +122,9 @@ private struct Fact: View {
 }
 enum ModelPrice {
     static func words(_ cents: Double) -> String {
-        cents < 1 ? "under 1¢" : cents < 100 ? "\(Int(cents.rounded()))¢" : (cents / 100).formatted(.currency(code: "USD"))
+        cents < 1 ? String(localized: "under 1¢") : cents < 100 ? "\(Int(cents.rounded()))¢" : (cents / 100).formatted(.currency(code: "USD"))
     }
-    static func seconds(_ value: Double) -> String { "\(value.formatted(.number.precision(.fractionLength(1)))) s" }
+    static func seconds(_ value: Double) -> String { String(localized: "\(value.formatted(.number.precision(.fractionLength(1)))) s") }
 }
 private extension RouterModel {
     var each: Double? { cents.map { $0 / 10 } }
@@ -158,7 +156,6 @@ private struct HandsPage: View {
     }
     var body: some View {
         ChoicePage(title: "Sees and taps") {
-            FindField(prompt: "Search models", text: $query, id: "ai.find").padding(.bottom, -14)
             if query.isEmpty {
                 FlightSection(title: "Tested on an iPhone screen", footer: "Time a step, tests passed, cost a request.") {
                     ForEach(RouterModel.tested) { model in row(model) }
@@ -170,12 +167,13 @@ private struct HandsPage: View {
             FlightSection(title: "Everything else on OpenRouter", footer: "Not tested by us. Some will miss.") {
                 if found.isEmpty {
                     Text(failed ? "Couldn’t load the list. Check your connection." : others.isEmpty ? "Loading…" : "No match.")
-                        .font(.subheadline).foregroundStyle(FlightPalette.detail).padding(.vertical, 9).frame(maxWidth: .infinity, alignment: .leading)
+                        .foregroundStyle(FlightPalette.detail)
                 } else {
                     ForEach(found.prefix(query.isEmpty ? 12 : 40)) { model in row(model) }
                 }
             }
         }
+        .searchable(text: $query, prompt: "Search models").autocorrectionDisabled()
         .scrollDismissesKeyboard(.immediately)
         .task {
             guard others.isEmpty else { return }
@@ -186,8 +184,8 @@ private struct HandsPage: View {
         Pick(title: "\(model.name)", note: "\(facts(model))", chosen: model.id == hands.id) { hands = model }
     }
     private func facts(_ model: RouterModel) -> String {
-        [model.maker, model.pace.map(ModelPrice.seconds), model.passed.map { "\($0) of \(RouterModel.trials)" },
-         model.each.map { (model.pace == nil && $0 >= 1 ? "about " : "") + ModelPrice.words($0) }]
+        [model.maker, model.pace.map(ModelPrice.seconds), model.passed.map { String(localized: "\($0) of \(RouterModel.trials)") },
+         model.each.map { model.pace == nil && $0 >= 1 ? String(localized: "about \(ModelPrice.words($0))") : ModelPrice.words($0) }]
             .compactMap { $0 }.joined(separator: " · ")
     }
 }

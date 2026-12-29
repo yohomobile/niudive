@@ -11,13 +11,13 @@ enum CaptureStep: String {
     func message(_ code: Int) -> String {
         let text: String
         switch self {
-        case .category: text = "iOS couldn’t configure call audio."
-        case .activate: text = "iOS couldn’t activate call audio."
-        case .microphone: text = "iOS couldn’t attach the shared microphone."
-        case .screen: text = "iOS couldn’t attach the shared display."
-        case .stream: text = "iOS couldn’t start the sharing stream."
+        case .category: text = String(localized: "iOS couldn’t configure call audio.")
+        case .activate: text = String(localized: "iOS couldn’t activate call audio.")
+        case .microphone: text = String(localized: "iOS couldn’t attach the shared microphone.")
+        case .screen: text = String(localized: "iOS couldn’t attach the shared display.")
+        case .stream: text = String(localized: "iOS couldn’t start the sharing stream.")
         }
-        return "\(text) (\(code)) Try again."
+        return String(localized: "\(text) (\(String(code))) Try again.")
     }
 }
 
@@ -376,7 +376,7 @@ private final class PhoneMedia: NSObject, SCStreamOutput, SCStreamDelegate, @unc
             guard let self, stage == .permission else { return }
             guard granted else {
                 let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "NiuDive"
-                end("Allow Microphone in Settings › Apps › \(name).")
+                end(String(localized: "Allow Microphone in Settings › Apps › \(name)."))
                 return
             }
             let app = UIApplication.shared

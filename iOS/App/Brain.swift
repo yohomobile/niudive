@@ -22,15 +22,15 @@ enum Brain: String, CaseIterable, Sendable {
         switch self {
         case .skydive: "ChatGPT"
         case .mix: "OpenRouter"
-        case .phone: "the AI on this iPhone"
+        case .phone: String(localized: "the AI on this iPhone")
         }
     }
-    var missing: String { self == .phone ? "Get the AI ready" : "Connect \(account)" }
+    var missing: String { self == .phone ? String(localized: "Get the AI ready") : String(localized: "Connect \(account)") }
     var title: String {
         switch self {
         case .skydive: "Skydive"
         case .mix: "OpenRouter"
-        case .phone: "Local"
+        case .phone: String(localized: "Local")
         }
     }
 }

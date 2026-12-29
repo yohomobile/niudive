@@ -38,7 +38,7 @@ private struct CallSight {
     init(_ state: DiveCallAttributes.ContentState, gone: Bool) {
         since = state.connectedAt
         stage = gone || state.connectedAt == nil ? nil : state.stage
-        word = gone ? "Ended" : state.connectedAt == nil ? "Connecting" : state.stage?.kind.word ?? "Live"
+        word = gone ? String(localized: "Ended") : state.connectedAt == nil ? String(localized: "Connecting") : state.stage?.kind.word ?? String(localized: "Live")
     }
 }
 
@@ -90,10 +90,10 @@ private struct CallTitle: View {
     }
     private var more: Text {
         guard let stage = call.stage else { return call.since.map { Text($0, style: .timer) } ?? Text("NiuDive") }
-        let step = stage.step > 0 ? "Step \(stage.step)" : ""
+        let step = stage.step > 0 ? String(localized: "Step \(stage.step)") : ""
         if let began = stage.began { return Text(step.isEmpty ? "" : step + " · ") + Text(began, style: .timer) }
         guard stage.kind.ended, let took = stage.took else { return Text("NiuDive") }
-        let steps = stage.step > 0 ? "\(stage.step) step\(stage.step == 1 ? "" : "s") · " : ""
+        let steps = stage.step > 0 ? String(localized: "\(stage.step) steps") + " · " : ""
         return Text(steps + Duration.seconds(took).formatted(.units(allowed: [.minutes, .seconds], width: .abbreviated, fractionalPart: .hide)))
     }
 }

@@ -122,8 +122,7 @@ struct FlightView: View {
             .padding(.horizontal, 20)
             .frame(width: space.size.width, height: space.size.height)
         }
-        .foregroundStyle(FlightPalette.ink)
-        .background { FlightPalette.ground.ignoresSafeArea() }.tint(FlightPalette.ink)
+        .background { FlightPalette.ground.ignoresSafeArea() }.tint(FlightPalette.blue)
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
             model.leaving()
         }

@@ -80,7 +80,7 @@ enum RouterProbe {
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 200, answer?["error"] == nil else {
             // OpenRouter names the setting that didn't fit.
-            if let words = (answer?["error"] as? [String: Any])?["message"] as? String, !words.isEmpty { return .failed("OpenRouter says: " + words.prefix(200)) }
+            if let words = (answer?["error"] as? [String: Any])?["message"] as? String, !words.isEmpty { return .failed(String(localized: "OpenRouter says: \(String(words.prefix(200)))")) }
             return .failed(RouterCall.Refusal(status: status == 200 ? 500 : status).fault.message)
         }
         let message = (answer?["choices"] as? [[String: Any]])?.first?["message"] as? [String: Any]

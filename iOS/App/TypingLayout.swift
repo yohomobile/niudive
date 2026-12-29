@@ -6,6 +6,10 @@ struct TypingLayout: Decodable, Identifiable, Sendable {
     let id: String
     let name: String
     let keys: [String: [UInt16]]
+    /// The name in the owner's language, as macOS writes it. The AI gets `name`.
+    var title: String {
+        Bundle.main.localizedString(forKey: name, value: name, table: id == Self.screen.id ? nil : "Keyboards")
+    }
 
     static let preference = "flight.keyboardLayout"
     static let defaultID = "en-t-k0-osx"
@@ -14,7 +18,7 @@ struct TypingLayout: Decodable, Identifiable, Sendable {
         guard let file = Bundle.main.url(forResource: "KeyboardLayouts", withExtension: "json"),
               let data = try? Data(contentsOf: file),
               let maps = try? JSONDecoder().decode([Self].self, from: data) else { return [] }
-        return maps.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        return maps.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
     }()
 
     /// The likeliest match for a keyboard bought where this iPhone's language is

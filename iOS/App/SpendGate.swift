@@ -49,9 +49,9 @@ import Vision
         if waiting { return .waiting }
         if let at = refused[key], clock() - at < Self.lapse { return .no }
         let zh = button.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }
-        let shown = button.isEmpty ? (zh ? "" : "a button I can’t read") : "“\(button)”"
+        let shown = button.isEmpty ? (zh ? "" : String(localized: "a button I can’t read")) : "“\(button)”"
         let ask = OwnerAsk(["text": zh ? (holding ? "你说过先别下单。现在点\(shown)吗？" : "点\(shown)？这可能会下单或付款。")
-                                       : (holding ? "You said not to order yet. Tap \(shown) now?" : "Tap \(shown)? This may order or pay.")])
+                                       : (holding ? String(localized: "You said not to order yet. Tap \(shown) now?") : String(localized: "Tap \(shown)? This may order or pay."))])
         pending = ask
         label = button
         askedAt = clock()

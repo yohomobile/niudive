@@ -44,7 +44,7 @@ struct SelfCheckView: View {
             SettingsPage(paired: kind == "settings", signedIn: kind == "settings", canSignIn: false, brain: .skydive, use: { _ in }, go: { _ in }, signOut: {}, close: {})
         default:
             NavigationStack(path: .constant([kind])) { Color.clear.navigationDestination(for: String.self) { _ in inner } }
-                .foregroundStyle(FlightPalette.ink).tint(FlightPalette.ink)
+                .tint(FlightPalette.blue)
         }
     }
     @ViewBuilder private var inner: some View {

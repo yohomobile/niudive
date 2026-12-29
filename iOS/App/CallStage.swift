@@ -20,18 +20,18 @@ struct CallStage: Codable, Hashable, Sendable {
         /// Short enough for beside the camera.
         var word: String {
             switch self {
-            case .loading: "Loading"
-            case .listening: "Listening"
-            case .hearing: "Hearing"
-            case .thinking: "Thinking"
-            case .tap: "Tapping"
-            case .type: "Typing"
-            case .scroll: "Scrolling"
-            case .open: "Opening"
-            case .wait: "Waiting"
-            case .asking: "Your OK?"
-            case .done: "Done"
-            case .stopped: "Stopped"
+            case .loading: String(localized: "Loading")
+            case .listening: String(localized: "Listening")
+            case .hearing: String(localized: "Hearing")
+            case .thinking: String(localized: "Thinking")
+            case .tap: String(localized: "Tapping")
+            case .type: String(localized: "Typing")
+            case .scroll: String(localized: "Scrolling")
+            case .open: String(localized: "Opening")
+            case .wait: String(localized: "Waiting")
+            case .asking: String(localized: "Your OK?")
+            case .done: String(localized: "Done")
+            case .stopped: String(localized: "Stopped")
             }
         }
         var symbol: String {

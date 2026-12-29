@@ -4,7 +4,8 @@ import XCTest
     func open(_ args: String...) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = args
+        // The checks look for the English words, whatever the Simulator speaks.
+        app.launchArguments = args.contains("-AppleLanguages") ? args : args + ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
         // Active states intentionally hide Settings. Wait for the relevant
         // view rather than requiring a hidden control in their AX tree.
@@ -16,10 +17,19 @@ import XCTest
     @discardableResult
     func button(_ app: XCUIApplication, _ name: String) -> XCUIElement {
         let element = app.buttons[name].firstMatch
+        find(app, element)
         XCTAssertTrue(element.waitForExistence(timeout: 6), name)
         reach(app, element)
         XCTAssertTrue(element.isHittable && element.isEnabled, name)
         return element
+    }
+    /// Lists only make the rows near the screen, so a row further down doesn't
+    /// exist yet. Look down the page, then back up.
+    func find(_ app: XCUIApplication, _ element: XCUIElement) {
+        if element.waitForExistence(timeout: 4) { return }
+        guard app.collectionViews.firstMatch.exists else { return }
+        for _ in 0..<5 where !element.exists { app.swipeUp() }
+        for _ in 0..<6 where !element.exists { app.swipeDown() }
     }
     /// Scroll until the element can be tapped. On a short screen one swipe can
     /// go past it, so come back when it has left through the top.
@@ -48,7 +58,9 @@ import XCTest
         return button(app, name)
     }
     func visible(_ app: XCUIApplication, _ text: String, _ why: String = "") {
-        XCTAssertTrue(app.staticTexts[text].firstMatch.waitForExistence(timeout: 8), why.isEmpty ? text : why)
+        let words = app.staticTexts[text].firstMatch
+        find(app, words)
+        XCTAssertTrue(words.waitForExistence(timeout: 8), why.isEmpty ? text : why)
     }
     /// On a busy Mac the Simulator drops a quick drag now and then, even on a
     /// bare system slider. So drag again, but only pass once the words change.
@@ -175,7 +187,7 @@ import XCTest
         let app = open("--test-paired", "--test-signed-in")
         button(app, "flight.settings").tap()
         button(app, "flight.keyboard").tap()
-        let search = app.textFields["keyboard.find"].firstMatch
+        let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         search.tap()
         search.typeText("Turkish")
@@ -275,9 +287,10 @@ import XCTest
         button(app, "flight.memo").tap()
         button(app, "memo.connect").tap()
         visible(app, "Recent approved memories")
+        let write = button(app, "memo.enable.write")
         XCTAssertFalse(app.buttons["memo.new"].exists, "Reading is the default permission.")
-        button(app, "memo.enable.write").tap()
-        XCTAssertTrue(app.buttons["memo.new"].waitForExistence(timeout: 5))
+        write.tap()
+        button(app, "memo.new")
         turn(app, "memo.call.enabled", on: true)
         button(app, "memo.call.draft.review").tap()
         let editor = app.textViews["memo.draft.content"]
@@ -360,6 +373,7 @@ import XCTest
 
     private func memoSwitch(_ app: XCUIApplication, _ id: String) -> XCUIElement {
         let control = app.switches[id].firstMatch
+        find(app, control)
         reach(app, control)
         XCTAssertTrue(control.waitForExistence(timeout: 5) && control.isHittable && control.isEnabled, id)
         return control
@@ -371,7 +385,9 @@ import XCTest
         let control = memoSwitch(app, id), wanted = on ? "1" : "0"
         XCTAssertEqual(control.value as? String, on ? "0" : "1", id)
         for _ in 0..<3 where control.value as? String != wanted {
-            memoSwitch(app, id).tap()
+            // The row's words belong to the switch but don't turn it.
+            let knob = memoSwitch(app, id).switches.firstMatch
+            (knob.exists ? knob : control).tap()
             let turned = expectation(for: NSPredicate(format: "value == %@", wanted), evaluatedWith: control)
             if XCTWaiter().wait(for: [turned], timeout: 4) == .completed { return }
             print("Lost tap on \(id)")

@@ -1,9 +1,9 @@
-<p align="center"><img src="Website/public/cloud.png" alt="" width="86"></p>
+<p align="center"><img src="Website/public/mark.svg" alt="" width="86"></p>
 <h1 align="center">Mobile Dive</h1>
 <p align="center">Talk to Skydive and watch it tap, swipe, type and switch apps on your iPhone.</p>
 <p align="center"><a href="https://skydiveios.com/">Website</a> · <a href="https://testflight.apple.com/join/v1aUvTQM">TestFlight</a> · <a href="https://skydiveios.com/#setup">Setup</a> · <a href="Docs/Development.md">Build from source</a></p>
 
-<p align="center"><img width="86%" src="Website/public/hero.webp" alt="Three iPhones during a call: a message being sent, Mobile Dive listening and a saved trip"></p>
+<p align="center"><img width="86%" src="Website/public/card.png" alt="The NiuDive logo above blue water"></p>
 
 **Starting with 1.0 (14), Mobile Dive runs on the iPhone itself.** If TestFlight still offers build 11, wait for the standalone update. Updating replaces the previous companion. You’ll set up your phone again. [Previous companion source](https://github.com/PallavAg/mobile-dive/tree/eaf5c9b414c2580a1f7b176abfa00a6922f8db22).
 

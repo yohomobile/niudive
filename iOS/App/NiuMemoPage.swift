@@ -69,7 +69,7 @@ struct NiuMemoPage: View {
         .toolbar {
             if let close {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done", systemImage: "xmark", action: close)
+                    Button(role: .close, action: close)
                         .disabled((work == .proposing || work == .saving)).accessibilityIdentifier("memo.done")
                 }
             }
@@ -89,7 +89,7 @@ struct NiuMemoPage: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: { change in
-            Text(verbatim: change.title + "\n" + (change.removing ? "All versions will be removed from your active library. Backups may retain copies." : String(change.content.prefix(300))))
+            Text(verbatim: change.title + "\n" + (change.removing ? "All versions will be removed from your active library. Backups may retain copies.".local : String(change.content.prefix(300))))
         }
         .confirmationDialog("Disconnect NiuMemo?", isPresented: $confirmDisconnect, titleVisibility: .visible) {
             Button("Disconnect", role: .destructive, action: disconnect)
@@ -117,15 +117,15 @@ struct NiuMemoPage: View {
     }
 
     private var connection: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        Group {
             Text("Connect NiuMemo to use your saved notes in NiuDive. You’ll review the beta terms in your browser.")
-                .font(.subheadline).foregroundStyle(FlightPalette.detail)
+                .foregroundStyle(FlightPalette.detail).wordsOnPage()
             if client.connected {
-                Button("Retry connection", action: restore).buttonStyle(FlightButton()).disabled(accountBusy)
+                Button("Retry connection", action: restore).buttonStyle(FlightButton()).disabled(accountBusy).onPage()
                 disconnectButton
             } else {
                 Button(work == .connecting ? "Connecting…" : "Connect NiuMemo") { connect(allowWriting: false) }
-                    .buttonStyle(FlightButton()).disabled(accountBusy).accessibilityIdentifier("memo.connect")
+                    .buttonStyle(FlightButton()).disabled(accountBusy).accessibilityIdentifier("memo.connect").onPage()
             }
         }
     }
@@ -144,34 +144,31 @@ struct NiuMemoPage: View {
                         .focused($searchFocused).submitLabel(.search).onSubmit { search() }
                         .disabled(accountBusy).accessibilityIdentifier("memo.query")
                     }
-                    .padding(.horizontal, 16).flightField().padding(.vertical, 6)
                 }
             }
             if workspace == nil {
                 Text("Choose a workspace to browse or search its approved memories.")
-                    .font(.subheadline).foregroundStyle(FlightPalette.detail)
+                    .foregroundStyle(FlightPalette.detail).wordsOnPage()
             } else {
                 if hasCallDraft { pendingVoiceDraft }
-                Button(searchTerm.isEmpty ? "Browse recent" : "Search", action: search).buttonStyle(FlightButton())
-                    .disabled(accountBusy).accessibilityIdentifier("memo.search")
-                if MemoSpeech.speaking {
-                    Button("Stop speaking", systemImage: "stop.fill", action: MemoSpeech.stop)
-                        .buttonStyle(FlightTextButton()).accessibilityIdentifier("memo.test.stop")
-                } else if !results.isEmpty && readMode == .recent {
-                    Button("Read recent memory titles", systemImage: "speaker.wave.2") {
-                        if let workspace { load("", in: workspace, readTitles: true) }
-                    }.buttonStyle(FlightTextButton()).disabled(accountBusy).accessibilityIdentifier("memo.test.playback")
+                FlightSection {
+                    Button(searchTerm.isEmpty ? "Browse recent" : "Search", systemImage: "magnifyingglass", action: search)
+                        .disabled(accountBusy).accessibilityIdentifier("memo.search")
+                    if MemoSpeech.speaking {
+                        Button("Stop speaking", systemImage: "stop.fill", action: MemoSpeech.stop).accessibilityIdentifier("memo.test.stop")
+                    } else if !results.isEmpty && readMode == .recent {
+                        Button("Read recent memory titles", systemImage: "speaker.wave.2") {
+                            if let workspace { load("", in: workspace, readTitles: true) }
+                        }.disabled(accountBusy).accessibilityIdentifier("memo.test.playback")
+                    }
+                    if client.canWrite {
+                        Button("New memory", systemImage: "square.and.pencil") { openDraft() }
+                            .disabled(accountBusy).accessibilityIdentifier("memo.new")
+                    }
                 }
                 callMemorySettings
                 personalSettings
                 memoryList
-                if nextPage != nil {
-                    Button("More memories", action: more).buttonStyle(FlightTextButton()).disabled(work != nil)
-                }
-                if client.canWrite {
-                    Button("New memory", systemImage: "square.and.pencil") { openDraft() }
-                        .buttonStyle(FlightButton(.quiet)).disabled(accountBusy).accessibilityIdentifier("memo.new")
-                }
             }
         }
         if work == .restoring { progress("Checking NiuMemo connection…") }
@@ -180,30 +177,31 @@ struct NiuMemoPage: View {
                 Button {
                     connect(allowWriting: true)
                 } label: {
-                    FlightRow(title: work == .connecting ? "Connecting…" : "Allow saving notes", icon: "square.and.pencil") { RowArrow(leaves: true) }
+                    FlightRow(title: work == .connecting ? "Connecting…" : "Allow saving notes", icon: "square.and.pencil") { RowValue(leaves: true) }
                 }
-                .buttonStyle(RowButton()).disabled(accountBusy).accessibilityIdentifier("memo.enable.write")
+                .disabled(accountBusy).accessibilityIdentifier("memo.enable.write")
             }
         }
         disconnectButton
     }
 
     private var callMemorySettings: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            FlightSection(footer: "Switching workspaces or reconnecting turns this off.") {
-                callSwitch("Use NiuMemo during calls", icon: "books.vertical", id: "memo.call.enabled", value: callMemoryEnabled) {
-                    setCallMemory($0)
-                }
-                FlightRow(title: "Speech language", icon: "waveform") {
-                    Picker("Speech language", selection: $speechLanguage) {
-                        Text("System").tag("")
-                        Text("English").tag("en-US")
-                        Text("普通话").tag("zh-CN")
-                        Text("國語").tag("zh-TW")
-                    }.labelsHidden().pickerStyle(.menu).accessibilityIdentifier("memo.call.language")
-                }
+        Section {
+            callSwitch("Use NiuMemo during calls", icon: "books.vertical", id: "memo.call.enabled", value: callMemoryEnabled) {
+                setCallMemory($0)
             }
+            Picker(selection: $speechLanguage) {
+                Text("System").tag("")
+                Text("English").tag("en-US")
+                Text("普通话").tag("zh-CN")
+                Text("國語").tag("zh-TW")
+            } label: {
+                Label("Speech language", systemImage: "waveform")
+            }
+            .accessibilityIdentifier("memo.call.language")
+        } footer: {
             VStack(alignment: .leading, spacing: 8) {
+                Text("Switching workspaces or reconnecting turns this off.")
                 if brain == .phone {
                     Text("You can ask NiuDive to save a note during a Local call.")
                 } else {
@@ -216,7 +214,6 @@ struct NiuMemoPage: View {
                     Text("Say “Remember that…” to save a note. In a shared workspace, you’ll review it after the call.")
                 }
             }
-                .font(.footnote).foregroundStyle(FlightPalette.detail)
         }
         .disabled(accountBusy || confirmDisconnect)
     }
@@ -232,36 +229,34 @@ struct NiuMemoPage: View {
                     MemoSpeech.stop()
                     editing = .init(kind: "project", key: "", title: "", content: "", state: "open")
                 } label: {
-                    FlightRow(title: "Add a personal record", icon: "plus.circle") { RowArrow() }
-                }.buttonStyle(RowButton()).accessibilityIdentifier("memo.personal.new")
+                    FlightRow(title: "Add a personal record", icon: "plus.circle")
+                }.accessibilityIdentifier("memo.personal.new")
             }.disabled(accountBusy)
         } else {
             FlightSection(footer: "Optional. Save and update private preferences, project progress and decisions with your confirmation. Reconnect and turn call memory back on after granting access.") {
                 Button { connect(allowWriting: client.canWrite, personal: true) } label: {
-                    FlightRow(title: "Enable personal memories", icon: "person.badge.plus") { RowArrow(leaves: true) }
-                }.buttonStyle(RowButton()).disabled(accountBusy).accessibilityIdentifier("memo.personal.enable")
+                    FlightRow(title: "Enable personal memories", icon: "person.badge.plus") { RowValue(leaves: true) }
+                }.disabled(accountBusy).accessibilityIdentifier("memo.personal.enable")
             }
         }
     }
 
     private func callSwitch(_ title: LocalizedStringKey, icon: String, id: String, value: Bool,
                             set: @escaping @MainActor @Sendable (Bool) -> Void) -> some View {
-        FlightRow(title: title, icon: icon) {
-            Toggle(title, isOn: Binding(get: { value }, set: set)).labelsHidden().tint(FlightPalette.good)
-                .accessibilityIdentifier(id)
-        }
+        Toggle(isOn: Binding(get: { value }, set: set)) { Label(title, systemImage: icon) }
+            .accessibilityIdentifier(id)
     }
 
     private var pendingVoiceDraft: some View {
         FlightSection(footer: "Review within 15 minutes of dictating. Locking your iPhone, leaving this workspace or disabling call memory discards the unsent draft.") {
             Button(action: reviewCallDraft) {
-                FlightRow(title: "Review voice draft", icon: "square.and.pencil") { RowArrow() }
+                FlightRow(title: "Review voice draft", icon: "square.and.pencil")
             }
-            .buttonStyle(RowButton()).accessibilityIdentifier("memo.call.draft.review")
+            .accessibilityIdentifier("memo.call.draft.review")
             Button(role: .destructive, action: discardCallDraft) {
-                FlightRow(title: "Discard voice draft", icon: "trash").foregroundStyle(FlightPalette.stop)
+                FlightRow(title: "Discard voice draft", icon: "trash")
             }
-            .buttonStyle(RowButton()).accessibilityIdentifier("memo.call.draft.discard")
+            .accessibilityIdentifier("memo.call.draft.discard")
         }
         .disabled(accountBusy || confirmDisconnect)
     }
@@ -286,13 +281,13 @@ struct NiuMemoPage: View {
             } label: {
                 FlightRow(title: "Workspace", icon: "folder") {
                     HStack(spacing: 8) {
-                        Text(verbatim: workspace?.name ?? "Choose").lineLimit(1)
+                        Text(verbatim: workspace?.name ?? "Choose".local).lineLimit(1)
                         Image(systemName: "chevron.up.chevron.down").font(.footnote).accessibilityHidden(true)
                     }
                     .foregroundStyle(FlightPalette.detail)
                 }
             }
-            .buttonStyle(RowButton()).disabled(accountBusy).accessibilityIdentifier("memo.workspace")
+            .disabled(accountBusy).accessibilityIdentifier("memo.workspace")
         }
     }
 
@@ -311,6 +306,7 @@ struct NiuMemoPage: View {
             } else {
                 FlightSection(title: readMode == .recent ? "Recent approved memories" : "Search results") {
                     ForEach(results) { result in memoryRow(result) }
+                    if nextPage != nil { Button("More memories", action: more).disabled(work != nil) }
                 }
             }
         }
@@ -322,48 +318,69 @@ struct NiuMemoPage: View {
                 Text(verbatim: result.title).font(.body).foregroundStyle(FlightPalette.ink)
                 flags(result)
             }
-            .frame(maxWidth: .infinity, alignment: .leading).frame(minHeight: 29)
-            .padding(.vertical, 12).contentShape(Rectangle())
+            .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
         }
-        .buttonStyle(RowButton())
         .disabled(accountBusy).accessibilityIdentifier("memo.result")
     }
 
     private func detail(_ entry: MemoEntry) -> some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Button("Back to memories", systemImage: "chevron.left") { self.entry = nil; history = [] }
-                .buttonStyle(FlightTextButton()).accessibilityIdentifier("memo.search.back")
-            VStack(alignment: .leading, spacing: 10) {
-                Text(verbatim: entry.title).font(.title3.bold()).accessibilityAddTraits(.isHeader)
-                flags(entry)
-                Text(verbatim: entry.content).font(.body).accessibilityIdentifier("memo.content")
+        Group {
+            FlightSection {
+                Button("Back to memories", systemImage: "chevron.backward") { self.entry = nil; history = [] }
+                    .accessibilityIdentifier("memo.search.back")
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            FlightSection {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(verbatim: entry.title).font(.headline).accessibilityAddTraits(.isHeader)
+                    flags(entry)
+                    Text(verbatim: entry.content).accessibilityIdentifier("memo.content")
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
             if entry.isPersonal, let key = entry.key, let kind = entry.kind, client.canPersonal {
                 let edit = MemoPersonalEdit(kind: kind, key: key, title: entry.title, content: entry.content,
                                             state: entry.state, replacing: entry)
-                Button("Update record", systemImage: "pencil") { editing = edit }.buttonStyle(FlightButton()).disabled(accountBusy)
-                Button("Forget this record", role: .destructive) {
-                    var deletion = edit
-                    deletion.removing = true
-                    pendingChange = deletion
-                }.buttonStyle(FlightTextButton(color: FlightPalette.stop)).disabled(accountBusy)
+                FlightSection {
+                    Button("Update record", systemImage: "pencil") { editing = edit }.disabled(accountBusy)
+                    Button("Forget this record", systemImage: "trash", role: .destructive) {
+                        var deletion = edit
+                        deletion.removing = true
+                        pendingChange = deletion
+                    }.disabled(accountBusy)
+                }
                 if history.count > 1 {
-                    Text("Previous versions · most recent first").font(.headline)
-                    ForEach(history.dropFirst(), id: \.version) { row in
-                        VStack(alignment: .leading) {
-                            flags(row)
-                            Text(verbatim: row.content)
-                        }.frame(maxWidth: .infinity, alignment: .leading)
+                    FlightSection(title: "Previous versions · most recent first") {
+                        ForEach(history.dropFirst(), id: \.version) { row in
+                            VStack(alignment: .leading) {
+                                flags(row)
+                                Text(verbatim: row.content)
+                            }.frame(maxWidth: .infinity, alignment: .leading)
+                        }
                     }
                 }
             }
         }
     }
 
+    /// NiuMemo's own words for a kind or a state, in the owner's language.
+    private func name(_ word: String) -> String {
+        switch word {
+        case "project": "Project".local
+        case "task": "Task".local
+        case "decision": "Decision".local
+        case "preference": "Preference".local
+        case "note": "Note".local
+        case "open": "Open".local
+        case "done": "Done".local
+        case "cancelled": "Cancelled".local
+        case "unknown": "Outcome unknown".local
+        default: word
+        }
+    }
+
     @ViewBuilder private func flags(_ entry: MemoEntry) -> some View {
         if let kind = entry.kind {
-            Text(verbatim: (["Personal", kind, entry.state, entry.updatedAt.map { String($0.prefix(10)) }].compactMap { $0 }).joined(separator: " · "))
+            Text(verbatim: (["Personal".local, name(kind), entry.state.map(name), entry.updatedAt.map { String($0.prefix(10)) }].compactMap { $0 }).joined(separator: " · "))
                 .font(.caption).foregroundStyle(FlightPalette.detail)
         }
         if entry.stale || entry.disputed {
@@ -379,9 +396,8 @@ struct NiuMemoPage: View {
                 confirmDisconnect = true
             } label: {
                 FlightRow(title: work == .disconnecting ? "Disconnecting…" : "Disconnect NiuMemo", icon: "rectangle.portrait.and.arrow.right")
-                    .foregroundStyle(FlightPalette.stop)
             }
-            .buttonStyle(RowButton()).disabled(accountBusy).accessibilityIdentifier("memo.disconnect")
+            .disabled(accountBusy).accessibilityIdentifier("memo.disconnect")
         }
     }
 
@@ -391,16 +407,14 @@ struct NiuMemoPage: View {
     }
 
     private func status(_ value: String, color: Color, id: String) -> some View {
-        Text(verbatim: value).font(.subheadline).foregroundStyle(color).accessibilityIdentifier(id)
+        Text(verbatim: value.local).font(.subheadline).foregroundStyle(color).accessibilityIdentifier(id)
     }
 
     @ViewBuilder private func reviewLink(workspaceName: String) -> some View {
         if let url = client.reviewURL {
-            VStack(alignment: .leading, spacing: 4) {
+            FlightSection(footer: "Choose \(workspaceName) in the browser.") {
                 Link(destination: url) { Label("Review in NiuMemo", systemImage: "arrow.up.right") }
-                    .buttonStyle(FlightTextButton()).accessibilityIdentifier("memo.review.web")
-                Text("Choose \(workspaceName) in the browser.")
-                    .font(.footnote).foregroundStyle(FlightPalette.detail)
+                    .accessibilityIdentifier("memo.review.web")
             }
         }
     }
@@ -712,13 +726,6 @@ private struct MemoDraft {
     var valid: Bool { !checkedTitle.isEmpty && !checkedContent.isEmpty && !tooLong }
 }
 
-/// The gray of a typing box, for several lines.
-private struct MemoLongField: ViewModifier {
-    func body(content: Content) -> some View {
-        content.background(FlightPalette.soft, in: RoundedRectangle(cornerRadius: 25, style: .continuous))
-    }
-}
-
 private struct MemoDraftView: View {
     @Binding var draft: MemoDraft
     let workspaceName: String
@@ -730,7 +737,7 @@ private struct MemoDraftView: View {
     private enum Field { case title, content }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        Group {
             if draft.reviewing {
                 FlightSection(title: "Review proposal", footer: "This workspace may be shared. The note may be visible to other members as soon as you submit it.") {
                     FlightRow(title: "Workspace", icon: "folder") {
@@ -740,42 +747,41 @@ private struct MemoDraftView: View {
                         Text(verbatim: draft.checkedTitle).font(.headline)
                         Text(verbatim: draft.checkedContent)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 9)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityIdentifier("memo.draft.preview")
                 }
                 Button(busy ? "Submitting…" : "Submit proposal", action: submit)
-                    .buttonStyle(FlightButton()).disabled(busy).accessibilityIdentifier("memo.draft.submit")
-                Button("Edit draft") { draft.reviewing = false }
-                    .buttonStyle(FlightTextButton()).disabled(busy).accessibilityIdentifier("memo.draft.edit")
+                    .buttonStyle(FlightButton()).disabled(busy).accessibilityIdentifier("memo.draft.submit").onPage()
+                FlightSection {
+                    Button("Edit draft") { draft.reviewing = false }.disabled(busy).accessibilityIdentifier("memo.draft.edit")
+                }
             } else {
                 FlightSection(title: "New memory", footer: "You can save real preferences, plans and project details. Keep passwords, API keys and recovery codes out of memories.") {
                     TextField("Title", text: $draft.title).focused($focus, equals: .title)
-                        .padding(.horizontal, 20).flightField().accessibilityIdentifier("memo.draft.title")
+                        .accessibilityIdentifier("memo.draft.title")
                     TextEditor(text: $draft.content).focused($focus, equals: .content).frame(minHeight: 130)
-                        .scrollContentBackground(.hidden)
+                        .scrollContentBackground(.hidden).padding(.horizontal, -5)
                         .accessibilityLabel("Memory").accessibilityIdentifier("memo.draft.content")
                         .overlay(alignment: .topLeading) {
                             if draft.content.isEmpty {
-                                Text("Memory").foregroundStyle(.tertiary).padding(.leading, 5).padding(.top, 8)
+                                Text("Memory").foregroundStyle(.tertiary).padding(.top, 8)
                                     .allowsHitTesting(false).accessibilityHidden(true)
                             }
                         }
-                        .padding(.horizontal, 15).padding(.vertical, 8).modifier(MemoLongField()).padding(.top, 10)
                 }.disabled(busy)
                 if draft.tooLong {
                     Text("Keep the title to 200 characters and the memory to 20,000 characters.")
-                        .font(.footnote).foregroundStyle(FlightPalette.stop)
+                        .font(.footnote).foregroundStyle(FlightPalette.stop).wordsOnPage()
                 }
                 if isSolo {
                     Button(busy ? "Saving…" : "Save memory", action: submit)
-                        .buttonStyle(FlightButton()).disabled(busy || !draft.valid).accessibilityIdentifier("memo.draft.submit")
+                        .buttonStyle(FlightButton()).disabled(busy || !draft.valid).accessibilityIdentifier("memo.draft.submit").onPage()
                 } else {
                     Button("Review proposal") { focus = nil; draft.reviewing = true }
-                        .buttonStyle(FlightButton()).disabled(!draft.valid).accessibilityIdentifier("memo.draft.review")
+                        .buttonStyle(FlightButton()).disabled(!draft.valid).accessibilityIdentifier("memo.draft.review").onPage()
                 }
             }
-            Button("Discard draft", role: .destructive, action: cancel)
-                .buttonStyle(FlightTextButton(color: FlightPalette.stop)).disabled(busy)
+            FlightSection { Button("Discard draft", role: .destructive, action: cancel).disabled(busy) }
         }
     }
 }
@@ -795,7 +801,7 @@ private struct MemoDraftView: View {
         return edit.title.count <= 120 && edit.content.count <= 280
     }
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        Group {
             FlightSection(title: "Personal record", footer: "Choose a unique title. Use up to 280 characters. Keep credentials out of notes.") {
                 Picker("Type", selection: $edit.kind) {
                     Text("Project").tag("project")
@@ -803,11 +809,11 @@ private struct MemoDraftView: View {
                     Text("Decision").tag("decision")
                     Text("Preference").tag("preference")
                     Text("Note").tag("note")
-                }.disabled(edit.replacing != nil).frame(minHeight: 54)
-                TextField("Title", text: $edit.title).padding(.horizontal, 20).flightField()
+                }.disabled(edit.replacing != nil)
+                TextField("Title", text: $edit.title)
                     .disabled(edit.replacing != nil).accessibilityIdentifier("memo.personal.title")
                 TextField("Progress, next step or decision", text: $edit.content, axis: .vertical)
-                    .lineLimit(3...8).padding(.horizontal, 20).padding(.vertical, 14).modifier(MemoLongField()).padding(.vertical, 10)
+                    .lineLimit(3...8)
                     .accessibilityIdentifier("memo.personal.content")
                 if progress {
                     Picker("Status", selection: Binding(get: { edit.state ?? "open" }, set: { edit.state = $0 })) {
@@ -815,7 +821,7 @@ private struct MemoDraftView: View {
                         Text("Done").tag("done")
                         Text("Cancelled").tag("cancelled")
                         Text("Outcome unknown").tag("unknown")
-                    }.frame(minHeight: 54)
+                    }
                 }
             }
             Button("Review change") {
@@ -825,8 +831,8 @@ private struct MemoDraftView: View {
                 }
                 edit.state = progress ? edit.state ?? "open" : nil
                 save()
-            }.buttonStyle(FlightButton()).disabled(!valid || busy)
-            Button("Cancel", action: cancel).buttonStyle(FlightTextButton()).disabled(busy)
+            }.buttonStyle(FlightButton()).disabled(!valid || busy).onPage()
+            FlightSection { Button("Cancel", action: cancel).disabled(busy) }
         }
     }
 }

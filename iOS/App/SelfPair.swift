@@ -226,8 +226,8 @@ import UIKit
         self.expired = expired
         Self.current = self
         waiting = true
-        let request = BGContinuedProcessingTaskRequest(identifier: Self.identifier, title: "Pair with NiuDive",
-            subtitle: "Settings › Privacy & Security › Developer Mode")
+        let request = BGContinuedProcessingTaskRequest(identifier: Self.identifier, title: String(localized: "Pair with NiuDive"),
+            subtitle: String(localized: "Settings › Privacy & Security › Developer Mode"))
         request.strategy = .fail
         // If iOS declines, the short background allowance still applies and its
         // own expiration ends the attempt.
@@ -264,7 +264,7 @@ import UIKit
             BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.identifier)
             return
         }
-        if paired { task.updateTitle("Paired", subtitle: "Return to NiuDive") }
+        if paired { task.updateTitle(String(localized: "Paired"), subtitle: String(localized: "Return to NiuDive")) }
         task.progress.completedUnitCount = task.progress.totalUnitCount
         task.setTaskCompleted(success: paired)
         self.task = nil

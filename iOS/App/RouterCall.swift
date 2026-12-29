@@ -146,7 +146,7 @@ import Foundation
                     if !greeted || failures > 4 { mayRejoin = ears.mayRetry; throw fault }
                 } else if !greeted, failures > (!onPhone ? 1 : 6) {
                     let code = error as NSError
-                    throw (!onPhone ? FlightFault.service("Couldn’t reach OpenRouter.", by: "OpenRouter") : .session("Speech recognition on this iPhone didn’t start."))
+                    throw (!onPhone ? FlightFault.service(String(localized: "Couldn’t reach \("OpenRouter")."), by: "OpenRouter") : .session("Speech recognition on this iPhone didn’t start."))
                         .traced("\(code.domain) \(code.code)")
                 }
                 if here != nil { note("ears failed: \(error)") }
@@ -219,7 +219,7 @@ import Foundation
         }
     }
     private func idle() { if let here, !here.awake, here.again == nil { load() } else { show(.listening) } }
-    private static let repairing = "Repairing the AI"
+    private static let repairing = String(localized: "Repairing the AI")
     private func load() {
         guard let since = here?.mending else { show(.loading, stage.detail == Self.repairing ? "" : nil, lasts: 8); return }
         show(.loading, Self.repairing, lasts: max(5, PhoneMind.mend + since.timeIntervalSinceNow))
@@ -227,7 +227,7 @@ import Foundation
     private func think(slowly: Bool = false) {
         if let here, !here.awake { load(); return }
         let usual = RouterTally.middle(Array((spans[slowly] ?? []).suffix(5)))
-        show(.thinking, slowly ? "Making sure" : stage.detail == Self.repairing ? "" : nil, lasts: usual ?? (here == nil ? 1.2 : slowly ? 9 : 3))
+        show(.thinking, slowly ? String(localized: "Making sure") : stage.detail == Self.repairing ? "" : nil, lasts: usual ?? (here == nil ? 1.2 : slowly ? 9 : 3))
     }
     func changeView(_ revision: UInt64, after time: Double) { view = revision }
     func fence() {}
@@ -433,7 +433,7 @@ import Foundation
             work = nil
             workedAt = now
             line.moved()
-            tell("Stopped.")
+            tell(String(localized: "Stopped."))
             show(.stopped, "")
         case .hangUp:
             guard line.mayHangUp() else { return false }
@@ -479,7 +479,10 @@ import Foundation
     }
     private func settled() {
         if ignored { idle(); return }
-        let failed = ["I couldn’t", "I’m stuck", "That took too many"].contains(where: said.hasPrefix)
+        // The same sentences as in `tell` and `MindStep`, in the phone's language.
+        let failed = ["I couldn’t", String(localized: "I couldn’t do that. \("")").trimmingCharacters(in: .whitespaces),
+                      String(localized: "I’m stuck here. Tell me what to do next."),
+                      String(localized: "That took too many steps, so I stopped.")].contains(where: said.hasPrefix)
         show(failed ? .stopped : .done, said.isEmpty ? nil : said)
     }
     /// What it answered to this request.
@@ -629,13 +632,13 @@ import Foundation
                 // As long as the first time. The call goes on without it.
                 if let left = here.left {
                     finished = true
-                    tell("iOS is setting up the AI again, about \(left) more minutes. I can still open apps, scroll, type and do sums.")
+                    tell(String(localized: "iOS is setting up the AI again, about \(left) more minutes. I can still open apps, scroll, type and do sums."))
                     trail.end(answered, now: now)
                     return
                 }
                 if here.mending != nil, !repairTold {
                     repairTold = true
-                    tell("I’m repairing the AI. This takes about a minute.")
+                    tell(String(localized: "I’m repairing the AI. This takes about a minute."))
                     answered = ""
                 }
                 try? await Task.sleep(for: .milliseconds(300))
@@ -708,7 +711,9 @@ import Foundation
                     } else if gone || strikes > 4 {
                         // The call goes on. Much of it needs no model.
                         finished = true
-                        tell(error is PhoneMind.Jam ? "The AI didn’t load. Restart this iPhone, then call again. I can still open apps, scroll, type and do sums." : gone ? "The AI isn’t set up. Open NiuDive, Settings, Your AI. I can still open apps, scroll, type and do sums." : "The AI stopped working on that. Please ask again.")
+                        tell(error is PhoneMind.Jam ? String(localized: "The AI didn’t load. Restart this iPhone, then call again. I can still open apps, scroll, type and do sums.")
+                            : gone ? String(localized: "The AI isn’t set up. Open NiuDive, Settings, Your AI. I can still open apps, scroll, type and do sums.")
+                            : String(localized: "The AI stopped working on that. Please ask again."))
                         trail.end(answered, now: now)
                         onStep?(.failed)
                         return
@@ -767,7 +772,7 @@ import Foundation
                 }
                 guard active, !Task.isCancelled else { return }
                 finished = true
-                tell("I’m stuck here. Tell me what to do next.")
+                tell(String(localized: "I’m stuck here. Tell me what to do next."))
                 trail.end(answered, now: now)
                 return
             }
@@ -790,7 +795,7 @@ import Foundation
             actedAt = moved > 0 ? moved : here != nil && patience > 0 ? waited : nil
         }
         finished = true
-        tell("That took too many steps, so I stopped.")
+        tell(String(localized: "That took too many steps, so I stopped."))
         trail.end(answered, now: now)
     }
     // MARK: Without a model
@@ -846,8 +851,8 @@ import Foundation
         case .tap(let name): show(.tap, "“\(name)”")
         case .keys(let keys): show(.type, keys)
         case .sum: show(.type)
-        case .page(let name, _): show(.open, "Settings, \(name)")
-        case .set(let setting, _): show(.open, "Settings, \(setting.name)")
+        case .page(let name, _): show(.open, String(localized: "Settings, \(name)"))
+        case .set(let setting, _): show(.open, String(localized: "Settings, \(setting.name)"))
         }
         switch way {
         case .tap(let name):
@@ -855,7 +860,7 @@ import Foundation
             if item == nil, let known = await known(name) { item = known; how = "by its name in iOS, tapped" }
             if item == nil, patient { item = await find(name, within: 1.5) }
             guard let item else { return over("nothing or more than one thing is named “\(name)”", .no) }
-            if MindStep.costs(item.text), !(await consent("Tap “\(item.text)”?")) { tell("OK, I left it."); return over("not allowed", .left) }
+            if MindStep.costs(item.text), !(await consent(String(localized: "Tap “\(item.text)”?"))) { tell(String(localized: "OK, I left it.")); return over("not allowed", .left) }
             await hush()
             guard !Task.isCancelled else { return .no }
             glanced = nil
@@ -881,18 +886,21 @@ import Foundation
             if let other = setting.other {
                 guard let item = await find(on ? setting.row : other, within: 2.5) else { return over("no \(setting.row)", place) }
                 _ = await touch(item.spot)
-                tell("\(setting.name) is \(on ? "on" : "off").")
+                tell(Self.now(setting.name, on))
                 return over("\(setting.name) \(on)", .done)
             }
             guard let item = await find(setting.row, within: 2.5), let was = item.on else { return over("no switch for \(setting.row)", place) }
-            if was == on { tell("\(setting.name) is already \(on ? "on" : "off")."); return over("already so", .done) }
+            if was == on { tell(on ? String(localized: "\(setting.name) is already on.") : String(localized: "\(setting.name) is already off.")); return over("already so", .done) }
             _ = await touch(item.knob)
             for _ in 0..<4 {
-                if await look()?.named(setting.row)?.on == on { tell("\(setting.name) is \(on ? "on" : "off")."); return over("\(setting.name) \(on)", .done) }
+                if await look()?.named(setting.row)?.on == on { tell(Self.now(setting.name, on)); return over("\(setting.name) \(on)", .done) }
                 try? await Task.sleep(for: .milliseconds(250))
             }
             return over("the switch didn't move", place)
         }
+    }
+    private static func now(_ name: String, _ on: Bool) -> String {
+        on ? String(localized: "\(name) is on.") : String(localized: "\(name) is off.")
     }
     private func type(_ keys: String) async -> Bool {
         guard let pad = await look()?.keypad() else { return false }
@@ -919,7 +927,7 @@ import Foundation
         if !own { told = written; answered = written }
         said = words
         if here != nil { note(own ? "answered about a note" : "said “\(written)”") }
-        line.said(words, question: words.hasSuffix("?"))
+        line.said(words, question: words.hasSuffix("?") || words.hasSuffix("？"))
         if SpeechChoice.aloud {
             let said = Self.words(words)
             spoken.append((Set(said), now + 5 + 0.5 * Double(said.count)))
@@ -949,7 +957,7 @@ import Foundation
         let known = ["tap", "press_and_hold", "scroll", "type_text", "open_app", "press", "drag", "wait", "reply", "confirm", "hang_up", "ignore"].contains(step.name)
         counters[known ? step.name : "other", default: 0] += 1
         func outcome(_ ok: Bool, _ note: String = "") -> Outcome { Outcome(step: step, ok: ok, note: note) }
-        if let kind = CallStage.Kind(step: step.name) { show(kind, choice?.say) }
+        if let kind = CallStage.Kind(step: step.name) { show(kind, choice?.shown) }
         switch PhoneMove.read(step.name, arguments, size: hands.pixels ? shown?.size ?? (1000, 1000) : (1000, 1000)) {
         case .refused(let why): return outcome(false, filled ? "This keyboard can’t type that detail." : why)
         case .ignore: over = true; ignored = true; return outcome(true)
@@ -1234,9 +1242,9 @@ import Foundation
                     guard let step else { throw MindMuddle() }
                     choice = step
                     var move = step.move
-                    if !trail.allowed, let question = step.question(for: trail.request) ?? (byName.map { $0.kind == "click" && MindStep.costs($0.say) } == true ? step.say : nil) {
-                        note("asking the owner: \(question)")
-                        if await consent(question) { trail.allowed = true } else { move = ("reply", ["text": "OK, I left it."]) }
+                    if !trail.allowed, step.question(for: trail.request) != nil || byName.map({ $0.kind == "click" && MindStep.costs($0.say) }) == true {
+                        note("asking the owner: \(step.say)")
+                        if await consent(step.shown) { trail.allowed = true } else { move = ("reply", ["text": String(localized: "OK, I left it.")]) }
                     }
                     try Task.checkCancellation()
                     let arguments = String(decoding: try JSONSerialization.data(withJSONObject: move.arguments, options: [.sortedKeys]), as: UTF8.self)
@@ -1269,14 +1277,14 @@ import Foundation
         // The switch it touched is where its owner wants it.
         if let want = trail.wants, let flipped, let item = all.items?.first(where: { $0.label == flipped }), item.on == want {
             note(String(format: "names \(number): “%@” is %@ now, read in %.2fs", flipped, want ? "on" : "off", read))
-            return .told("“\(flipped)” is \(want ? "on" : "off").")
+            return .told(want ? String(localized: "“\(flipped)” is on.") : String(localized: "“\(flipped)” is off."))
         }
         do {
             let one = try await here.choose(list, trail.words)
             nearly = trail.count > 0 && one.done >= MindList.nearly
             if trail.count > 0, one.done >= MindList.done {
                 note(String(format: "names \(number): \(one.note.replacingOccurrences(of: "%", with: "%%")) · all %.2fs · so it is done", now - started))
-                return .told("Done.")
+                return .told(String(localized: "Done."))
             }
             var notes = one.note, sure = false
             if let pick = one.pick, !pick.row.twin, pick.row.item.back == true ? trail.back : one.taps > MindList.taps {
@@ -1292,7 +1300,7 @@ import Foundation
             if sure, let item = one.pick?.row.item {
                 step = .tap(item)
                 if let on = item.on, on == trail.wants {
-                    step = .told("“\(item.label)” is already \(on ? "on" : "off").")
+                    step = .told(on ? String(localized: "“\(item.label)” is already on.") : String(localized: "“\(item.label)” is already off."))
                 } else if item.on != nil, trail.wants == nil {
                     notes += " · nobody said on or off"
                     step = nil
@@ -1317,7 +1325,7 @@ import Foundation
     private var nearly = false
     /// The switch that was touched last.
     private var flipped: String?
-    private struct MindMuddle: LocalizedError { var errorDescription: String? { "The AI on this iPhone gave no clear step." } }
+    private struct MindMuddle: LocalizedError { var errorDescription: String? { String(localized: "The AI on this iPhone gave no clear step.") } }
     /// Now and then a request sits in a queue for eight seconds. A second one
     /// is sent after a while, and whichever answers first counts.
     private func first(_ request: URLRequest) async throws -> (URLSession.AsyncBytes, URLResponse) {

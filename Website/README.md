@@ -1,17 +1,19 @@
-# Mobile Dive website
+# NiuDive website
 
-Static Firebase Hosting site for the iPhone beta. Run `bash Website/verify.sh` from the repository root. It checks local links, the rules the content security policy sets and the total size, and restores the hash-pinned legacy update for already installed desktop clients. The site does not advertise desktop downloads. Both old download URLs redirect to setup.
+A static site: a home page, a privacy page and a not-found page, each in 29 languages. No framework and nothing to install, only Python 3.
 
-The pages are written by hand with Tailwind classes. The phone and its demo are in `src/site.css`. After changing a page or that file, build the stylesheet:
+- `text/<language>.json` holds the words. `text/en.json` is the original.
+- `src/*.html` holds the pages. `{{key}}` is a text from `text/`, `{{@English}}` is one the app already has in `iOS/App/Localizable.xcstrings`, so the drawn phones always say what the app says.
+- `public/` is what gets served. `site.css`, the scripts and the pictures are edited there. The pages and `sitemap.xml` are written by the build, so don't edit those by hand.
 
 ```sh
-cd Website
-npm ci
-npm run css
+python3 Website/build.py            # write the pages
+python3 Website/build.py --serve    # write them and preview at http://localhost:8916
+bash Website/verify.sh              # check them
 ```
 
-Preview with `python3 -m http.server 8916 --directory Website/public --bind 127.0.0.1`. Use the hosting emulator for clean URLs and redirects.
+The check fails on pages that are out of date, missing texts, links or bold words lost in translation, broken links, anything the content security policy blocks, and shared files over 700 KB.
 
-`public/site.js` plays the demo as the page scrolls. Without JavaScript the first example shows its result, and with Reduce Motion every example does. The app pages come from the isolated simulator suite. The phones and landscapes are original 3D renders. Apple devices use their system font, others load Instrument Sans, included under the SIL Open Font License.
+The English page sends a first-time visitor to their own language if there is one. The choice in the footer is remembered in the browser. Visits are counted with Google Analytics on niudive.com only.
 
-For an authorized release, deploy only Hosting from this directory with `firebase deploy --only hosting --project mobile-dive`. Keep Firestore, waitlist records and rules separate.
+`_headers` and `_redirects` are for Cloudflare Pages: publish the `public` folder as it is, and only when a release is authorized. `firebase.json`, `firestore.rules`, `legacy.sha256` and `public/updates` belong to the original Mobile Dive site. `bash Website/verify.sh --legacy` restores its last desktop update, pinned by hash.

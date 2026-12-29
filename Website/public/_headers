@@ -1,0 +1,11 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com; font-src 'none'; connect-src https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; manifest-src 'self'; frame-ancestors 'none'; object-src 'none'
+  Cache-Control: public, max-age=0, must-revalidate
+
+/updates/appcast.xml
+  Content-Type: application/xml; charset=utf-8
+  ! Cache-Control
+  Cache-Control: no-cache

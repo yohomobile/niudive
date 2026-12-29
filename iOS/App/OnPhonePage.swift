@@ -23,9 +23,9 @@ struct MindSections: View {
                         if mind.testing { ProgressView() }
                     }
                 }
-                .buttonStyle(RowButton()).disabled(mind.testing).accessibilityIdentifier("mind.test")
-                Button { removing = true } label: { FlightRow(title: "Remove it", note: "Frees the storage", icon: "trash") {}.foregroundStyle(FlightPalette.stop) }
-                    .buttonStyle(RowButton()).disabled(mind.testing).accessibilityIdentifier("mind.remove")
+                .disabled(mind.testing).accessibilityIdentifier("mind.test")
+                Button(role: .destructive) { removing = true } label: { FlightRow(title: "Remove it", note: "Frees the storage", icon: "trash") }
+                    .disabled(mind.testing).accessibilityIdentifier("mind.remove")
                     .confirmationDialog("Remove the AI from this iPhone?", isPresented: $removing, titleVisibility: .visible) {
                         Button("Remove", role: .destructive) { mind.remove() }
                     } message: { Text("To use it again, you download and set it up again.") }
@@ -37,7 +37,7 @@ struct MindSections: View {
     }
     private var note: LocalizedStringKey? {
         if mind.testing { return "One moment…" }
-        return mind.tested.map { "\($0)" }
+        return mind.tested.map { LocalizedStringKey($0) }
     }
     private var footer: LocalizedStringKey? {
         switch mind.state {
@@ -55,21 +55,20 @@ struct MindSections: View {
             working("Setting up again")
         case .ready:
             Label { Text("Ready. Local runs on this iPhone. Optional memory searches go to NiuMemo.") } icon: { Image(systemName: "checkmark.circle.fill").foregroundStyle(FlightPalette.good) }
-                .font(.headline).frame(maxWidth: .infinity, alignment: .leading)
         case .downloading:
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Text("Downloading").font(.headline)
                     Spacer()
-                    Button("Stop") { mind.stop() }.font(.body.weight(.semibold)).foregroundStyle(FlightPalette.blue).accessibilityIdentifier("mind.stop")
+                    Button("Stop") { mind.stop() }.buttonStyle(.borderless).accessibilityIdentifier("mind.stop")
                 }
                 MindProgress()
             }
         case .preparing: working("Setting up")
-        case .failed(let why): start(mind.jammed ? "The AI didn’t open" : "That didn’t work", why, mind.jammed ? "Set up again" : "Try again")
+        case .failed(let why): start(mind.jammed ? "The AI didn’t open" : "That didn’t work", why.local, mind.jammed ? "Set up again" : "Try again")
         case .waiting, .missing:
-            if PhoneMind.here { start("Set it up once", "iOS fits the AI to this iPhone. It takes about \(PhoneMind.minutes) minutes.", "Set up") }
-            else { start("Download it once", "\(PhoneMind.size) GB from GitHub, best on Wi-Fi. Then about \(PhoneMind.minutes) minutes of setup.", "Download") }
+            if PhoneMind.here { start("Set it up once", String(localized: "iOS fits the AI to this iPhone. It takes about \(PhoneMind.minutes) minutes."), "Set up") }
+            else { start("Download it once", String(localized: "\(PhoneMind.size) GB from GitHub, best on Wi-Fi. Then about \(PhoneMind.minutes) minutes of setup."), "Download") }
         }
     }
     private func working(_ title: LocalizedStringKey) -> some View {
@@ -98,7 +97,7 @@ struct MindProgress: View {
         switch mind.state {
         case .downloading(let bytes):
             let all = Int64(MindDownload.bytes)
-            bar(min(Double(bytes) / Double(all), 1), "\(PhoneMind.gigabytes(bytes)) of \(PhoneMind.size) GB")
+            bar(min(Double(bytes) / Double(all), 1), String(localized: "\(PhoneMind.gigabytes(bytes)) of \(PhoneMind.size) GB"))
         case .preparing(let since, _): clock(since, of: PhoneMind.usual)
         default:
             if let since = mind.mending { clock(since, of: PhoneMind.mend) } else if let since = mind.again { clock(since, of: PhoneMind.usual) }
@@ -108,13 +107,14 @@ struct MindProgress: View {
     private func clock(_ since: Date, of usual: Double) -> some View {
         TimelineView(.periodic(from: since, by: 1)) { clock in
             let spent = max(0, clock.date.timeIntervalSince(since)), minutes = usual < 300 ? 2 : PhoneMind.minutes
-            bar(PhoneMind.reached(spent, of: usual), Duration.seconds(spent).formatted(.time(pattern: .minuteSecond))
-                + (spent < Double(minutes * 60) ? " of about \(minutes) minutes" : ", longer than usual"))
+            let shown = Duration.seconds(spent).formatted(.time(pattern: .minuteSecond))
+            bar(PhoneMind.reached(spent, of: usual), spent < Double(minutes * 60) ? String(localized: "\(shown) of about \(minutes) minutes")
+                : String(localized: "\(shown), longer than usual"))
         }
     }
     private func bar(_ value: Double, _ words: String) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            ProgressView(value: value).progressViewStyle(SetupTrack())
+            ProgressView(value: value)
             Text(verbatim: words).font(.subheadline).foregroundStyle(FlightPalette.detail).monospacedDigit()
         }
         .accessibilityElement(children: .combine)
@@ -150,9 +150,9 @@ struct CopyReport: View {
             UIPasteboard.general.string = report()
             copied = true
         } label: {
-            FlightRow(title: copied ? "Copied" : "Copy debug report", icon: copied ? "checkmark" : "doc.on.doc") {}
+            FlightRow(title: copied ? "Copied" : "Copy debug report", icon: copied ? "checkmark" : "doc.on.doc")
         }
-        .buttonStyle(RowButton()).accessibilityIdentifier("mind.copy")
+        .accessibilityIdentifier("mind.copy")
         .sensoryFeedback(.success, trigger: copied) { _, now in now }
         .task(id: copied) {
             guard copied, (try? await Task.sleep(for: .seconds(2))) != nil else { return }

@@ -236,9 +236,9 @@ struct CustomEndpoint: Codable, Equatable, Sendable {
         let id = requestID.flatMap { clean($0, key: key) }.map { " Request ID \($0)." } ?? ""
         let detail = statusText + (words.map { " \($0)" } ?? "") + id
         switch status {
-        case 401, 403: return "The custom endpoint rejected the key." + detail
-        case 404 where words == nil: return "Nothing answered at that address. Check the base URL." + detail
-        default: return "The Chat Completions stream failed." + detail
+        case 401, 403: return String(localized: "The custom endpoint rejected the key.") + detail
+        case 404 where words == nil: return String(localized: "Nothing answered at that address. Check the base URL.") + detail
+        default: return String(localized: "The Chat Completions stream failed.") + detail
         }
     }
     /// What a refused step means, for `RouterCall.Refusal`.
@@ -247,7 +247,7 @@ struct CustomEndpoint: Codable, Equatable, Sendable {
         let name = endpoint.host
         switch status {
         case 401, 403: return .account("The custom endpoint rejected the key. Add it again under More options.", at: name)
-        case 400, 404, 422: return .service("The endpoint rejected this model request (HTTP \(status)). Run the model test under Your AI, Advanced for details.", by: name)
+        case 400, 404, 422: return .service(String(localized: "The endpoint rejected this model request (HTTP \(status)). Run the model test under Your AI, Advanced for details."), by: name)
         case 402: return .service("The custom endpoint says the account has no credit left.", by: name)
         case 429: return .service("The custom endpoint is busy or over its limit. Wait a minute and try again.", by: name)
         default: return FlightFault.service("The custom endpoint couldn’t do that step.", by: name).traced("HTTP \(status)")
@@ -334,9 +334,9 @@ struct CustomEndpointPage: View {
     }
 
     private var page: some View {
-        ChoicePage(title: "Custom endpoint", titled: false) {
-            FlightTitle(title: "Custom endpoint",
-                        words: "A provider’s own API, such as DeepSeek, Kimi or GLM, or a relay with its own key. Experimental.")
+        ChoicePage(title: "Custom endpoint") {
+            Text("A provider’s own API, such as DeepSeek, Kimi or GLM, or a relay with its own key. Experimental.")
+                .foregroundStyle(FlightPalette.detail).wordsOnPage()
             FlightSection(footer: "Fills in the address and a model. Paste your own key below.") {
                 ForEach(CustomEndpoint.known) { one in
                     Pick(title: LocalizedStringKey(one.name), note: LocalizedStringKey(one.model), chosen: base == one.base && model == one.model) {
@@ -350,7 +350,7 @@ struct CustomEndpointPage: View {
             }
             FlightSection(title: "API key", footer: "Kept in this iPhone’s Keychain, apart from an OpenRouter key. Sent only to this address.") {
                 SecureField("Paste the key", text: $key).textInputAutocapitalization(.never).autocorrectionDisabled()
-                    .font(.body.monospaced()).padding(.horizontal, 18).flightField().accessibilityIdentifier("custom.key")
+                    .font(.body.monospaced()).accessibilityIdentifier("custom.key")
             }
             FlightSection(title: "Model ID", footer: "It has to see pictures and use tools. Test it under Your AI, Advanced.") {
                 field("deepseek-chat", text: $model, id: "custom.model")
@@ -359,7 +359,7 @@ struct CustomEndpointPage: View {
                 FlightRow(title: "What is shared", note: "Your model’s provider sees the screen.", icon: "eye")
             }
             if let trouble {
-                Text(trouble.local).font(.subheadline.weight(.medium))
+                Text(trouble.local)
                     .foregroundStyle(FlightPalette.stop).textSelection(.enabled)
                     .accessibilityIdentifier("custom.trouble").id("custom.trouble")
             }
@@ -372,7 +372,7 @@ struct CustomEndpointPage: View {
     }
     private func field(_ prompt: String, text: Binding<String>, id: String) -> some View {
         TextField(prompt, text: text).font(.body.monospaced()).textInputAutocapitalization(.never).autocorrectionDisabled()
-            .keyboardType(.URL).padding(.horizontal, 18).flightField().accessibilityIdentifier(id)
+            .keyboardType(.URL).accessibilityIdentifier(id)
     }
     private func save() {
         let endpoint: CustomEndpoint

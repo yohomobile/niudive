@@ -188,7 +188,7 @@ enum WebPlace {
     static func name(_ place: String) -> String {
         guard place.hasPrefix("https://") else { return place }
         guard let query = place.range(of: "/search?q=") else { return String(place.dropFirst(8)) }
-        return "Google results for “\(place[query.upperBound...].removingPercentEncoding ?? "")”"
+        return String(localized: "Google results for “\(place[query.upperBound...].removingPercentEncoding ?? "")”")
     }
     /// A whole request that asks for one page and nothing more.
     static func asked(_ words: String) -> String? {

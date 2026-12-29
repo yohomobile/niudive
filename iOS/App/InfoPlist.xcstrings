@@ -1,0 +1,722 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Knihovna WebRTC podporuje video z kamery. NiuDive během relace sdílí jen vaši obrazovku a mikrofon a o přístup ke kameře nežádá."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebRTC-biblioteket understøtter kameravideo. NiuDive deler kun din skærm og mikrofon under en session og beder ikke om adgang til kameraet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die WebRTC-Bibliothek unterstützt Kameravideo. NiuDive teilt während einer Sitzung nur deinen Bildschirm und dein Mikrofon und fragt keinen Kamerazugriff an."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La biblioteca WebRTC admite video de la cámara. NiuDive solo comparte tu pantalla y tu micrófono durante una sesión y no pide acceso a la cámara."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La biblioteca WebRTC admite vídeo de la cámara. NiuDive solo comparte tu pantalla y tu micrófono durante una sesión y no pide acceso a la cámara."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebRTC-kirjasto tukee kameravideota. NiuDive jakaa istunnon aikana vain näyttösi ja mikrofonisi eikä pyydä kameran käyttöoikeutta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La bibliothèque WebRTC prend en charge la vidéo de la caméra. NiuDive partage uniquement votre écran et votre micro pendant une session et ne demande pas l’accès à l’appareil photo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La bibliothèque WebRTC prend en charge la vidéo de l’appareil photo. NiuDive partage seulement votre écran et votre micro pendant une séance et ne demande pas l’accès à l’appareil photo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebRTC लाइब्रेरी कैमरा वीडियो का समर्थन करती है। NiuDive सेशन के दौरान सिर्फ़ आपकी स्क्रीन और माइक्रोफ़ोन शेयर करता है और कैमरा ऐक्सेस नहीं माँगता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pustaka WebRTC mendukung video kamera. Selama sesi, NiuDive hanya membagikan layar dan mikrofon Anda dan tidak meminta akses kamera."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La libreria WebRTC supporta il video della fotocamera. Durante una sessione NiuDive condivide solo il tuo schermo e il microfono e non richiede l’accesso alla fotocamera."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebRTCライブラリはカメラ映像に対応しています。NiuDiveがセッション中に共有するのは画面とマイクだけで、カメラへのアクセスは求めません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebRTC 라이브러리는 카메라 비디오를 지원해요. NiuDive는 세션 중에 화면과 마이크만 공유하며 카메라 접근을 요청하지 않아요."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pustaka WebRTC menyokong video kamera. NiuDive hanya berkongsi skrin dan mikrofon anda semasa sesi dan tidak meminta akses kamera."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebRTC-biblioteket støtter kameravideo. NiuDive deler bare skjermen og mikrofonen din under en økt og ber ikke om tilgang til kameraet."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De WebRTC-bibliotheek ondersteunt cameravideo. NiuDive deelt tijdens een sessie alleen je scherm en microfoon en vraagt geen toegang tot de camera."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biblioteka WebRTC obsługuje wideo z aparatu. Podczas sesji NiuDive udostępnia tylko Twój ekran i mikrofon i nie prosi o dostęp do aparatu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A biblioteca WebRTC aceita vídeo da câmera. O NiuDive compartilha somente sua tela e seu microfone durante uma sessão e não pede acesso à câmera."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A biblioteca WebRTC suporta vídeo da câmara. O NiuDive partilha apenas o seu ecrã e microfone durante uma sessão e não pede acesso à câmara."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Библиотека WebRTC поддерживает видео с камеры. Во время сеанса NiuDive передаёт только ваш экран и микрофон и не запрашивает доступ к камере."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebRTC-biblioteket har stöd för kameravideo. NiuDive delar bara din skärm och mikrofon under en session och begär inte åtkomst till kameran."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไลบรารี WebRTC รองรับวิดีโอจากกล้อง แต่ NiuDive จะแชร์เฉพาะหน้าจอและไมโครโฟนของคุณระหว่างเซสชั่น และไม่ขอเข้าถึงกล้อง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebRTC kitaplığı kamera videosunu destekler. NiuDive oturum sırasında yalnızca ekranınızı ve mikrofonunuzu paylaşır, kamera erişimi istemez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бібліотека WebRTC підтримує відео з камери. Під час сеансу NiuDive передає лише ваш екран і мікрофон і не запитує доступу до камери."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư viện WebRTC hỗ trợ video từ camera. Trong phiên, NiuDive chỉ chia sẻ màn hình và micrô của bạn và không xin quyền dùng camera."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebRTC 组件支持摄像头视频。NiuDive 在通话中只共享屏幕和麦克风，不会请求使用相机。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebRTC 程式庫支援相機影像。NiuDive 在工作階段中只分享你的螢幕和麥克風，不會要求使用相機。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebRTC 函式庫支援相機影像。NiuDive 在工作階段中只分享你的螢幕和麥克風，不會要求取用相機。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The WebRTC library supports camera video. NiuDive shares only your screen and microphone during a session and does not request camera access."
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spárujte tento iPhone, abyste ho mohli ovládat přímo na zařízení, zatímco sdílíte obrazovku se Skydive."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dan par med denne iPhone for at styre den på enheden, mens du deler skærm med Skydive."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopple dieses iPhone, um es auf dem Gerät zu steuern, während du deinen Bildschirm mit Skydive teilst."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlaza este iPhone para controlarlo en el dispositivo mientras compartes tu pantalla con Skydive."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlaza este iPhone para controlarlo desde el dispositivo mientras compartes tu pantalla con Skydive."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muodosta pari tämän iPhonen kanssa, jotta sitä voi ohjata laitteella, kun jaat näytön Skydivelle."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jumelez cet iPhone pour le contrôler sur l’appareil pendant le partage d’écran avec Skydive."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jumelez cet iPhone pour le contrôler sur l’appareil pendant le partage d’écran avec Skydive."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skydive के साथ स्क्रीन शेयर करते समय डिवाइस पर ही नियंत्रण के लिए इस iPhone को पेयर करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasangkan iPhone ini agar bisa dikontrol di perangkat saat Anda berbagi layar dengan Skydive."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbina questo iPhone per controllarlo sul dispositivo mentre condividi lo schermo con Skydive."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skydiveと画面を共有している間、このiPhone上で操作できるようにペアリングします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skydive와 화면을 공유하는 동안 기기에서 제어할 수 있도록 이 iPhone을 페어링해요."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gandingkan iPhone ini untuk kawalan pada peranti semasa anda berkongsi skrin dengan Skydive."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par denne iPhonen for styring på enheten mens du deler skjermen med Skydive."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koppel deze iPhone voor bediening op het apparaat terwijl je je scherm deelt met Skydive."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparuj tego iPhone’a, aby sterować nim na urządzeniu, gdy udostępniasz ekran Skydive."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emparelhe este iPhone para controle no próprio aparelho enquanto compartilha a tela com o Skydive."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emparelhe este iPhone para o controlar no próprio dispositivo enquanto partilha o ecrã com o Skydive."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создайте пару с этим iPhone для управления на самом устройстве, пока экран передаётся в Skydive."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parkoppla den här iPhonen för styrning på enheten medan du delar skärmen med Skydive."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "จับคู่ iPhone เครื่องนี้เพื่อควบคุมในตัวเครื่องขณะที่คุณแชร์หน้าจอกับ Skydive"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skydive ile ekranınızı paylaşırken aygıt üzerinde denetim için bu iPhone’u eşleyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Створіть пару з цим iPhone для керування на самому пристрої, поки екран поширюється в Skydive."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghép đôi iPhone này để điều khiển ngay trên máy khi bạn chia sẻ màn hình với Skydive."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配对这部 iPhone，以便在你向 Skydive 共享屏幕时在本机进行控制。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請配對這部 iPhone，讓你與 Skydive 分享螢幕時可以在裝置上進行控制。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請配對這支 iPhone，讓您與 Skydive 分享螢幕畫面時可以在裝置上進行控制。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pair this iPhone for on-device control while you share your screen with Skydive."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive používá mikrofon, aby slyšel vaše požadavky. Skydive posílá váš hlas a sdílenou obrazovku do OpenAI."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive bruger mikrofonen til at høre dine ønsker. Skydive sender din stemme og delte skærm til OpenAI."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive nutzt das Mikrofon für deine gesprochenen Bitten. Skydive sendet deine Stimme und den geteilten Bildschirm an OpenAI."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive usa el micrófono para escuchar lo que pides. Skydive envía tu voz y la pantalla compartida a OpenAI."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive usa el micrófono para escuchar lo que pides. Skydive envía tu voz y la pantalla compartida a OpenAI."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive käyttää mikrofonia kuullakseen pyyntösi. Skydive lähettää äänesi ja jaetun näytön OpenAI:lle."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive utilise le micro pour écouter vos demandes. Skydive envoie votre voix et l’écran partagé à OpenAI."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive utilise le micro pour écouter vos demandes. Skydive envoie votre voix et l’écran partagé à OpenAI."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive आपके बोले अनुरोध सुनने के लिए माइक्रोफ़ोन इस्तेमाल करता है। Skydive आपकी आवाज़ और शेयर की गई स्क्रीन OpenAI को भेजता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive memakai mikrofon untuk mendengar permintaan Anda. Skydive mengirim suara dan layar yang dibagikan ke OpenAI."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive usa il microfono per ascoltare le tue richieste. Skydive invia a OpenAI la tua voce e lo schermo condiviso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDiveは話した依頼を聞くためにマイクを使います。Skydiveはあなたの声と共有画面をOpenAIに送ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive는 음성 요청을 듣기 위해 마이크를 사용해요. Skydive는 내 목소리와 공유 화면을 OpenAI에 보내요."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive menggunakan mikrofon untuk mendengar permintaan anda. Skydive menghantar suara dan skrin kongsi anda ke OpenAI."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive bruker mikrofonen for å høre ønskene dine. Skydive sender stemmen din og den delte skjermen til OpenAI."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive gebruikt de microfoon voor gesproken verzoeken. Skydive stuurt je stem en gedeelde scherm naar OpenAI."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive używa mikrofonu, aby słyszeć twoje prośby. Skydive wysyła twój głos i udostępniony ekran do OpenAI."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NiuDive usa o microfone para ouvir seus pedidos. O Skydive envia sua voz e a tela compartilhada à OpenAI."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NiuDive usa o microfone para ouvir os seus pedidos. O Skydive envia a sua voz e o ecrã partilhado à OpenAI."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive использует микрофон, чтобы слышать ваши просьбы. Skydive отправляет ваш голос и экран в OpenAI."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive använder mikrofonen för att höra vad du ber om. Skydive skickar din röst och delade skärm till OpenAI."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive ใช้ไมโครโฟนเพื่อฟังคำขอของคุณ Skydive ส่งเสียงและหน้าจอที่แชร์ของคุณไปยัง OpenAI"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive sesli isteklerinizi duymak için mikrofonu kullanır. Skydive sesinizi ve paylaşılan ekranı OpenAI’a gönderir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive використовує мікрофон, щоб чути ваші прохання. Skydive надсилає ваш голос і екран в OpenAI."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive dùng micrô để nghe yêu cầu của bạn. Skydive gửi giọng nói và màn hình chia sẻ của bạn tới OpenAI."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive 用麦克风听你说的请求。Skydive 会把你的声音和共享的屏幕发给 OpenAI。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive 使用麥克風聆聽你說的要求。Skydive 會將你的聲音和分享的螢幕傳給 OpenAI。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive 使用麥克風聆聽您說的要求。Skydive 會將您的聲音和分享的螢幕傳給 OpenAI。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive uses the microphone for spoken requests. Skydive sends your voice and your shared screen to OpenAI."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive používá rozpoznávání řeči pro vaše požadavky, příkazy k zastavení a poznámky k uložení. Pokud hovor používá online službu, tato služba dostane vaše požadavky."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive bruger talegenkendelse til dine ønsker, stopkommandoer og noter, du vil gemme. Bruger opkaldet en onlinetjeneste, modtager den dine ønsker."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive nutzt die Spracherkennung für gesprochene Bitten, Stoppbefehle und Notizen zum Speichern. Nutzt dein Anruf einen Online-Dienst, erhält dieser deine Bitten."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive usa el reconocimiento de voz para lo que pides, para detenerse y para las notas que quieres guardar. Si la llamada usa un servicio en línea, ese servicio recibe tus solicitudes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive usa el reconocimiento de voz para lo que pides, para detenerse y para las notas que quieres guardar. Si la llamada usa un servicio en línea, ese servicio recibe tus solicitudes."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive käyttää puheentunnistusta pyyntöihisi, pysäytyskomentoihin ja tallennettaviin muistiinpanoihin. Jos puhelu käyttää verkkopalvelua, se saa pyyntösi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive utilise la reconnaissance vocale pour vos demandes, les ordres d’arrêt et les notes à enregistrer. Si l’appel passe par un service en ligne, ce service reçoit vos demandes."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive utilise la reconnaissance vocale pour vos demandes, les ordres d’arrêt et les notes à enregistrer. Si l’appel passe par un service en ligne, ce service reçoit vos demandes."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive आपके बोले अनुरोध, रोकने के आदेश और सहेजने वाले नोट के लिए वाक् पहचान इस्तेमाल करता है। कॉल ऑनलाइन सेवा से हो तो वह सेवा आपके अनुरोध पाती है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive memakai pengenalan ucapan untuk permintaan lisan, perintah berhenti, dan catatan yang ingin disimpan. Jika panggilan memakai layanan online, layanan itu menerima permintaan Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive usa il riconoscimento vocale per le richieste a voce, i comandi di stop e le note da salvare. Se la chiamata usa un servizio online, quel servizio riceve le tue richieste."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDiveは、話した依頼、停止の指示、保存を頼んだメモのために音声認識を使います。通話でオンラインサービスを使う場合、依頼内容はそのサービスに送られます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive는 음성 요청, 중지 명령, 저장해 달라는 메모에 음성 인식을 사용해요. 통화에 온라인 서비스를 쓰면 그 서비스가 요청을 받아요."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive menggunakan pengecaman pertuturan untuk permintaan lisan, arahan berhenti dan nota yang mahu disimpan. Jika panggilan guna perkhidmatan dalam talian, ia menerima permintaan anda."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive bruker talegjenkjenning for ønskene dine, stoppkommandoer og notater du vil lagre. Bruker samtalen en nettjeneste, mottar den ønskene dine."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive gebruikt spraakherkenning voor gesproken verzoeken, stopopdrachten en notities die je wilt bewaren. Gebruikt je gesprek een online dienst, dan ontvangt die je verzoeken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive używa rozpoznawania mowy do twoich próśb, poleceń zatrzymania i notatek do zapisania. Jeśli rozmowa korzysta z usługi online, ta usługa otrzymuje twoje prośby."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NiuDive usa o reconhecimento de fala para os pedidos falados, comandos de parar e notas que você pede para salvar. Se a chamada usar um serviço on-line, esse serviço recebe seus pedidos."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NiuDive usa o reconhecimento de voz para os pedidos falados, comandos de parar e notas que pede para guardar. Se a chamada usar um serviço online, esse serviço recebe os seus pedidos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive распознаёт речь для ваших просьб, команд остановки и заметок на сохранение. Если звонок идёт через онлайн-сервис, просьбы получает этот сервис."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive använder taligenkänning för det du ber om, stoppkommandon och anteckningar du vill spara. Om samtalet använder en onlinetjänst får den dina önskemål."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive ใช้การรู้จำเสียงพูดกับคำขอของคุณ คำสั่งหยุด และโน้ตที่ให้บันทึก หากการโทรใช้บริการออนไลน์ บริการนั้นจะได้รับคำขอของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive sesli istekleriniz, durdurma komutları ve kaydetmesini istediğiniz notlar için konuşma tanıma kullanır. Aramanız çevrimiçi bir hizmet kullanıyorsa istekleriniz o hizmete gider."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive розпізнає мовлення для ваших прохань, команд зупинки та нотаток для збереження. Якщо виклик іде через онлайн-сервіс, прохання отримує цей сервіс."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive dùng nhận dạng giọng nói cho yêu cầu của bạn, lệnh dừng và ghi chú cần lưu. Nếu cuộc gọi dùng dịch vụ trực tuyến, dịch vụ đó nhận yêu cầu của bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive 用语音识别来听你的请求、停止指令和要保存的笔记。如果通话使用在线服务，该服务会收到你的请求。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive 使用語音辨識來處理你說的要求、停止指令和要求儲存的筆記。如果通話使用線上服務，該服務會收到你的要求。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive 使用語音辨識來處理您說的要求、停止指令和要求儲存的筆記。如果通話使用線上服務，該服務會收到您的要求。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NiuDive uses speech recognition for spoken requests, stop commands and notes you ask to save. If your call uses an online service, that service receives your requests."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

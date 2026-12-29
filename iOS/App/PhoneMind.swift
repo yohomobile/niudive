@@ -204,7 +204,7 @@ import DiveMind
         // Room for what is still to come, and for what iOS makes from it.
         let free = try URL.homeDirectory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage ?? 0
         let need = Int64(MindDownload.unpacked) * (Int64(MindDownload.bytes) - before) / Int64(MindDownload.bytes) + 5_000_000_000
-        guard free > need else { throw FlightFault.session("Free up \((need - free) / 1_000_000_000 + 1) GB on this iPhone, then try again.") }
+        guard free > need else { throw FlightFault.session(String(localized: "Free up \((need - free) / 1_000_000_000 + 1) GB on this iPhone, then try again.")) }
         let start = Date()
         MindLog.add("downloading \((Int64(MindDownload.bytes) - before) / 1_000_000) MB")
         let watch = Task {
@@ -359,7 +359,7 @@ import DiveMind
         awake = false
         loading = false
         if error is Unprepared { UserDefaults.standard.removeObject(forKey: Self.slot); state = .waiting }
-        if let error = error as? Jam { jam = error; jammedAt = .now; state = .failed("Restart this iPhone first. If it still doesn’t open, set it up again. That can take \(Self.minutes) minutes.") }
+        if let error = error as? Jam { jam = error; jammedAt = .now; state = .failed(String(localized: "Restart this iPhone first. If it still doesn’t open, set it up again. That can take \(Self.minutes) minutes.")) }
         #endif
     }
     /// Prepared, but it didn't open.
@@ -377,8 +377,8 @@ import DiveMind
         #endif
     }
     /// It can't be loaded now. A call goes on without it.
-    struct Jam: LocalizedError { let cause: String, part: Int?; var errorDescription: String? { "iOS couldn’t open the AI on this iPhone." } }
-    struct Unprepared: LocalizedError { var errorDescription: String? { "iOS has to prepare the AI again. Start it under Settings, Your AI." } }
+    struct Jam: LocalizedError { let cause: String, part: Int?; var errorDescription: String? { String(localized: "iOS couldn’t open the AI on this iPhone.") } }
+    struct Unprepared: LocalizedError { var errorDescription: String? { String(localized: "iOS has to prepare the AI again. Start it under Settings, Your AI.") } }
 
     /// Reads the screen while the owner still talks. Never waits for loading.
     func look(_ picture: CGImage?) {
@@ -431,7 +431,7 @@ import DiveMind
             let move = MindStep(answer.text)?.move
             let arguments = move.flatMap { try? JSONSerialization.data(withJSONObject: $0.arguments) }.map { String(decoding: $0, as: UTF8.self) } ?? ""
             let hit = move.map { RouterProbe.right($0.name, arguments) } == true
-            tested = hit ? "Works · \(spent.formatted(.number.precision(.fractionLength(1)))) s a step" : "It missed the key"
+            tested = hit ? String(localized: "Works · \(spent.formatted(.number.precision(.fractionLength(1)))) s a step") : String(localized: "It missed the key")
             MindLog.add("test: \(tested ?? "") · \(answer.text.debugDescription) · \(answer.note) · \(MindLog.vitals())")
         } catch {
             tested = Self.plain(error)
@@ -470,7 +470,7 @@ import DiveMind
     }
     private func submit() {
         asked = true
-        let request = BGContinuedProcessingTaskRequest(identifier: Self.identifier, title: "Getting the AI ready", subtitle: "Download and setup, once")
+        let request = BGContinuedProcessingTaskRequest(identifier: Self.identifier, title: String(localized: "Getting the AI ready"), subtitle: String(localized: "Download and setup, once"))
         request.strategy = .queue
         DispatchQueue.global(qos: .userInitiated).async {
             BGTaskScheduler.shared.submitTaskRequest(request) { error in
@@ -529,7 +529,7 @@ import DiveMind
         watchers.forEach(NotificationCenter.default.removeObserver)
         PhoneMind.shared.held = false
         guard let task else { BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.identifier); return }
-        task.updateTitle(ok ? "The AI is ready" : "That didn’t work", subtitle: "Open NiuDive")
+        task.updateTitle(ok ? String(localized: "The AI is ready") : String(localized: "That didn’t work"), subtitle: String(localized: "Open NiuDive"))
         task.progress.completedUnitCount = task.progress.totalUnitCount
         task.setTaskCompleted(success: ok)
         self.task = nil

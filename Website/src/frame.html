@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="{{=lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+{{first}}<title>{{=title}}</title>
+<meta name="description" content="{{=about}}">
+{{alternates}}
+<link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/touch.png">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NiuDive">
+<meta property="og:title" content="{{=title}}">
+<meta property="og:description" content="{{=about}}">
+<meta property="og:url" content="{{=url}}">
+<meta property="og:image" content="https://niudive.com/card.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/site.css">
+<script defer src="/site.js"></script>
+<script defer src="/visits.js"></script>
+</head>
+<body class="{{page}}">
+<a class="skip" href="#main">{{skip}}</a>
+{{+shapes.html}}
+<header class="top">
+<a class="logo" href="{{/home}}"><img src="/logo.svg" width="121" height="40" alt="NiuDive"></a>
+<nav>
+<a href="{{/home}}#setup">{{nav_setup}}</a>
+<a href="{{/home}}#questions">{{nav_questions}}</a>
+<a href="{{/code}}">{{github}}</a>
+</nav>
+<a class="button" href="{{/code}}">{{get_beta}}</a>
+</header>
+<main id="main">
+{{main}}
+</main>
+<footer>
+<svg class="sea wide" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true"><path fill="#CDEFFF" d="M0 30C120 4 240 4 360 30S600 56 720 30 960 4 1080 30 1320 56 1440 30V140H0Z"/><path fill="#7AD4FF" fill-opacity=".85" d="M0 52C120 28 240 28 360 52S600 76 720 52 960 28 1080 52 1320 76 1440 52V140H0Z"/><path fill="url(#deep)" d="M0 78C120 58 240 58 360 78S600 98 720 78 960 58 1080 78 1320 98 1440 78V140H0Z"/></svg>
+<svg class="sea narrow" viewBox="0 0 390 140" preserveAspectRatio="none" aria-hidden="true"><path fill="#CDEFFF" d="M0 30C32 4 65 4 97 30S163 56 195 30 260 4 292 30 358 56 390 30V140H0Z"/><path fill="#7AD4FF" fill-opacity=".85" d="M0 52C32 28 65 28 97 52S163 76 195 52 260 28 292 52 358 76 390 52V140H0Z"/><path fill="url(#deep)" d="M0 78C32 58 65 58 97 78S163 98 195 78 260 58 292 78 358 98 390 78V140H0Z"/></svg>
+<div class="floor">
+<div class="ready">
+<h2>{{ready}}</h2>
+<p class="go"><a class="button white" href="{{/code}}">{{get_beta}}</a><a class="more" href="{{/code}}">{{see_code}}</a></p>
+</div>
+<ul class="links">
+<li><a href="{{/home}}#setup">{{nav_setup}}</a></li>
+<li><a href="{{/home}}#questions">{{nav_questions}}</a></li>
+<li><a href="{{/privacy}}">{{privacy}}</a></li>
+<li><a href="{{/fix}}">{{fix}}</a></li>
+<li><a href="{{/code}}">{{github}}</a></li>
+<li><a href="{{/x}}">{{follow_x}}</a></li>
+<li><a href="{{/coffee}}">{{coffee}}</a></li>
+</ul>
+<details class="languages">
+<summary>{{language}}: {{own}}</summary>
+<ul>{{languages}}</ul>
+</details>
+<p class="legal">{{legal}}</p>
+</div>
+</footer>
+</body>
+</html>

@@ -40,7 +40,7 @@ struct SettingsPage: View {
             if !paired || !signedIn || muted || silent {
                 FlightSection(title: "To do") {
                     if !paired { Fix(title: "Pair this iPhone", note: "About 2 minutes, with pictures.", icon: "iphone", id: "settings.pair") { go(.pair) } }
-                    if !signedIn { Fix(title: "\(brain.missing)", note: "Needed before your first call", icon: brain == .phone ? "iphone" : "person", id: "account") { go(canSignIn ? .signIn : paired ? .guide : .pair) } }
+                    if !signedIn { Fix(title: LocalizedStringKey(brain.missing), note: "Needed before your first call", icon: brain == .phone ? "iphone" : "person", id: "account") { go(canSignIn ? .signIn : paired ? .guide : .pair) } }
                     if muted { Fix(title: "Turn on the microphone", note: "So \(brain.name) can hear you", icon: "mic", leaves: true, id: "settings.mic", action: AppSettings.open) }
                     if silent {
                         Fix(title: "Turn on notifications", note: "So \(brain.name) can ask you things", icon: "bell", leaves: true, id: "notifications",
@@ -50,30 +50,29 @@ struct SettingsPage: View {
             }
             FlightSection {
                 NavigationLink { YourAIPage(brain: brain, use: use) } label: {
-                    FlightRow(title: "Your AI", icon: "sparkle") { RowArrow(value: "\(brain.title)") }
+                    FlightRow(title: "Your AI", icon: "sparkles") { RowValue(value: LocalizedStringKey(brain.title)) }
                 }
-                .buttonStyle(RowButton()).accessibilityIdentifier("settings.brain")
+                .accessibilityIdentifier("settings.brain")
                 NavigationLink { NiuMemoPage(available: canOpenMemo) } label: {
-                    FlightRow(title: "NiuMemo", icon: "books.vertical") { RowArrow(value: "Beta") }
+                    FlightRow(title: "NiuMemo", icon: "books.vertical") { RowValue(value: "Beta") }
                 }
-                .buttonStyle(RowButton()).disabled(!canOpenMemo).accessibilityIdentifier("settings.memo")
+                .disabled(!canOpenMemo).accessibilityIdentifier("settings.memo")
                 KeyboardChoice()
                 Switch(title: "Speak replies", icon: "speaker.wave.2", on: $speaks).accessibilityIdentifier("flight.speak")
                 if speaks { Switch(title: "Listen while speaking", note: "Talk over it any time", icon: "ear", on: $listens) }
                 MandarinVoiceRow(canPreview: canOpenMemo)
             }
-            .task(id: speaks) { if speaks { BetterVoice.shared.get() } }
             FlightSection(title: "Start from any app", footer: "Start a call without opening NiuDive first.") {
                 ForEach(StartWay.allCases) { way in
-                    NavigationLink { StartWayPage(way: way) } label: { FlightRow(title: way.name, icon: way.icon) { RowArrow() } }
-                        .buttonStyle(RowButton()).accessibilityIdentifier("flight.start." + way.rawValue)
+                    NavigationLink { StartWayPage(way: way) } label: { FlightRow(title: way.name, icon: way.icon) }
+                        .accessibilityIdentifier("flight.start." + way.rawValue)
                 }
             }
             FlightSection(title: "Help") {
-                Button { go(.guide) } label: { FlightRow(title: "Setup guide", note: "Step by step, with pictures", icon: "list.number") { RowArrow() } }
-                    .buttonStyle(RowButton()).accessibilityIdentifier("settings.guide")
-                NavigationLink { ConnectionPage(paired: paired, go: go) } label: { FlightRow(title: "Connection", icon: "antenna.radiowaves.left.and.right") { RowArrow(value: paired ? "Paired" : nil) } }
-                    .buttonStyle(RowButton()).accessibilityIdentifier("settings.connection")
+                Button { go(.guide) } label: { FlightRow(title: "Setup guide", note: "Step by step, with pictures", icon: "list.number") }
+                    .accessibilityIdentifier("settings.guide")
+                NavigationLink { ConnectionPage(paired: paired, go: go) } label: { FlightRow(title: "Connection", icon: "antenna.radiowaves.left.and.right") { RowValue(value: paired ? "Paired" : nil) } }
+                    .accessibilityIdentifier("settings.connection")
                 Outside(title: "Fix a problem", icon: "wrench.and.screwdriver", link: FlightFault.guide)
             }
             FlightSection(title: "About") {
@@ -82,19 +81,19 @@ struct SettingsPage: View {
                 Outside(title: "Follow on X", icon: "at", link: Maker.x)
                 Outside(title: "Buy me a coffee", icon: "cup.and.saucer", link: Maker.coffee)
                 Outside(title: "Acknowledgements", icon: "doc.text", link: URL(string: "https://github.com/yohomobile/niudive/blob/main/NOTICE")!)
+                FlightRow(title: "Version", icon: "info.circle") { Text(verbatim: Bundle.main.version).textSelection(.enabled) }
             }
             if signedIn, brain != .phone {
                 FlightSection {
-                    Button { leaving = true } label: { FlightRow(title: "Sign out of \(brain.account)", icon: "rectangle.portrait.and.arrow.right").foregroundStyle(FlightPalette.stop) }
-                        .buttonStyle(RowButton()).accessibilityIdentifier("flight.logout")
+                    Button(role: .destructive) { leaving = true } label: { FlightRow(title: "Sign out of \(brain.account)", icon: "rectangle.portrait.and.arrow.right") }
+                        .accessibilityIdentifier("flight.logout")
                         .confirmationDialog("Sign out of \(brain.account)?", isPresented: $leaving, titleVisibility: .visible) {
                             Button("Sign out", role: .destructive, action: signOut)
                         }
                 }
             }
-            Text(verbatim: "NiuDive \(Bundle.main.version)").font(.footnote).foregroundStyle(FlightPalette.detail)
-                .frame(maxWidth: .infinity, alignment: .leading).textSelection(.enabled)
         }
+        .task(id: speaks) { if speaks { BetterVoice.shared.get() } }
         .task(id: scene) {
             guard scene == .active else { return }
             microphone = AVAudioApplication.shared.recordPermission
@@ -128,11 +127,10 @@ private struct MandarinVoiceRow: View {
             MandarinVoicePage(canPreview: canPreview)
         } label: {
             FlightRow(title: "Mandarin voice", note: note, icon: "character.bubble") {
-                RowArrow(value: status)
+                RowValue(value: status)
                     .accessibilityIdentifier("flight.mandarin.status")
             }
         }
-        .buttonStyle(RowButton())
         .accessibilityIdentifier("flight.mandarin")
     }
 }
@@ -153,9 +151,8 @@ private struct MandarinVoicePage: View {
                 case .none, .failed:
                     Button { voice.downloadMandarin() } label: {
                         FlightRow(title: voice.mandarinState == .failed ? "Retry voice pack" : "Download voice pack",
-                                  icon: "arrow.down.circle") { RowArrow() }
+                                  icon: "arrow.down.circle")
                     }
-                    .buttonStyle(RowButton())
                     .accessibilityIdentifier("flight.mandarin.download")
                 case .loading(let part):
                     FlightRow(title: "Downloading voice pack", icon: "arrow.down.circle") {
@@ -176,17 +173,17 @@ private struct MandarinVoicePage: View {
                             if playing == timbre { stop() } else { preview(timbre) }
                         } label: {
                             Image(systemName: playing == timbre ? "stop.circle" : "play.circle")
-                                .font(.title2).foregroundStyle(FlightPalette.blue).frame(width: 44, height: 48, alignment: .trailing)
+                                .font(.title2)
                         }
                         .buttonStyle(.borderless)
                         .disabled(!canPreview || voice.mandarinState != .ready)
-                        .accessibilityLabel(playing == timbre ? "Stop preview" : "Preview \(timbre.title) voice")
+                        .accessibilityLabel(playing == timbre ? "Stop preview" : "Preview \(timbre.title.local) voice")
                         .accessibilityIdentifier("flight.mandarin.preview.\(timbre.rawValue)")
                     }
                 }
             }
             if let problem {
-                Text(problem).font(.subheadline).foregroundStyle(FlightPalette.stop)
+                Label { Text(problem) } icon: { Image(systemName: "exclamationmark.triangle").foregroundStyle(FlightPalette.stop) }
             } else if case .system(let cause) = voice.lastMandarinRoute {
                 FlightSection(footer: LocalizedStringKey(cause.description)) {
                     FlightRow(title: "Last Chinese reply used iPhone speech", icon: "speaker.wave.2")
@@ -231,8 +228,8 @@ private struct Fix: View {
     let id: String
     let action: () -> Void
     var body: some View {
-        Button(action: action) { FlightRow(title: title, note: note, icon: icon) { RowArrow(leaves: leaves, due: true) } }
-            .buttonStyle(RowButton()).accessibilityIdentifier("flight." + id)
+        Button(action: action) { FlightRow(title: title, note: note, icon: icon) { RowValue(leaves: leaves) } }
+            .accessibilityIdentifier("flight." + id)
     }
 }
 
@@ -257,8 +254,8 @@ struct ConnectionPage: View {
             if paired {
                 FlightSection(footer: "Pair again if iOS stops accepting this iPhone.") {
                     step("Pair again", "link", id: "settings.repair", .pair)
-                    Button { removing = true } label: { FlightRow(title: "Remove pairing", icon: "trash").foregroundStyle(FlightPalette.stop) }
-                        .buttonStyle(RowButton()).accessibilityIdentifier("flight.forget")
+                    Button(role: .destructive) { removing = true } label: { FlightRow(title: "Remove pairing", icon: "trash") }
+                        .accessibilityIdentifier("flight.forget")
                         .confirmationDialog("Remove the pairing and local VPN?", isPresented: $removing, titleVisibility: .visible) {
                             Button("Remove pairing", role: .destructive) { go(.forget) }
                         } message: {
@@ -269,8 +266,8 @@ struct ConnectionPage: View {
         }
     }
     private func step(_ title: LocalizedStringKey, _ icon: String, id: String, _ step: SettingsStep) -> some View {
-        Button { go(step) } label: { FlightRow(title: title, icon: icon) { RowArrow() } }
-            .buttonStyle(RowButton()).accessibilityIdentifier("flight." + id)
+        Button { go(step) } label: { FlightRow(title: title, icon: icon) }
+            .accessibilityIdentifier("flight." + id)
     }
 }
 
@@ -278,9 +275,9 @@ private struct KeyboardChoice: View {
     @AppStorage(TypingLayout.preference) private var selected = TypingLayout.defaultID
     var body: some View {
         NavigationLink { KeyboardPage(selected: $selected) } label: {
-            FlightRow(title: "Keyboard", note: "So typing hits the right keys", icon: "keyboard") { RowArrow(value: LocalizedStringKey(TypingLayout.selected(selected).name)) }
+            FlightRow(title: "Keyboard", note: "So typing hits the right keys", icon: "keyboard") { RowValue(value: "\(TypingLayout.selected(selected).title)") }
         }
-        .buttonStyle(RowButton()).accessibilityIdentifier("flight.keyboard")
+        .accessibilityIdentifier("flight.keyboard")
     }
 }
 
@@ -289,11 +286,10 @@ struct KeyboardPage: View {
     @State private var query = ""
     @Environment(\.dismiss) private var dismiss
     private var found: [TypingLayout] {
-        TypingLayout.layouts.filter { query.isEmpty || $0.name.localizedStandardContains(query) || $0.id.hasPrefix(query.lowercased()) }
+        TypingLayout.layouts.filter { query.isEmpty || $0.title.localizedStandardContains(query) || $0.name.localizedStandardContains(query) || $0.id.hasPrefix(query.lowercased()) }
     }
     var body: some View {
         ChoicePage(title: "Keyboard") {
-            FindField(prompt: "Find a layout", text: $query, id: "keyboard.find").padding(.bottom, -14)
             if query.isEmpty {
                 FlightSection {
                     choice(.screen, title: "Tap the keys you see", note: "Works in any language, a bit slower. Not sure? Pick this.")
@@ -306,14 +302,15 @@ struct KeyboardPage: View {
                 if found.isEmpty {
                     Text("No match.").foregroundStyle(FlightPalette.detail)
                 } else {
-                    LazyVStack(alignment: .leading, spacing: 0) { ForEach(found) { choice($0) } }
+                    ForEach(found) { choice($0) }
                 }
             }
         }
+        .searchable(text: $query, prompt: "Find a layout").autocorrectionDisabled()
         .scrollDismissesKeyboard(.immediately)
     }
     private func choice(_ layout: TypingLayout, title: LocalizedStringKey? = nil, note: LocalizedStringKey? = nil) -> some View {
-        Pick(title: title ?? "\(layout.name)", note: note, chosen: layout.id == selected) {
+        Pick(title: title ?? "\(layout.title)", note: note, chosen: layout.id == selected) {
             selected = layout.id
             dismiss()
         }
@@ -326,9 +323,7 @@ struct Switch: View {
     var icon: String?
     @Binding var on: Bool
     var body: some View {
-        FlightRow(title: title, note: note, icon: icon) {
-            Toggle(title, isOn: $on).labelsHidden().tint(.green)
-        }
+        Toggle(isOn: $on) { FlightRow(title: title, note: note, icon: icon) }
     }
 }
 
@@ -337,7 +332,7 @@ private struct Outside: View {
     let icon: String
     let link: URL
     var body: some View {
-        Link(destination: link) { FlightRow(title: title, icon: icon) { RowArrow(leaves: true) } }.buttonStyle(RowButton())
+        Link(destination: link) { FlightRow(title: title, icon: icon) { RowValue(leaves: true) } }
     }
 }
 

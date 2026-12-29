@@ -47,7 +47,7 @@ struct Topic: Identifiable {
 struct TopicPage: View {
     let topic: Topic
     var body: some View {
-        ChoicePage(title: "", titled: false) {
+        ChoicePage(title: "") {
             FlightTitle(title: topic.title, words: topic.words)
             if !topic.steps.isEmpty { FlightSteps(steps: topic.steps) }
             if topic.id == "approve" { Pairing.Help() }
@@ -56,7 +56,7 @@ struct TopicPage: View {
                     ForEach(topic.ways, id: \.icon) { FlightRow(title: $0.title, note: $0.note, icon: $0.icon) }
                 }
             }
-            if !topic.note.isEmpty { Text(topic.note.local).foregroundStyle(FlightPalette.detail).lineSpacing(2).fixedSize(horizontal: false, vertical: true) }
+            if !topic.note.isEmpty { Text(topic.note.local).foregroundStyle(FlightPalette.detail).wordsOnPage() }
         }
     }
 }
@@ -104,10 +104,13 @@ enum StartWay: String, CaseIterable, Identifiable {
 struct StartWayPage: View {
     let way: StartWay
     var body: some View {
-        ChoicePage(title: way.name, titled: false) {
+        ChoicePage(title: way.name) {
             FlightTitle(title: way.title, words: way.words)
-            StartPicture(way: way).frame(maxWidth: .infinity).dynamicTypeSize(.large).accessibilityHidden(true)
-            FlightSteps(steps: way.steps)
+            FlightSection {
+                StartPicture(way: way).padding(.vertical, 8).frame(maxWidth: .infinity).dynamicTypeSize(.large).accessibilityHidden(true)
+                    .listRowSeparator(.hidden)
+                FlightSteps(steps: way.steps)
+            }
         }
     }
 }
@@ -194,20 +197,20 @@ struct HelpPage: View {
                 "**Stop.** Tap the sharing indicator at the top of the screen, or come back here.",
             ])
             FlightSection(title: "Try saying") {
-                ForEach(Suggestion.all) { FlightRow(title: "“\($0.words)”") }
+                ForEach(Suggestion.all) { FlightRow(title: "“\($0.words.local)”") }
             }
             topics("During a call", Topic.talk)
             topics("Setup", Topic.setup)
             FlightSection(footer: "Every problem shows a code, such as ND-31. Look it up here.") {
-                Link(destination: FlightFault.guide) { FlightRow(title: "Fix a problem") { RowArrow(leaves: true) } }.buttonStyle(RowButton())
+                Link(destination: FlightFault.guide) { FlightRow(title: "Fix a problem") { RowValue(leaves: true) } }
             }
         }
     }
     private func topics(_ title: LocalizedStringKey, _ list: [Topic]) -> some View {
         FlightSection(title: title) {
             ForEach(list) { topic in
-                NavigationLink { TopicPage(topic: topic) } label: { FlightRow(title: topic.question) { RowArrow() } }
-                    .buttonStyle(RowButton()).accessibilityIdentifier("help." + topic.id)
+                NavigationLink { TopicPage(topic: topic) } label: { FlightRow(title: topic.question) }
+                    .accessibilityIdentifier("help." + topic.id)
             }
         }
     }

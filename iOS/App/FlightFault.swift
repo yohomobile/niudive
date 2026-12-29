@@ -42,7 +42,7 @@ extension FlightFault {
         message: "iOS only pairs over Wi-Fi. It doesn’t need internet access.",
         steps: ["Turn off Airplane Mode and join a Wi-Fi network you trust.",
                 "If you’re away from Wi-Fi, another phone’s hotspot works.",
-                "Tap Pair again."], fix: .pair)
+                "Tap **Pair again**."], fix: .pair)
     static let pairTimeout = Self(code: 12, title: "Pairing timed out",
         message: "iOS got no approval in time.",
         steps: ["Tap **Pair again**, then open **Settings › Privacy & Security › Developer Mode**.",
@@ -245,12 +245,12 @@ extension FlightFault {
         steps: ["Start again, turn on **Microphone** and choose **Share Entire Screen**.",
                 "Check your internet connection. Need your VPN? Open the guide under **Details**."])
     static func service(_ message: String, by name: String = "Skydive") -> Self {
-        Self(code: 73, title: "Couldn’t reach \(name)", message: message,
+        Self(code: 73, title: String(localized: "Couldn’t reach \(name)"), message: message,
              steps: ["Check your internet connection and try again.",
                      "Need your VPN? A call replaces it. The guide under **Details** shows how to share one."])
     }
     static func account(_ message: String, at name: String = "ChatGPT") -> Self {
-        Self(code: 74, title: "\(name) needs attention", message: message, fix: .signIn)
+        Self(code: 74, title: String(localized: "\(name) needs attention"), message: message, fix: .signIn)
     }
     static func refused(_ trouble: ServiceTrouble) -> Self {
         let message: String, steps: [String]

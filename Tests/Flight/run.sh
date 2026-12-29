@@ -35,6 +35,7 @@ cp iOS/App/{CallControl.swift,CallStage.swift,TypingLayout.swift,KeyboardLayouts
 sed -n '/^enum SoloPhase /p' iOS/App/Consent.swift > "$d/App/Phase.swift"
 grep -q 'enum SoloPhase' "$d/App/Phase.swift"
 cp -R iOS/App/Assets.xcassets "$d/App/"
+cp iOS/App/{Localizable,Keyboards}.xcstrings "$d/App/"
 python3 - "$d" <<'PY'
 import sys,pathlib
 p=pathlib.Path(sys.argv[1])
@@ -47,6 +48,7 @@ cd "$d"
 cat >project.yml <<'YAML'
 name: FlightTests
 options:
+  developmentLanguage: en
   deploymentTarget:
     iOS: '27.0'
 settings:

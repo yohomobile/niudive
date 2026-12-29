@@ -58,7 +58,7 @@ struct FlightGuide: View {
                 let online = model.todoNow == model.todo.count - 1
                 return Page(title: online ? "Go back online" : "Connect iPhone controls", words: online ? "" : "iOS couldn’t open controls on cellular alone.", steps: model.todo, now: model.todoNow)
             }
-            return Page(title: "Checking your iPhone", words: "If iOS asks to add a VPN, tap Allow and enter your passcode.", note: model.status)
+            return Page(title: "Checking your iPhone", words: "If iOS asks to add a VPN, tap **Allow** and enter your passcode.", note: model.status)
         }
         if fresh {
             return Page(title: device.title.isEmpty ? "Your iPhone,\nby voice" : device.title,
@@ -90,8 +90,8 @@ struct FlightGuide: View {
         case .preparing: Page(title: "Fitting it to your iPhone", words: wait)
         case .failed(let why): Page(title: mind.jammed ? "The AI didn’t open" : "That didn’t work", words: why)
         default: PhoneMind.here
-            ? Page(title: "Set up the AI", words: "iOS fits it to this iPhone, once. It takes about \(PhoneMind.minutes) minutes.")
-            : Page(title: "Get the AI", words: "\(PhoneMind.size) GB from GitHub, best on Wi-Fi. Then about \(PhoneMind.minutes) minutes of setup, once.")
+            ? Page(title: "Set up the AI", words: String(localized: "iOS fits it to this iPhone, once. It takes about \(PhoneMind.minutes) minutes."))
+            : Page(title: "Get the AI", words: String(localized: "\(PhoneMind.size) GB from GitHub, best on Wi-Fi. Then about \(PhoneMind.minutes) minutes of setup, once."))
         }
     }
     private var fetching: Bool { verified && model.brain == .phone && !model.signedIn }
@@ -153,11 +153,13 @@ struct FlightGuide: View {
                     FlightRow(title: "What Apple gets", note: "Device identifiers, to approve the files. Never your screen or microphone.", icon: "lock")
                     FlightRow(title: "Your own VPN", note: "It stays on until the download is done.", icon: "network")
                 }
-                Button("Check again") {
-                    recheck = true
-                    showingDetails = false
+                FlightSection {
+                    Button("Check again") {
+                        recheck = true
+                        showingDetails = false
+                    }
+                    .accessibilityIdentifier("flight.recheck")
                 }
-                .buttonStyle(FlightButton(.quiet)).accessibilityIdentifier("flight.recheck")
             }
             .presentationDetents(type.isAccessibilitySize ? [.large] : [.fraction(0.7), .large])
         }
@@ -192,7 +194,7 @@ struct FlightGuide: View {
     }
     private func preparing(_ value: Double) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            ProgressView(value: value).progressViewStyle(SetupTrack())
+            ProgressView(value: value)
                 .accessibilityLabel("Setup progress").accessibilityIdentifier("flight.preparation.progress")
                 .animation(reduced ? nil : .easeOut(duration: 0.23), value: value)
             Text(model.supportStep.words.local).font(.subheadline).foregroundStyle(FlightPalette.detail)
@@ -201,14 +203,14 @@ struct FlightGuide: View {
     }
     private func waiting(_ page: Page) -> some View {
         HStack(spacing: 10) {
-            ProgressView().tint(FlightPalette.blue)
+            ProgressView()
             Text(page.note.isEmpty ? "One moment".local : page.note.local)
         }
         .font(.subheadline).foregroundStyle(FlightPalette.detail).accessibilityElement(children: .combine)
     }
     @ViewBuilder private func footer(_ note: String, _ color: Color) -> some View {
         if !note.isEmpty && !busy {
-            Text(note.local).font(.caption).foregroundStyle(color).lineSpacing(1)
+            Text(note.local).font(.caption).foregroundStyle(color)
                 .multilineTextAlignment(type.isAccessibilitySize ? .leading : .center)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -329,7 +331,7 @@ struct FirstVoicePrompt: View {
     }
 
     var body: some View {
-        FlightSection {
+        GroupBox {
             FlightRow(title: "Try saying this after sharing starts", note: example, icon: "mic")
         }
         .accessibilityIdentifier("flight.first-request")
@@ -353,7 +355,7 @@ enum Pairing {
         private func line(_ title: LocalizedStringKey, _ words: String) -> some View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(.body.weight(.semibold))
-                Text(FlightSteps.styled(words)).font(.subheadline).foregroundStyle(FlightPalette.detail).lineSpacing(2)
+                Text(FlightSteps.styled(words.local)).font(.subheadline).foregroundStyle(FlightPalette.detail).lineSpacing(2)
             }
             .fixedSize(horizontal: false, vertical: true).accessibilityElement(children: .combine)
         }
@@ -365,25 +367,8 @@ private struct SetupBar: View {
     let step: Int
     let finished: Bool
     var body: some View {
-        HStack(spacing: 6) {
-            ForEach(1...3, id: \.self) { index in
-                Capsule().fill(finished ? FlightPalette.good : index <= step ? FlightPalette.blue : FlightPalette.line).frame(height: 4)
-            }
-        }
-        .accessibilityElement(children: .ignore).accessibilityLabel(finished ? "Setup complete" : "Step \(step) of 3")
-    }
-}
-
-/// Keep a single native progress element. The track itself is decoration.
-struct SetupTrack: ProgressViewStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        Capsule().fill(FlightPalette.line)
-            .overlay(alignment: .leading) {
-                GeometryReader { track in
-                    Capsule().fill(FlightPalette.blue).frame(width: track.size.width * (configuration.fractionCompleted ?? 0))
-                }
-            }
-            .frame(height: 4)
+        ProgressView(value: finished ? 3 : Double(step), total: 3).tint(finished ? FlightPalette.good : FlightPalette.blue)
+            .accessibilityLabel(finished ? "Setup complete" : "Step \(step) of 3")
     }
 }
 
@@ -481,7 +466,7 @@ private struct Approving: View {
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 18)
             } else if at != .restart {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Circle().fill(FlightPalette.gold).frame(width: 9, height: 9).accessibilityHidden(true)
+                    Image(systemName: "clock").accessibilityHidden(true)
                     Text(claimed ? "iOS hasn’t confirmed it yet. Tap NiuDive in Developer Mode again." : "NiuDive is waiting for you")
                         .fixedSize(horizontal: false, vertical: true)
                 }

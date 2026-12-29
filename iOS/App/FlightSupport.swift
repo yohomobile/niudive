@@ -27,7 +27,7 @@ enum SupportStep: Equatable {
         switch self {
         case .idle, .offer: return ""
         case .checking: return "Looking at what’s installed"
-        case .downloading(let part): return "Downloading, \(min(100, max(0, part)))%"
+        case .downloading(let part): return String(localized: "Downloading, \(min(100, max(0, part)))%")
         case .connecting: return "Connecting to this iPhone"
         case .signing: return "Asking Apple to approve"
         case .installing: return "Installing"

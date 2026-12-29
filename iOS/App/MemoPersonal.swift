@@ -21,7 +21,7 @@ enum MemoPersonal {
         switch text {
         case "确认保存", "確認保存", "confirm save": return .confirm(false)
         case "确认忘记", "確認忘記", "confirm forget": return .confirm(true)
-        case "取消保存", "取消忘记", "别记了", "cancel save", "cancel forget": return .cancel
+        case "取消保存", "取消忘记", "取消忘記", "别记了", "cancel save", "cancel forget": return .cancel
         default: break
         }
         guard !["打开", "打開", "搜索网页", "启动", "open ", "launch ", "tap "].contains(where: text.hasPrefix) else { return nil }

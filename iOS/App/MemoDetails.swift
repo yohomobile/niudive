@@ -58,7 +58,7 @@ import Foundation
             guard declined.isDisjoint(with: open) else { return .refused }
             let zh = MemoVoiceIntent.chinese(said)
             let names = open.map { MemoCard.label($0, zh: zh) }.joined(separator: zh ? "、" : ", ")
-            return .ask(zh ? "把你的\(names)填到这个页面吗？" : "Type your \(names) on this page?", open)
+            return .ask(zh ? "把你的\(names)填到这个页面吗？" : String(localized: "Type your \(names) on this page?"), open)
         }
         typing = used
         return .text(whole)

@@ -678,7 +678,7 @@ import AVFAudio
         if let glide=e as? GlideError {return glide.account ? .account(glide.message,at:brain.account) : .service(glide.message,by:brain.routed ? "OpenRouter" : "Skydive")}
         let code=e as NSError
         if brain == .phone {return .session("The AI on this iPhone stopped.").traced("\(code.domain) \(code.code) \(code.localizedDescription.prefix(160))")}
-        return .service("Couldn’t reach \(brain.routed ? "OpenRouter" : "OpenAI").",by:brain.routed ? "OpenRouter" : "Skydive").traced("\(code.domain) \(code.code)")
+        return .service(String(localized: "Couldn’t reach \(brain.routed ? "OpenRouter" : "OpenAI")."),by:brain.routed ? "OpenRouter" : "Skydive").traced("\(code.domain) \(code.code)")
     }
     private func check(_ id:UUID)throws {
         try Task.checkCancellation()
@@ -881,7 +881,7 @@ import AVFAudio
         if let last = request.text.last, "?？".contains(last) {
             speak(request.text)
         } else {
-            speak((MemoVoiceIntent.chinese(request.text) ? "请确认。" : "Please confirm. ") + request.text)
+            speak((MemoVoiceIntent.chinese(request.text) ? "请确认。" : String(localized: "Please confirm") + ". ") + request.text)
         }
         if app.applicationState != .active,await !desk.show(request) {await comeForward()}
         return ticket==id

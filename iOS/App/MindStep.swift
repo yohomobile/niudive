@@ -5,6 +5,9 @@ import Foundation
 struct MindStep {
     /// Its sentence. The next step gets it back as what was done so far.
     var say = ""
+    /// The same for the owner, in their language. `say` stays as the model knows it.
+    var shown: String { words ?? say }
+    private var words: String?
     let kind: String
     /// What iOS calls the control it taps, if that is known.
     var name: String?
@@ -30,6 +33,12 @@ struct MindStep {
         let name = item.label.split(whereSeparator: \.isWhitespace).joined(separator: " ").prefix(60)
         var step = Self("click", ["coordinate": [NSNumber(value: item.x * 1000), NSNumber(value: item.y * 1000)]], say: item.on.map { "Turn \($0 ? "off" : "on") “\(name)”." } ?? (item.back == true ? "Go back to “\(name)”." : "Tap “\(name)”."))
         step.name = item.label
+        step.words = switch (item.on, item.back) {
+        case (true?, _): String(localized: "Turn off “\(String(name))”.")
+        case (false?, _): String(localized: "Turn on “\(String(name))”.")
+        case (nil, true?): String(localized: "Go back to “\(String(name))”.")
+        default: String(localized: "Tap “\(String(name))”.")
+        }
         return step
     }
     static func told(_ words: String) -> Self { Self("status", ["goal_status": "successful"], say: words) }
@@ -76,7 +85,7 @@ struct MindStep {
         case "answer": return ("reply", ["text": text.isEmpty ? say : text])
         case "status":
             let done = action["goal_status"] as? String != "infeasible"
-            return ("reply", ["text": done ? (say.isEmpty ? "Done." : say) : "I couldn’t do that. " + say])
+            return ("reply", ["text": done ? (say.isEmpty ? String(localized: "Done.") : say) : String(localized: "I couldn’t do that. \(say)")])
         default: return (kind, [:])
         }
     }
@@ -142,7 +151,7 @@ struct MindTrail {
         if !own.isEmpty { before = (own, "", now) }
         own = String(words.prefix(300))
         request = words
-        if let before, now - before.at < 120, refers || before.answer.hasSuffix("?") {
+        if let before, now - before.at < 120, refers || before.answer.hasSuffix("?") || before.answer.hasSuffix("？") {
             request = "Earlier I asked: “\(before.request)”" + (before.answer.isEmpty ? "" : " and you answered: “\(before.answer.prefix(200))”") + ". Now I say: \(words)"
         }
         if Self.keys(words) { request += " Tap one key per step." }

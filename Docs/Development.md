@@ -19,6 +19,12 @@ The model for Local is neither in the repository nor in the app. The app downloa
 
 Give it a new code in `FlightFault.swift`, a title of at most 38 characters, one or two sentences and the steps that fix it. Add the same code and title to `Docs/Troubleshooting.md`. Codes are never reused. `Tests/Flight/receipts.sh` checks both.
 
+## Languages
+
+The app follows the iPhone's language and has 29: `iOS/App/Localizable.xcstrings` for the app, `iOS/Controls/Localizable.xcstrings` for Control Center and the Live Activity, `iOS/App/InfoPlist.xcstrings` for iOS permission requests and `iOS/App/AppShortcuts.xcstrings` for Siri. `iOS/App/Keyboards.xcstrings` has the keyboard names as macOS writes them. Use Apple's own words for settings and buttons of iOS. The English text is the key. A new text on screen needs an entry in all of them. Write it as a literal in a view, or with `String(localized:)` anywhere else, and never join sentences from pieces. Words for the AI and for reports stay in English. NiuDive, NiuMemo, Skydive, ChatGPT and other names are not translated. `Tests/Flight/Words.sh` finds a text without an entry, a missing language and a lost blank.
+
+To look at the app in another language, add `-AppleLanguages "(zh-Hans)"` to its launch arguments.
+
 ## Checks
 
 - `make test` runs isolated input format, session continuity, control response, route and startup tests on macOS in about 20 seconds. Run it before every release. There is no hosted CI, because GitHub often had no free Mac and reported that as a failure.

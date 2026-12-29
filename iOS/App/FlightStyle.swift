@@ -1,20 +1,18 @@
 import SwiftUI
 
-/// White paper, black words and the colors of the logo. Each color has one
-/// meaning: blue can be tapped or is listening, gold waits for the owner,
-/// green is done, red stops or deletes.
+/// Apple's own colors, so pages look and adapt like the rest of iOS. Gold is
+/// the logo's and only ever marks the owner's turn in the water and pictures.
 enum FlightPalette {
-    static let ground = shade(0xFFFFFF)
-    /// Where something can be typed, and the quieter buttons.
-    static let soft = shade(0xF1F1F4)
-    /// Tracks of progress marks. Nothing else has lines.
-    static let line = shade(0xE5E8EE)
-    static let ink = shade(0x111114)
-    static let detail = shade(0x67676D)
-    static let blue = shade(0x0A6CD6)
+    static let ground = Color(.systemBackground)
+    /// The quiet part of a bar or track.
+    static let soft = Color(.secondarySystemFill)
+    static let line = Color(.separator)
+    static let ink = Color(.label)
+    static let detail = Color(.secondaryLabel)
+    static let blue = Color.blue
     static let gold = shade(0xFFC014)
-    static let good = shade(0x1B7F3F)
-    static let stop = shade(0xD70015)
+    static let good = Color.green
+    static let stop = Color.red
 
     static func shade(_ hex: UInt32) -> Color {
         Color(red: Double(hex >> 16 & 0xFF) / 255, green: Double(hex >> 8 & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
@@ -249,8 +247,13 @@ struct FlightLogo: View {
 
 // MARK: - Buttons
 
-/// The big button. On water it is white glass, on a page it is blue.
-struct FlightButton: ButtonStyle {
+extension EnvironmentValues {
+    /// The buttons float over the page instead of being part of it.
+    @Entry var flightFloats = false
+}
+
+/// The big button: Apple's own, in glass where it floats. On water it is white.
+struct FlightButton: PrimitiveButtonStyle {
     enum Tone {
         case primary, quiet, stop
         /// Blue on water as well: saying yes to a step.
@@ -258,82 +261,45 @@ struct FlightButton: ButtonStyle {
     }
     var tone = Tone.primary
     init(_ tone: Tone = .primary) { self.tone = tone }
-    @Environment(\.isEnabled) private var enabled
     @Environment(\.flightTone) private var water
-    @Environment(\.accessibilityReduceMotion) private var reduced
+    @Environment(\.flightFloats) private var floats
 
-    private var word: Color {
-        switch tone {
-        case .allow: .white
-        case .stop: water == nil ? .white : FlightPalette.stop
-        case .primary: water?.word ?? .white
-        case .quiet: FlightPalette.ink
-        }
-    }
-    private var fill: Color {
-        if tone == .allow { return FlightPalette.blue }
-        if water != nil { return .white }
-        return tone == .quiet ? FlightPalette.soft : tone == .stop ? FlightPalette.stop : FlightPalette.blue
-    }
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.headline.weight(.bold)).multilineTextAlignment(.center)
-            .padding(.horizontal, 20).padding(.vertical, 12)
-            .frame(maxWidth: .infinity, minHeight: 50)
-            .foregroundStyle(word)
-            .modifier(ButtonGround(fill: fill, glass: water != nil))
-            .contentShape(Capsule())
-            .scaleEffect(configuration.isPressed && !reduced ? 0.98 : 1)
-            .opacity(!enabled ? 0.4 : configuration.isPressed ? 0.8 : 1)
-            .animation(reduced ? nil : .smooth(duration: 0.17), value: configuration.isPressed)
+        look(Button(configuration)).controlSize(.large).buttonSizing(.flexible).buttonBorderShape(.capsule)
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
-}
-/// Glass only for what floats over the water. On a page buttons are plain.
-private struct ButtonGround: ViewModifier {
-    let fill: Color
-    let glass: Bool
-    func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 25, style: .continuous)
-        if glass { content.glassEffect(.regular.tint(fill).interactive(), in: shape) } else { content.background(fill, in: shape) }
+    @ViewBuilder private func look(_ button: Button<Configuration.Label>) -> some View {
+        if let water {
+            switch tone {
+            case .allow: button.buttonStyle(.glassProminent).tint(FlightPalette.blue)
+            case .stop: button.foregroundStyle(FlightPalette.stop).buttonStyle(.glassProminent).tint(.white)
+            case .primary: button.foregroundStyle(water.word).buttonStyle(.glassProminent).tint(.white)
+            case .quiet: button.foregroundStyle(.black).buttonStyle(.glassProminent).tint(.white)
+            }
+        } else if tone == .quiet {
+            if floats { button.buttonStyle(.glass) } else { button.buttonStyle(.bordered) }
+        } else {
+            let color = tone == .stop ? FlightPalette.stop : FlightPalette.blue
+            if floats { button.buttonStyle(.glassProminent).tint(color) } else { button.buttonStyle(.borderedProminent).tint(color) }
+        }
     }
 }
 
 /// The smaller choice beside a main button.
-struct FlightTextButton: ButtonStyle {
+struct FlightTextButton: PrimitiveButtonStyle {
     var color: Color?
     @Environment(\.flightTone) private var water
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(.body.weight(.semibold)).foregroundStyle(color ?? water?.note ?? FlightPalette.blue)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, 6).frame(minHeight: 44).contentShape(Rectangle())
-            .opacity(configuration.isPressed ? 0.5 : 1)
-    }
-}
-
-/// One of the tools in the corner. They share a capsule of glass.
-struct FlightToolButton: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(.system(size: 19, weight: .regular)).foregroundStyle(FlightPalette.ink)
-            .frame(width: 46, height: 44).contentShape(Rectangle())
-            .opacity(configuration.isPressed ? 0.5 : 1)
+        Button(configuration).buttonStyle(.borderless).controlSize(.large).tint(color ?? water?.note ?? FlightPalette.blue)
+            .multilineTextAlignment(.center).frame(minHeight: 44)
     }
 }
 
 /// A round control beside the main button, on the water.
-struct FlightRoundButton: ButtonStyle {
+struct FlightRoundButton: PrimitiveButtonStyle {
     @Environment(\.flightTone) private var water
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(.system(size: 19, weight: .medium)).foregroundStyle(water?.note ?? FlightPalette.ink)
-            .frame(width: 50, height: 50).contentShape(Circle())
-            .glassEffect(.clear.interactive(), in: Circle())
-            .opacity(configuration.isPressed ? 0.6 : 1)
-    }
-}
-
-extension View {
-    /// Gray means something can be typed here.
-    func flightField(height: CGFloat = 50) -> some View {
-        frame(minHeight: height).background(FlightPalette.soft, in: RoundedRectangle(cornerRadius: height / 2, style: .continuous))
+        Button(configuration).buttonStyle(.glass(.clear)).buttonBorderShape(.circle).controlSize(.large)
+            .foregroundStyle(water?.note ?? FlightPalette.ink)
     }
 }

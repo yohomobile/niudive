@@ -86,7 +86,7 @@ struct SessionVault {
             throw GlideError.account("Your sign-in expired. Connect ChatGPT again.")
         }
         guard status == 200, let json = try JSONSerialization.jsonObject(with:data) as? [String:Any] else {
-            throw GlideError.account("Sign-in failed (HTTP \(status)). Try signing in again.")
+            throw GlideError.account(String(localized: "Sign-in failed (HTTP \(status)). Try signing in again."))
         }
         return json
     }

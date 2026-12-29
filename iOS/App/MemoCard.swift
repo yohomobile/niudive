@@ -84,13 +84,13 @@ struct MemoCard: Equatable {
     var names: [String] { facts.map(\.name) }
     static func label(_ name: String, zh: Bool) -> String {
         switch name {
-        case "me.name": zh ? "名字" : "name"
-        case "me.phone": zh ? "手机号" : "phone number"
-        case "me.birthday": zh ? "生日" : "birthday"
-        case "me.email.work": zh ? "工作邮箱" : "work email"
-        case "me.address.home": zh ? "家庭地址" : "home address"
-        case "me.address.work": zh ? "公司地址" : "work address"
-        default: zh ? "邮箱" : "email"
+        case "me.name": zh ? "名字" : String(localized: "name")
+        case "me.phone": zh ? "手机号" : String(localized: "phone number")
+        case "me.birthday": zh ? "生日" : String(localized: "birthday")
+        case "me.email.work": zh ? "工作邮箱" : String(localized: "work email")
+        case "me.address.home": zh ? "家庭地址" : String(localized: "home address")
+        case "me.address.work": zh ? "公司地址" : String(localized: "work address")
+        default: zh ? "邮箱" : String(localized: "email")
         }
     }
     enum Fill: Equatable { case filled(String, used: [String]), unknown(String) }

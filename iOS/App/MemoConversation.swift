@@ -129,7 +129,7 @@ enum MemoCallStatus: Equatable {
         if aloud, playing() {
             status = .blocked
             return zh ? "没有保存。先暂停其他 App 的声音，再说一遍，或者打字。"
-                      : "Not saved. Pause the sound from the other app and try again, or type your note."
+                      : String(localized: "Not saved. Pause the sound from the other app and try again, or type your note.")
         }
         let next = Task { [weak self] () -> String? in
             _ = await before?.value
@@ -143,12 +143,12 @@ enum MemoCallStatus: Equatable {
         if case .personal(.confirm) = change {} else { review = nil }
         guard enabled else {
             status = .unavailable
-            return zh ? "没有保存。请在 NiuMemo 里检查连接和权限。" : "Not saved. Check your connection in NiuMemo."
+            return zh ? "没有保存。请在 NiuMemo 里检查连接和权限。" : String(localized: "Not saved. Check your connection in NiuMemo.")
         }
         if case .refused(let secret) = change {
             status = .blocked
-            return secret ? (zh ? "没有保存。记忆里不要放密码等敏感信息。" : "Not saved. Leave passwords and other sensitive details out of notes.")
-                          : (zh ? "没有保存。再说一次要记住的内容。" : "Not saved. Try again with just the note you want to keep.")
+            return secret ? (zh ? "没有保存。记忆里不要放密码等敏感信息。" : String(localized: "Not saved. Leave passwords and other sensitive details out of notes."))
+                          : (zh ? "没有保存。再说一次要记住的内容。" : String(localized: "Not saved. Try again with just the note you want to keep."))
         }
         let number = sequence
         status = .working
@@ -171,7 +171,7 @@ enum MemoCallStatus: Equatable {
         workspace = nil
         status = task.isCancelled ? .timedOut : .unavailable
         return zh ? "没能确认是否保存，请先在 NiuMemo 查看记忆和待审核列表。" :
-            "I couldn’t confirm the save. Check NiuMemo and pending approvals before trying again."
+            String(localized: "I couldn’t confirm the save. Check NiuMemo and pending approvals before trying again.")
     }
 
     func cancelTurn() {
@@ -199,7 +199,7 @@ enum MemoCallStatus: Equatable {
         }
         guard client.canWrite else {
             status = .blocked
-            return zh ? "没有保存。通话结束后，可以去 NiuMemo 开启保存权限。" : "Not saved. After the call, allow saving in NiuMemo."
+            return zh ? "没有保存。通话结束后，可以去 NiuMemo 开启保存权限。" : String(localized: "Not saved. After the call, allow saving in NiuMemo.")
         }
         var space = try await space()
         if space.isSolo != true { space = try await self.space(fresh: true) }
@@ -210,16 +210,16 @@ enum MemoCallStatus: Equatable {
             switch result {
             case .saved:
                 status = .workspaceSaved
-                return zh ? "已保存到 NiuMemo。" : "Saved in NiuMemo."
+                return zh ? "已保存到 NiuMemo。" : String(localized: "Saved in NiuMemo.")
             case .pending:
                 status = .pendingApproval
-                return zh ? "已提交到 NiuMemo，等待审核。" : "Submitted to NiuMemo for approval."
+                return zh ? "已提交到 NiuMemo，等待审核。" : String(localized: "Submitted to NiuMemo for approval.")
             case .duplicate:
                 status = .duplicate
-                return zh ? "已有一样的笔记，可能还在等审核。" : "That note is already saved or waiting for approval."
+                return zh ? "已有一样的笔记，可能还在等审核。" : String(localized: "That note is already saved or waiting for approval.")
             case .needsReview:
                 status = .needsReview
-                return zh ? "发现相似记忆，请在 NiuMemo 核对，暂未保存。" : "A similar memory needs review in NiuMemo. Nothing saved."
+                return zh ? "发现相似记忆，请在 NiuMemo 核对，暂未保存。" : String(localized: "A similar memory needs review in NiuMemo. Nothing saved.")
             case .soloRequired:
                 workspace = nil
             }
@@ -228,9 +228,9 @@ enum MemoCallStatus: Equatable {
         status = .review
         if saved {
             return zh ? "草稿写好了。通话结束后去 NiuMemo 确认，草稿保留十五分钟。" :
-                "Draft ready. Review it in NiuMemo after the call. It expires in fifteen minutes."
+                String(localized: "Draft ready. Review it in NiuMemo after the call. It expires in fifteen minutes.")
         }
-        return zh ? "已有待确认草稿，这条没有保存。" : "Review the existing draft first. I didn’t save this one."
+        return zh ? "已有待确认草稿，这条没有保存。" : String(localized: "Review the existing draft first. I didn’t save this one.")
     }
 
     private func resolvePersonal(_ command: MemoPersonal.Command, in space: MemoWorkspace,
@@ -251,36 +251,36 @@ enum MemoCallStatus: Equatable {
         }
         switch command {
         case .cancel:
-            return answer(zh ? "这次不保存。" : "Nothing saved.", .ready)
+            return answer(zh ? "这次不保存。" : String(localized: "Nothing saved."), .ready)
         case .confirm(let remove):
             let current = review
             review = nil
             guard let current, current.expires > clock(), current.edit.removing == remove,
                   client.canPersonal, valid() else {
-                return answer(zh ? "没有相符的待确认操作。" : "There is no matching change to confirm.", .blocked)
+                return answer(zh ? "没有相符的待确认操作。" : String(localized: "There is no matching change to confirm."), .blocked)
             }
             let applied = try await client.commitConfirmed(current.edit, in: space)
             guard applied else {
-                return answer(zh ? "记录已变化，请重新核对。" : "This record changed. Please review it again.", .blocked)
+                return answer(zh ? "记录已变化，请重新核对。" : String(localized: "This record changed. Please review it again."), .blocked)
             }
-            return remove ? answer(zh ? "已从个人记忆移除。" : "Removed from personal memory.", .forgotten)
-                          : answer(zh ? "已记住。" : "Saved to personal memory.", .saved)
+            return remove ? answer(zh ? "已从个人记忆移除。" : String(localized: "Removed from personal memory."), .forgotten)
+                          : answer(zh ? "已记住。" : String(localized: "Saved to personal memory."), .saved)
         case .save(var edit):
             guard client.canPersonal else {
-                return answer(zh ? "请先在记忆页面单独授权个人记忆。" : "Enable personal memories in NiuMemo first.", .blocked)
+                return answer(zh ? "请先在记忆页面单独授权个人记忆。" : String(localized: "Enable personal memories in NiuMemo first."), .blocked)
             }
             edit.replacing = try await exact(edit.kind, edit.key)
             guard valid() else { return nil }
-            let action = edit.replacing == nil ? (zh ? "保存" : "Save") : (zh ? "更新" : "Update")
+            let action = edit.replacing == nil ? (zh ? "保存" : String(localized: "Save")) : (zh ? "更新" : String(localized: "Update"))
             review = (edit, clock() + 60)
             return answer(zh ? "\(action)个人记忆，\(edit.title)，\(edit.content)。请说“确认保存”或“取消保存”。"
-                          : "\(action) personal memory, \(edit.title), \(edit.content). Say confirm save or cancel save.", .confirmation)
+                          : String(localized: "\(action) personal memory, \(edit.title), \(edit.content). Say “confirm save” or “cancel save”."), .confirmation)
         case .forget(let kind, let key):
             guard client.canPersonal, !key.isEmpty else {
-                return answer(zh ? "请打开个人记忆，选择需要移除的条目。" : "Choose an item to remove in Personal memories.", .blocked)
+                return answer(zh ? "请打开个人记忆，选择需要移除的条目。" : String(localized: "Choose an item to remove in Personal memories."), .blocked)
             }
             guard let row = try await exact(kind, key), MemoVoiceIntent.safeForPlayback(row) else {
-                return answer(zh ? "没有找到对应的个人偏好。" : "No matching personal preference.", .missing)
+                return answer(zh ? "没有找到对应的个人偏好。" : String(localized: "No matching personal preference."), .missing)
             }
             guard valid() else { return nil }
             var edit = MemoPersonalEdit(kind: kind, key: key, title: row.title, content: row.content)
@@ -288,7 +288,7 @@ enum MemoCallStatus: Equatable {
             edit.removing = true
             review = (edit, clock() + 60)
             return answer(zh ? "移除个人记忆中的\(row.title)。请说“确认忘记”或“取消忘记”。"
-                          : "Remove \(row.title) from personal memory. Say confirm forget or cancel forget.", .confirmation)
+                          : String(localized: "Remove \(row.title) from personal memory. Say “confirm forget” or “cancel forget”."), .confirmation)
         }
     }
 }

@@ -126,7 +126,7 @@ struct TaskBoard: Equatable {
             let said = board.asked.last ?? "", zh = MemoVoiceIntent.chinese(said)
             if !card.wanted(said, used) {
                 let names = used.map { MemoCard.label($0, zh: zh) }.joined(separator: zh ? "、" : ", ")
-                guard await consent(zh ? "把你的\(names)填到这个页面吗？" : "Type your \(names) on this page?") else { return .refused("The owner says no. Don’t type it.") }
+                guard await consent(zh ? "把你的\(names)填到这个页面吗？" : String(localized: "Type your \(names) on this page?")) else { return .refused("The owner says no. Don’t type it.") }
                 guard allowed else { return .refused("The owner turned this off.") }
             }
             body["text"] = whole

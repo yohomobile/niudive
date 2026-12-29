@@ -65,7 +65,7 @@ enum SessionStep: Equatable { case failed, success, review }
             do { try await Task.sleep(for: retryDelay) } catch { return }
             guard let self, !Task.isCancelled else {return}
             self.reportedOutage = true
-            self.issue("NiuDive can’t tap or type right now. Check your connection or stop sharing.")
+            self.issue(String(localized: "NiuDive can’t tap or type right now. Check your connection or stop sharing."))
         }
     }
     func issue(_ text: String) {
@@ -107,14 +107,14 @@ extension SessionNotices {
             case .answer(let value):
                 key = "answer"
                 let question = value.hasSuffix("?") || value.hasSuffix("？")
-                content.title = question ? "Reply to continue" : Brain.chosen.name
+                content.title = question ? String(localized: "Reply to continue") : Brain.chosen.name
                 content.body = value
                 content.categoryIdentifier = NoticeDesk.reply
                 if question { desk.asked() }
             case .issue(let message):
                 key = "issue"
                 content.title = "NiuDive"
-                content.body = message
+                content.body = String(localized: .init(message))
             }
             content.threadIdentifier = "mobile-dive-live"
             let request = UNNotificationRequest(identifier: "mobile-dive-" + key, content: content, trigger: nil)
@@ -138,13 +138,13 @@ extension SessionNotices {
     override init() {
         super.init()
         center.delegate = self
-        let answer = UNTextInputNotificationAction(identifier: "reply", title: "Reply", options: [.authenticationRequired],
-            textInputButtonTitle: "Send", textInputPlaceholder: "Write a reply")
+        let answer = UNTextInputNotificationAction(identifier: "reply", title: String(localized: "Reply"), options: [.authenticationRequired],
+            textInputButtonTitle: String(localized: "Send"), textInputPlaceholder: String(localized: "Write a reply"))
         center.setNotificationCategories([
             UNNotificationCategory(identifier: Self.reply, actions: [answer], intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.consent, actions: [
-                UNNotificationAction(identifier: "allow", title: "Allow", options: [.authenticationRequired]),
-                UNNotificationAction(identifier: "deny", title: "Don’t Allow", options: [.destructive]),
+                UNNotificationAction(identifier: "allow", title: String(localized: "Allow"), options: [.authenticationRequired]),
+                UNNotificationAction(identifier: "deny", title: String(localized: "Don’t Allow"), options: [.destructive]),
             ], intentIdentifiers: []),
         ])
     }
@@ -156,7 +156,7 @@ extension SessionNotices {
     func show(_ ask: OwnerAsk) async -> Bool {
         guard await visible() else { return false }
         let content = UNMutableNotificationContent()
-        content.title = "Allow this step?"
+        content.title = String(localized: "Allow this step?")
         content.body = ask.text
         content.categoryIdentifier = Self.consent
         content.threadIdentifier = "mobile-dive-live"
