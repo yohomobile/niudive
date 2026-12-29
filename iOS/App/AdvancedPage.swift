@@ -56,9 +56,7 @@ private struct OwnModel: View {
     @FocusState private var writing: Bool
     private enum Note: Equatable { case none, looking, testing, unknown, said(LocalizedStringKey, good: Bool) }
     private var typed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
-    private var fresh: Bool { !typed.isEmpty && typed != current.id }
-    // NiuDive custom endpoint: its model while it is in use, OpenRouter's otherwise.
-    private var current: RouterModel { CustomEndpoint.active?.hands ?? setup.hands }
+    private var fresh: Bool { !typed.isEmpty && typed != setup.hands.id }
 
     var body: some View {
         FlightSection(title: "Model", footer: "It has to see pictures and use tools.") {
@@ -81,7 +79,7 @@ private struct OwnModel: View {
             }
             .padding(.vertical, 6).frame(minHeight: 44)
         }
-        .onAppear { name = current.id }
+        .onAppear { name = setup.hands.id }
         .onDisappear { work?.cancel() }
         .onChange(of: name) { if state != .looking { state = .none } }
     }
@@ -92,18 +90,13 @@ private struct OwnModel: View {
         switch state {
         case .looking: Text("Looking it up…").foregroundStyle(FlightPalette.detail)
         case .testing: Text("Asking for one tap…").foregroundStyle(FlightPalette.detail)
-        case .unknown:
-            // NiuDive custom endpoint: there is no list to look in.
-            (CustomEndpoint.active != nil ? Text("Custom endpoints have no model list. Use it, then Test.")
-                : Text("OpenRouter lists no such model that sees and uses tools.")).foregroundStyle(FlightPalette.detail)
+        case .unknown: Text("OpenRouter lists no such model that sees and uses tools.").foregroundStyle(FlightPalette.detail)
         case .said(let words, let good): Text(words).foregroundStyle(good ? FlightPalette.good : FlightPalette.stop)
-        case .none: Text(fresh ? "Not in use yet" : "In use: \(current.name)").foregroundStyle(FlightPalette.detail)
+        case .none: Text(fresh ? "Not in use yet" : "In use: \(setup.hands.name)").foregroundStyle(FlightPalette.detail)
         }
     }
     private func look() {
         writing = false
-        // NiuDive custom endpoint: no OpenRouter list. The one-tap test decides.
-        if CustomEndpoint.active != nil { state = .unknown; return }
         state = .looking
         let wanted = typed
         work = Task {
@@ -115,9 +108,6 @@ private struct OwnModel: View {
         }
     }
     private func take(_ model: RouterModel) {
-        // NiuDive custom endpoint: the model ID is part of the endpoint, and the
-        // OpenRouter choice stays as it was.
-        if CustomEndpoint.active != nil { CustomEndpoint.choose(model: model.id); name = model.id; state = .none; return }
         setup.hands = model
         name = model.id
         state = .none

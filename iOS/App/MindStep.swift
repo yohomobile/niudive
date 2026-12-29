@@ -96,7 +96,7 @@ struct MindStep {
     /// by its own sentence. Money always needs a yes. Deleting and sending only
     /// when the request didn't mention it.
     /// "Buy", "Pay now" and the like: named by its owner, it still gets a yes first.
-    static func costs(_ name: String) -> Bool { name.range(of: "\\b(pay|buy|purchase|order|checkout|check out|subscribe|donate|transfer)\\b", options: [.regularExpression, .caseInsensitive]) != nil || MindChinese.costs(name) }
+    static func costs(_ name: String) -> Bool { name.range(of: "\\b(pay|buy|purchase|order|checkout|check out|subscribe|donate|transfer)\\b", options: [.regularExpression, .caseInsensitive]) != nil }
     func question(for request: String) -> String? {
         guard ["click", "double_tap", "long_press", "keyboard_enter"].contains(kind) else { return nil }
         func has(_ words: String, _ text: String) -> Bool { text.range(of: "\\b(\(words))\\b", options: [.regularExpression, .caseInsensitive]) != nil }
@@ -108,8 +108,7 @@ struct MindStep {
            // "What did Maya write?" is no permission to write.
            request.range(of: "^(what|who|when|where|which|did|does|is|are|has|read|show|check|look)\\b", options: [.regularExpression, .caseInsensitive]) != nil
                || !has("send|text|message|tell|reply|answer|email|mail|post|publish|call|ring|share|ask|write|invite|facetime|say|let|dictate|comment", request) { return say }
-        // "Tap “立即支付”": Chinese has no word edges for the patterns above.
-        return MindChinese.question(say, for: request)
+        return nil
     }
 }
 
@@ -256,7 +255,7 @@ struct MindTrail {
     static func reads(_ words: String) -> Whole {
         let plain = words.lowercased().filter { $0.isLetter || $0 == " " }.split(separator: " ").joined(separator: " ")
         if ["hang up", "end the call", "end call", "stop the call", "goodbye", "bye", "bye bye", "stop listening", "stop mobile dive"].contains(plain) { return .hangUp }
-        let stops = StopWords.english
+        let stops = ["stop", "stop it", "stop that", "no stop", "no no", "cancel", "cancel that", "never mind", "nevermind", "forget it"]
         if stops.contains(plain) { return .stop }
         // "Tap on the letter A. No, stop."
         let last = words.split { ".!?".contains($0) }.last { $0.contains(where: \.isLetter) }.map { OwnerWords.plain(String($0)).joined(separator: " ") } ?? ""

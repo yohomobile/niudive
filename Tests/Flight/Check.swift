@@ -403,22 +403,6 @@ import XCTest
         XCTAssertFalse(app.buttons["memo.workspace"].exists)
     }
 
-    func testMandarinVoiceSelection() {
-        let app = open("--test-paired", "--test-signed-in")
-        button(app, "flight.settings").tap()
-        button(app, "flight.mandarin").tap()
-        XCTAssertTrue(app.navigationBars["Mandarin voice"].exists)
-        XCTAssertTrue(app.buttons["flight.mandarin.download"].exists)
-        XCTAssertFalse(app.buttons["flight.mandarin.preview.male"].isEnabled)
-        let male = button(app, "flight.mandarin.select.male")
-        let female = button(app, "flight.mandarin.select.female")
-        female.tap()
-        XCTAssertTrue(female.isSelected)
-        XCTAssertFalse(male.isSelected)
-        male.tap()
-        XCTAssertTrue(male.isSelected)
-    }
-
     private func searchMemo(_ app: XCUIApplication, for query: String) {
         let field = app.textFields["memo.query"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))

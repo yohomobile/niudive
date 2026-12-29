@@ -32,6 +32,8 @@ final class PhoneEars: CallEars, @unchecked Sendable {
     }
     private let english: Bool
     private let speechLocale: Locale
+    /// The report of the AI on this phone has what it heard. No other call is written down.
+    private let logs: Bool
     private let lock = NSLock()
     private var analyzer: SpeechAnalyzer?
     private var format: AVAudioFormat?, converter: AVAudioConverter?
@@ -44,8 +46,10 @@ final class PhoneEars: CallEars, @unchecked Sendable {
     private var textAt = 0.0, loudAt = 0.0, floor = 300.0
     private static var now: Double { ProcessInfo.processInfo.systemUptime }
 
-    init(speechLocale: Locale = .current) {
+    init(speechLocale chosen: Locale? = nil) {
+        let speechLocale = chosen ?? .current
         self.speechLocale = speechLocale
+        logs = chosen == nil
         english = speechLocale.language.languageCode == .english
         (words, report) = AsyncThrowingStream.makeStream()
     }
@@ -133,11 +137,7 @@ final class PhoneEars: CallEars, @unchecked Sendable {
             // "Open apple dot…" is still going on.
             let said = Self.join(settled, loose), more = english && OwnerWords.hangs(said) ? 1.1 : 0
             guard quiet >= Self.brief else { return still >= 1.4 + more }
-            // Only accelerate complete, low-risk Mandarin commands. Keep
-            // corrections, writes and payments on the conservative pause.
-            let short = !english && ["打开计算器", "打开设置", "返回首页", "回到主屏幕"].contains(
-                said.trimmingCharacters(in: .punctuationCharacters.union(.whitespacesAndNewlines)))
-            let pause = short || (english && more == 0 && Self.complete(said)) ? Self.brief : Self.pause
+            let pause = english && more == 0 && Self.complete(said) ? Self.brief : Self.pause
             return quiet >= pause + more && still >= 0.3 || still >= 1.4 + more
         }
     }
@@ -145,6 +145,7 @@ final class PhoneEars: CallEars, @unchecked Sendable {
         let said: String = lock.withLock {
             defer { settled = ""; loose = "" }
             let whole = Self.join(settled, loose), best = OwnerWords.sure(whole, guess: guess)
+            if logs, OwnerWords.plain(whole) != OwnerWords.plain(guess) { MindLog.add("speech: first “\(guess)”, then “\(whole)”") }
             // Noise before a sentence turns into dots and commas.
             return String(best.drop { !$0.isLetter && !$0.isNumber })
         }

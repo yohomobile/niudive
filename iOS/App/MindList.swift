@@ -76,27 +76,22 @@ struct MindList {
     /// "Is silent mode on?" and "Tell me the price" want an answer.
     static func asks(_ request: String) -> Bool {
         request.range(of: "^\\W*((hey|ok|okay|so|and|please|can you|could you)\\W+)*(is|are|was|were|do|does|did|has|have|what|whats|what’s|what's|which|who|when|where|why|how|tell me|read|check (if|whether|what|how))\\b", options: [.regularExpression, .caseInsensitive]) != nil
-            || MindChinese.asks(request)
     }
     /// What a request that is only about one switch wants of it.
     static func wants(_ request: String) -> Bool? {
         func has(_ words: String) -> Bool { request.range(of: "\\b(\(words))\\b", options: [.regularExpression, .caseInsensitive]) != nil }
         guard !several(request) else { return nil }
         let on = has("(turn|switch|put)\\b.*\\bon|enable|activate"), off = has("(turn|switch|put)\\b.*\\boff|disable|deactivate")
-        // "关闭蓝牙" says it in Chinese.
-        return on == off ? MindChinese.wants(request) : on
+        return on == off ? nil : on
     }
     /// It wants more than one thing.
-    static func several(_ request: String) -> Bool { request.range(of: "\\b(and|then|if|until|after|before|every|each|all)\\b", options: [.regularExpression, .caseInsensitive]) != nil || MindChinese.several(request) }
+    static func several(_ request: String) -> Bool { request.range(of: "\\b(and|then|if|until|after|before|every|each|all)\\b", options: [.regularExpression, .caseInsensitive]) != nil }
     /// All of the name was said, without what comes after a comma: "Reduce motion" names "Motion", "the night shift page" names "Night Shift, Off".
-    /// A Chinese name has no spaces: two characters of it are enough, "打开蓝牙设置" names "蓝牙".
     static func said(_ label: String, in request: String) -> Bool {
-        if let chinese = MindChinese.said(label, in: request) { return chinese }
         let name = words(label.split(separator: ",").first.map(String.init) ?? label), all = words(request)
         return name.contains { $0.count > 2 } && name.allSatisfy { one in all.contains { same(one, $0) } }
     }
     static func arrived(_ request: String, _ places: [String]) -> Bool {
-        if let chinese = MindChinese.arrived(request, places) { return chinese }
         guard request.range(of: "^\\W*((please|can you|could you)\\W+)*(go|open|show|take me|bring up|get me|navigate|switch) ", options: [.regularExpression, .caseInsensitive]) != nil else { return false }
         let wanted = words(request), been = places.flatMap(words)
         return !wanted.isEmpty && wanted.allSatisfy { one in been.contains { same(one, $0) } }

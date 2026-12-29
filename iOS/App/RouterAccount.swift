@@ -11,8 +11,6 @@ enum RouterVault {
          kSecAttrAccount as String: "key"]
     }
     static func read() -> String? {
-        // NiuDive custom endpoint: its own Keychain item while it is in use.
-        if CustomEndpoint.active != nil { return CustomVault.read() }
         var q = query
         q[kSecReturnData as String] = true
         var item: CFTypeRef?
@@ -20,9 +18,6 @@ enum RouterVault {
         return String(data: data, encoding: .utf8)
     }
     static func write(_ key: String) throws {
-        // NiuDive custom endpoint: only the key just entered on its page goes
-        // to its own item, without the sk-or- check. Any other key is OpenRouter's.
-        if CustomEndpoint.claims(key) { try CustomVault.write(key); return }
         let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
         guard key.hasPrefix("sk-or-"), key.utf8.count < 400 else { throw GlideError.account("That isn’t an OpenRouter key.") }
         let fields: [String: Any] = [kSecValueData as String: Data(key.utf8),
@@ -30,12 +25,8 @@ enum RouterVault {
         var status = SecItemUpdate(query as CFDictionary, fields as CFDictionary)
         if status == errSecItemNotFound { status = SecItemAdd(query.merging(fields) { _, new in new } as CFDictionary, nil) }
         guard status == errSecSuccess else { throw GlideError.account("Unlock your phone to save the key.") }
-        // NiuDive custom endpoint: a new OpenRouter key means OpenRouter again.
-        CustomEndpoint.leave()
     }
     static func clear() throws {
-        // NiuDive custom endpoint: signing out removes its key, not OpenRouter's.
-        if CustomEndpoint.active != nil { try CustomVault.clear(); return }
         let status = SecItemDelete(query as CFDictionary)
         guard status == errSecSuccess || status == errSecItemNotFound else {
             throw GlideError.account("Couldn’t remove the saved key. Unlock your iPhone and try again.")

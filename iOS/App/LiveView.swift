@@ -87,7 +87,7 @@ struct LiveView: View {
                 if phase == .active { model.readNotes() }
                 if phase == .active { micDenied = AVAudioApplication.shared.recordPermission == .denied }
                 // Loading takes up to 18 seconds, so it begins before the call does.
-                if model.brain == .phone, idle {
+                if model.brain == .phone, !model.usesTokenQiao, idle {
                     if phase == .active { PhoneMind.shared.wake() } else if phase == .background { PhoneMind.shared.sleep() }
                 }
             }
@@ -161,7 +161,7 @@ struct LiveView: View {
                     SettingsPage(
                         paired: setup.paired, signedIn: model.signedIn, canSignIn: setup.paired && (model.readyForLogin || model.brain.own),
                         canOpenMemo: model.phase == .idle, brain: model.brain, use: model.use,
-                        go: { step in
+                        hasAccount: model.hasAccount, tokenQiaoChanged: model.tokenQiaoChanged, go: { step in
                             afterSheet = step
                             sheet = nil
                         }, signOut: model.signOut, close: { sheet = nil })
@@ -505,7 +505,7 @@ struct LiveView: View {
             primary("Open Settings", id: "microphone", perform: AppSettings.open)
         } else {
             HStack(spacing: 10) {
-                primary(interrupted ? "Try again" : model.brain.own ? "Start talking" : "Start a Call", id: "start", icon: "mic", perform: model.start)
+                primary(interrupted ? "Try again" : model.brain.own || model.usesTokenQiao ? "Start talking" : "Start a Call", id: "start", icon: "mic", perform: model.start)
                 if !interrupted { SpeakButton() }
             }
         }
@@ -529,15 +529,11 @@ struct LiveView: View {
     }
     /// What the selected service receives during a call.
     private var who: String {
-        switch model.brain {
+        if model.usesTokenQiao { return "This iPhone writes down what you say. TokenQiao and the model’s provider receive that text and your shared screen." }
+        return switch model.brain {
         case .skydive: "OpenAI receives your voice and shared screen. With call memory on, it may also receive some NiuMemo notes."
-        case .mix:
-            if CustomEndpoint.active != nil {
-                "Your chosen service receives your screen and requests. With call memory on, it may also receive some NiuMemo notes."
-            } else {
-                "OpenRouter and your chosen model provider receive your screen and requests. ElevenLabs may receive your voice. With call memory on, some NiuMemo notes may be shared."
-            }
-        case .phone: "Your screen and voice stay on this iPhone. Notes you ask to save with call memory go to NiuMemo."
+        case .mix: "OpenRouter and your chosen model provider receive your screen and requests. ElevenLabs may receive your voice."
+        case .phone: "Your screen and voice stay on this iPhone."
         }
     }
     /// Only while the voice for spoken replies is on its way.

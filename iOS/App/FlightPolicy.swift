@@ -90,27 +90,3 @@ enum FlightPolicy {
         }
     }
 }
-
-extension Gesture {
-    /// Where a finger comes down on a control. A drag counts, for "slide to pay".
-    var touch: CGPoint? {
-        switch self {
-        case .tap(let x, let y), .hold(let x, let y, _): CGPoint(x: x, y: y)
-        case .drag(let x, let y, _, _, _) where !navigation: CGPoint(x: x, y: y)
-        default: nil
-        }
-    }
-    /// Far enough to be a scroll or a slider. Shorter than that, an app takes it for a tap.
-    var drags: Bool {
-        guard case .drag(let x, let y, let toX, let toY, _) = self else { return false }
-        return abs(toX - x) + abs(toY - y) >= 0.03
-    }
-    /// Return, which can send a form without any button being touched.
-    var submits: Bool {
-        switch self {
-        case .enter: true
-        case .text(let words): words.contains(where: \.isNewline)
-        default: false
-        }
-    }
-}
