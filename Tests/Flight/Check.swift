@@ -18,7 +18,7 @@ import XCTest
     func button(_ app: XCUIApplication, _ name: String) -> XCUIElement {
         let element = app.buttons[name].firstMatch
         find(app, element)
-        XCTAssertTrue(element.waitForExistence(timeout: 6), name)
+        XCTAssertTrue(element.exists || element.waitForExistence(timeout: 6), name)
         reach(app, element)
         XCTAssertTrue(element.isHittable && element.isEnabled, name)
         return element
@@ -60,7 +60,7 @@ import XCTest
     func visible(_ app: XCUIApplication, _ text: String, _ why: String = "") {
         let words = app.staticTexts[text].firstMatch
         find(app, words)
-        XCTAssertTrue(words.waitForExistence(timeout: 8), why.isEmpty ? text : why)
+        XCTAssertTrue(words.exists || words.waitForExistence(timeout: 8), why.isEmpty ? text : why)
     }
     /// On a busy Mac the Simulator drops a quick drag now and then, even on a
     /// bare system slider. So drag again, but only pass once the words change.
@@ -273,9 +273,8 @@ import XCTest
         editor.typeText("Meet at noon")
         XCTAssertFalse(app.buttons["memo.draft.review"].exists)
         // The keyboard can cover the save button until the page moves.
-        let note = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'You can save real'")).firstMatch
-        note.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
-            .press(forDuration: 0.05, thenDragTo: title.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)))
+        title.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.05, thenDragTo: title.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: -1.5)))
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 4))
         button(app, "memo.draft.submit").tap()
         visible(app, "Memory saved in NiuMemo.")
@@ -419,25 +418,11 @@ import XCTest
         XCTAssertFalse(app.buttons["memo.workspace"].exists)
     }
 
-    func testMandarinVoiceSelection() {
-        let app = open("--test-paired", "--test-signed-in")
-        button(app, "flight.settings").tap()
-        button(app, "flight.mandarin").tap()
-        XCTAssertTrue(app.navigationBars["Mandarin voice"].exists)
-        XCTAssertTrue(app.buttons["flight.mandarin.download"].exists)
-        XCTAssertFalse(app.buttons["flight.mandarin.preview.male"].isEnabled)
-        let male = button(app, "flight.mandarin.select.male")
-        let female = button(app, "flight.mandarin.select.female")
-        female.tap()
-        XCTAssertTrue(female.isSelected)
-        XCTAssertFalse(male.isSelected)
-        male.tap()
-        XCTAssertTrue(male.isSelected)
-    }
-
     private func searchMemo(_ app: XCUIApplication, for query: String) {
-        let field = app.textFields["memo.query"]
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        let field = app.textFields["memo.query"].firstMatch
+        find(app, field)
+        reach(app, field)
+        XCTAssertTrue(field.exists)
         field.tap()
         field.typeText(query + "\n")
     }

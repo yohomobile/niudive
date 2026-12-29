@@ -9,13 +9,17 @@ import Foundation
         notices.answer("The result is 42")
         try await Task.sleep(for: .milliseconds(100))
         precondition(got == [.answer("The result is 42")])
-        // A whole sentence doesn't wait for more.
-        var early = [SessionNotices.Event]()
-        let quick = SessionNotices(delay: .seconds(9)) { early.append($0) }
-        quick.answer("Still going")
-        quick.answer("你的邮箱找到了。")
-        try await Task.sleep(for: .milliseconds(400))
-        precondition(early == [.answer("你的邮箱找到了。")])
+        // A receipt of the phone's own never replaces a question, whichever comes first.
+        for late in [false, true] {
+            var both = [SessionNotices.Event]()
+            let busy = SessionNotices(delay: .milliseconds(30)) { both.append($0) }
+            if late { busy.answer("Which hotel?"); busy.aside("Saved.") } else { busy.aside("Saved."); busy.answer("Which hotel?") }
+            try await Task.sleep(for: .milliseconds(120))
+            precondition(both == [.answer("Saved.\nWhich hotel?")], "\(both)")
+            busy.aside("Saved.")
+            try await Task.sleep(for: .milliseconds(120))
+            precondition(both.last == .answer("Saved.") && both.count == 2)
+        }
         notices.stalled()
         notices.recovered()
         try await Task.sleep(for: .milliseconds(80))

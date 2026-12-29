@@ -20,6 +20,9 @@ struct SettingsPage: View {
     var canOpenMemo = true
     let brain: Brain
     let use: (Brain) -> Void
+    /// The account of `brain` is connected, whatever the next call uses.
+    var hasAccount = true
+    var tokenQiaoChanged: () -> Void = {}
     let go: (SettingsStep) -> Void
     let signOut: () -> Void
     let close: () -> Void
@@ -41,26 +44,29 @@ struct SettingsPage: View {
                 FlightSection(title: "To do") {
                     if !paired { Fix(title: "Pair this iPhone", note: "About 2 minutes, with pictures.", icon: "iphone", id: "settings.pair") { go(.pair) } }
                     if !signedIn { Fix(title: LocalizedStringKey(brain.missing), note: "Needed before your first call", icon: brain == .phone ? "iphone" : "person", id: "account") { go(canSignIn ? .signIn : paired ? .guide : .pair) } }
-                    if muted { Fix(title: "Turn on the microphone", note: "So \(brain.name) can hear you", icon: "mic", leaves: true, id: "settings.mic", action: AppSettings.open) }
+                    if muted { Fix(title: "Turn on the microphone", note: "So \((TokenQiao.active ? TokenQiao.name : brain.name)) can hear you", icon: "mic", leaves: true, id: "settings.mic", action: AppSettings.open) }
                     if silent {
-                        Fix(title: "Turn on notifications", note: "So \(brain.name) can ask you things", icon: "bell", leaves: true, id: "notifications",
+                        Fix(title: "Turn on notifications", note: "So \((TokenQiao.active ? TokenQiao.name : brain.name)) can ask you things", icon: "bell", leaves: true, id: "notifications",
                             action: AppSettings.notifications)
                     }
                 }
             }
             FlightSection {
                 NavigationLink { YourAIPage(brain: brain, use: use) } label: {
-                    FlightRow(title: "Your AI", icon: "sparkles") { RowValue(value: LocalizedStringKey(brain.title)) }
+                    FlightRow(title: "Your AI", icon: "sparkles") { RowValue(value: TokenQiao.active ? "TokenQiao" : LocalizedStringKey(brain.title)) }
                 }
                 .accessibilityIdentifier("settings.brain")
                 NavigationLink { NiuMemoPage(available: canOpenMemo) } label: {
                     FlightRow(title: "NiuMemo", icon: "books.vertical") { RowValue(value: "Beta") }
                 }
                 .disabled(!canOpenMemo).accessibilityIdentifier("settings.memo")
+                NavigationLink { TokenQiaoPage(available: canOpenMemo, changed: tokenQiaoChanged) } label: {
+                    FlightRow(title: "TokenQiao", icon: "arrow.triangle.branch") { RowValue(value: TokenQiao.active ? "On" : "Off") }
+                }
+                .disabled(!canOpenMemo).accessibilityIdentifier("settings.tokenqiao")
                 KeyboardChoice()
                 Switch(title: "Speak replies", icon: "speaker.wave.2", on: $speaks).accessibilityIdentifier("flight.speak")
                 if speaks { Switch(title: "Listen while speaking", note: "Talk over it any time", icon: "ear", on: $listens) }
-                MandarinVoiceRow(canPreview: canOpenMemo)
             }
             FlightSection(title: "Start from any app", footer: "Start a call without opening NiuDive first.") {
                 ForEach(StartWay.allCases) { way in
@@ -83,7 +89,7 @@ struct SettingsPage: View {
                 Outside(title: "Acknowledgements", icon: "doc.text", link: URL(string: "https://github.com/yohomobile/niudive/blob/main/NOTICE")!)
                 FlightRow(title: "Version", icon: "info.circle") { Text(verbatim: Bundle.main.version).textSelection(.enabled) }
             }
-            if signedIn, brain != .phone {
+            if hasAccount, brain != .phone {
                 FlightSection {
                     Button(role: .destructive) { leaving = true } label: { FlightRow(title: "Sign out of \(brain.account)", icon: "rectangle.portrait.and.arrow.right") }
                         .accessibilityIdentifier("flight.logout")
@@ -99,123 +105,6 @@ struct SettingsPage: View {
             microphone = AVAudioApplication.shared.recordPermission
             alerts = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
         }
-    }
-}
-
-/// The Mandarin voice pack. Shown whatever the phone's language.
-private struct MandarinVoiceRow: View {
-    let canPreview: Bool
-    private var voice: BetterVoice { BetterVoice.shared }
-    private var status: LocalizedStringKey {
-        switch voice.mandarinState {
-        case .none: "Not downloaded"
-        case .loading(let part): "Downloading… \(Int(part * 100))%"
-        case .ready: voice.mandarinPrepared ? "Ready" : "Installed"
-        case .failed: "Unavailable"
-        }
-    }
-    private var note: LocalizedStringKey {
-        guard voice.mandarinState == .ready else { return "Reads Chinese replies" }
-        switch voice.lastMandarinRoute {
-        case .pack: return "Read the last Chinese reply"
-        case .system: return "The iPhone’s own voice read the last Chinese reply"
-        case nil: return "Reads Chinese replies and memories"
-        }
-    }
-    var body: some View {
-        NavigationLink {
-            MandarinVoicePage(canPreview: canPreview)
-        } label: {
-            FlightRow(title: "Mandarin voice", note: note, icon: "character.bubble") {
-                RowValue(value: status)
-                    .accessibilityIdentifier("flight.mandarin.status")
-            }
-        }
-        .accessibilityIdentifier("flight.mandarin")
-    }
-}
-
-private struct MandarinVoicePage: View {
-    let canPreview: Bool
-    @Environment(\.scenePhase) private var scene
-    @State private var player = MandarinPlayback()
-    @State private var pending: Task<Void, Never>?
-    @State private var playing: MandarinTimbre?
-    @State private var problem: LocalizedStringKey?
-    private var voice: BetterVoice { BetterVoice.shared }
-
-    var body: some View {
-        ChoicePage(title: "Mandarin voice") {
-            FlightSection(footer: "Your chosen voice automatically reads Chinese replies and memories on this iPhone.") {
-                switch voice.mandarinState {
-                case .none, .failed:
-                    Button { voice.downloadMandarin() } label: {
-                        FlightRow(title: voice.mandarinState == .failed ? "Retry voice pack" : "Download voice pack",
-                                  icon: "arrow.down.circle")
-                    }
-                    .accessibilityIdentifier("flight.mandarin.download")
-                case .loading(let part):
-                    FlightRow(title: "Downloading voice pack", icon: "arrow.down.circle") {
-                        Text("\(Int(part * 100))%").monospacedDigit()
-                    }
-                case .ready:
-                    FlightRow(title: voice.mandarinPrepared ? "Voice pack ready" : "Voice pack installed", icon: "waveform") {
-                        Image(systemName: "checkmark.circle.fill").foregroundStyle(FlightPalette.good).accessibilityHidden(true)
-                    }
-                }
-            }
-            FlightSection(title: "Voice", footer: canPreview ? nil : "Finish the call to preview a voice.") {
-                ForEach(MandarinTimbre.allCases, id: \.self) { timbre in
-                    HStack(spacing: 8) {
-                        Pick(title: LocalizedStringKey(timbre.title), chosen: voice.mandarinTimbre == timbre) { voice.selectMandarin(timbre) }
-                            .accessibilityIdentifier("flight.mandarin.select.\(timbre.rawValue)")
-                        Button {
-                            if playing == timbre { stop() } else { preview(timbre) }
-                        } label: {
-                            Image(systemName: playing == timbre ? "stop.circle" : "play.circle")
-                                .font(.title2)
-                        }
-                        .buttonStyle(.borderless)
-                        .disabled(!canPreview || voice.mandarinState != .ready)
-                        .accessibilityLabel(playing == timbre ? "Stop preview" : "Preview \(timbre.title.local) voice")
-                        .accessibilityIdentifier("flight.mandarin.preview.\(timbre.rawValue)")
-                    }
-                }
-            }
-            if let problem {
-                Label { Text(problem) } icon: { Image(systemName: "exclamationmark.triangle").foregroundStyle(FlightPalette.stop) }
-            } else if case .system(let cause) = voice.lastMandarinRoute {
-                FlightSection(footer: LocalizedStringKey(cause.description)) {
-                    FlightRow(title: "Last Chinese reply used iPhone speech", icon: "speaker.wave.2")
-                }
-            }
-        }
-        .onDisappear(perform: stop)
-        .onChange(of: scene) { _, phase in if phase != .active { stop() } }
-        .onChange(of: canPreview) { _, allowed in if !allowed { stop() } }
-    }
-
-    private func preview(_ timbre: MandarinTimbre) {
-        guard canPreview, voice.mandarinState == .ready else { return }
-        stop()
-        MemoSpeech.stop()
-        problem = nil
-        playing = timbre
-        pending = Task {
-            let sounds = await voice.sounds(for: "你好，我是你的普通话语音。", language: "zh", timbre: timbre)
-            guard !Task.isCancelled, playing == timbre else { return }
-            pending = nil
-            if let sounds, player.play(sounds, ended: { playing = nil }) { return }
-            playing = nil
-            problem = sounds == nil ? "The voice pack couldn’t generate the preview." : "iPhone couldn’t play the preview."
-        }
-    }
-
-    private func stop() {
-        pending?.cancel()
-        pending = nil
-        player.stop()
-        playing = nil
     }
 }
 
@@ -284,6 +173,7 @@ private struct KeyboardChoice: View {
 struct KeyboardPage: View {
     @Binding var selected: String
     @State private var query = ""
+    @State private var searching = false
     @Environment(\.dismiss) private var dismiss
     private var found: [TypingLayout] {
         TypingLayout.layouts.filter { query.isEmpty || $0.title.localizedStandardContains(query) || $0.name.localizedStandardContains(query) || $0.id.hasPrefix(query.lowercased()) }
@@ -306,13 +196,19 @@ struct KeyboardPage: View {
                 }
             }
         }
-        .searchable(text: $query, prompt: "Find a layout").autocorrectionDisabled()
+        .searchable(text: $query, isPresented: $searching, prompt: "Find a layout").autocorrectionDisabled()
         .scrollDismissesKeyboard(.immediately)
     }
     private func choice(_ layout: TypingLayout, title: LocalizedStringKey? = nil, note: LocalizedStringKey? = nil) -> some View {
         Pick(title: title ?? "\(layout.title)", note: note, chosen: layout.id == selected) {
             selected = layout.id
-            dismiss()
+            // An open search takes the first dismissal for itself.
+            guard searching else { return dismiss() }
+            searching = false
+            Task {
+                try? await Task.sleep(for: .milliseconds(400))
+                dismiss()
+            }
         }
     }
 }

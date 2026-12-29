@@ -23,10 +23,9 @@ struct RouterModel: Codable, Identifiable, Hashable, Sendable {
     static func named(_ id: String) -> Self {
         let parts = id.split(separator: "/", maxSplits: 1).map(String.init)
         return Self(id: id, name: parts.last ?? id, maker: parts.count > 1 ? parts[0].capitalized : "OpenRouter",
-                    pixels: counted(id), chains: ["openai/", "gpt-"].contains { id.hasPrefix($0) } ? true : nil)
+                    pixels: counted(id), chains: id.hasPrefix("openai/") ? true : nil)
     }
-    /// A relay leaves out who made it.
-    static func counted(_ id: String) -> Bool { ["anthropic/", "openai/", "claude-", "gpt-"].contains { id.hasPrefix($0) } }
+    static func counted(_ id: String) -> Bool { ["anthropic/", "openai/"].contains { id.hasPrefix($0) } }
 }
 
 /// The owner's own request settings, on top of whichever model is chosen.
@@ -83,19 +82,12 @@ struct RouterSetup: Codable, Equatable, Sendable {
     /// How many of the settings under Advanced its owner has changed.
     var changes: Int { tuning.changes + (eager ? 0 : 1) + (instant ? 0 : 1) }
 
-    /// Everything in a request but its words, picture and tools. `outside` is an
-    /// endpoint that isn't OpenRouter: it gets OpenAI's own fields and no others.
-    func options(for hands: RouterModel, outside: Bool = false) -> [String: Any] {
-        var body: [String: Any] = ["model": hands.id, "stream": true, "tool_choice": "auto"]
-        if outside {
-            // GPT's newer models refuse a temperature and call the limit something else.
-            let gpt = hands.id.range(of: #"(?:^|/)(?:gpt-|o\d)"#, options: .regularExpression) != nil
-            if let own = tuning.temperature { body["temperature"] = own } else if !gpt { body["temperature"] = 0 }
-            if !gpt { body["max_tokens"] = 1200 }
-        } else {
-            body.merge(["temperature": tuning.temperature ?? 0, "max_tokens": 1200,
-                        "provider": ["sort": "latency", "data_collection": "deny"], "usage": ["include": true]] as [String: Any]) { $1 }
-        }
+    /// Everything in a request but its words, picture and tools.
+    func options(for hands: RouterModel) -> [String: Any] {
+        var body: [String: Any] = [
+            "model": hands.id, "stream": true, "temperature": tuning.temperature ?? 0, "max_tokens": 1200, "tool_choice": "auto",
+            "provider": ["sort": "latency", "data_collection": "deny"], "usage": ["include": true],
+        ]
         func add(_ json: String?) {
             for (key, value) in RouterTuning.object(json) ?? [:] where !["messages", "tools", "stream"].contains(key) {
                 // Naming a provider shouldn't lose the rest of our rules for them.
@@ -103,11 +95,8 @@ struct RouterSetup: Codable, Equatable, Sendable {
             }
         }
         add(hands.extra)
-        if outside {
-            // Other endpoints name it differently, and only GPT is sure to know it.
-            if let thinking = tuning.thinking { body["reasoning_effort"] = thinking == .off ? "none" : thinking.rawValue }
-        } else { body["reasoning"] = RouterTuning.object(hands.reasoning) }
-        if !outside, let thinking = tuning.thinking {
+        body["reasoning"] = RouterTuning.object(hands.reasoning)
+        if let thinking = tuning.thinking {
             body["reasoning"] = ["effort": thinking == .off ? "none" : thinking.rawValue]
             // Thoughts count toward the length of an answer.
             if [.medium, .high].contains(thinking) { body["max_tokens"] = 8000 }
@@ -167,8 +156,6 @@ struct RouterTally: Codable, Equatable, Sendable {
 /// OpenRouter's public list and the owner's own balance.
 enum RouterCatalog {
     static func models() async throws -> [RouterModel] {
-        // NiuDive custom endpoint: no OpenRouter list for it.
-        if CustomEndpoint.active != nil { throw URLError(.resourceUnavailable) }
         let (data, _) = try await URLSession(configuration: .ephemeral).data(from: URL(string: "https://openrouter.ai/api/v1/models")!)
         return read(data)
     }
@@ -203,17 +190,12 @@ enum RouterCatalog {
     }
     /// What is left on the key, in dollars. Nil when it has no limit.
     static func credit() async -> Double? {
-        // NiuDive custom endpoint: no OpenRouter balance to look up.
-        if CustomEndpoint.active != nil { return nil }
         guard let key = RouterVault.read(), let (data, _) = try? await about(key),
               let body = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["data"] as? [String: Any] else { return nil }
         return body["limit_remaining"] as? Double
     }
     static func accepts(_ key: String) async throws -> Bool {
-        // NiuDive custom endpoint: its key is tried on its own address, and a
-        // wrong one says why instead of returning false.
-        if CustomEndpoint.claims(key), let custom = CustomEndpoint.active { try await custom.verify(key); return true }
-        return (try await about(key).1 as? HTTPURLResponse)?.statusCode == 200
+        (try await about(key).1 as? HTTPURLResponse)?.statusCode == 200
     }
     private static func about(_ key: String) async throws -> (Data, URLResponse) {
         var request = URLRequest(url: URL(string: "https://openrouter.ai/api/v1/key")!, timeoutInterval: 10)

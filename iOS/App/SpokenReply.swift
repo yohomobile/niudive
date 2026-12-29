@@ -9,9 +9,7 @@ import NaturalLanguage
 /// unless its owner chose to pause the microphone until it has finished.
 @MainActor final class SpokenReply {
     private var synthesizer = SpokenReply.fresh()
-    private var synthesizerUsesSystem = false
     private var systemSpeech = false
-    private var playbackFailed = false
     private let microphone: MicRoute
     private var voices = [String: AVSpeechSynthesisVoice]()
     private var turn: Task<Void, Never>?
@@ -36,8 +34,8 @@ import NaturalLanguage
     @discardableResult func begin(systemSpeech: Bool) -> Bool {
         if self.systemSpeech != systemSpeech {
             self.systemSpeech = systemSpeech
+            synthesizer = Self.fresh(systemSpeech: systemSpeech)
         }
-        playbackFailed = false
         prepare()
         return !systemSpeech && engine?.isRunning == true && player?.isPlaying == true
     }
@@ -53,7 +51,7 @@ import NaturalLanguage
 
     /// Called when playback becomes available and again after interruptions.
     func prepare() {
-        guard !systemSpeech, !playbackFailed, SpeechChoice.aloud,
+        guard !systemSpeech, SpeechChoice.aloud,
               engine?.isRunning != true || player?.isPlaying != true else { return }
         // A stopped engine can restart and still play nothing. Use a new one.
         engine?.stop()
@@ -66,7 +64,6 @@ import NaturalLanguage
             try engine.start()
             try player.playAudio()
         } catch {
-            playbackFailed = true
             engine.stop()
             return
         }
@@ -80,12 +77,14 @@ import NaturalLanguage
         engine?.stop()
         engine = nil
         player = nil
-        playbackFailed = false
     }
 
     func say(_ text: String) {
         guard SpeechChoice.aloud else { return }
         prepare()
+        if !systemSpeech && (engine?.isRunning != true || player?.isPlaying != true) {
+            begin(systemSpeech: true)
+        }
         // An answer that grew carries on. A new one replaces the old.
         let more = speaking && !voiced.isEmpty && text.hasPrefix(voiced)
         let words = (more ? String(text.dropFirst(voiced.count)) : text).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -93,17 +92,21 @@ import NaturalLanguage
         turn?.cancel()
         if !more { hush() }
         // A system-managed voice may be using a different output route.
-        let inEar = canPlayPack && Self.inEar, open = inEar || SpeechChoice.open
+        let inEar = !systemSpeech && Self.inEar, open = inEar || SpeechChoice.open
         microphone.speaking(muted: !open)
         // Asked, not told, when it ends. A missed callback would leave
         // Skydive deaf for the rest of the call.
         turn = Task { [weak self] in
             guard let self else { return }
             let start = now, language = Self.language(of: words)
-            let sounds = canPlayPack ? await BetterVoice.shared.sounds(for: words, language: language) : nil
+            let sound = systemSpeech ? nil : await BetterVoice.shared.sound(for: words, language: language)
             guard !Task.isCancelled else { return }
             let thought = now - start
-            let packed = playOrSpeak(words, language: language, sounds: sounds)
+            if let sound { play(sound) } else {
+                let utterance = AVSpeechUtterance(string: words)
+                utterance.voice = voice(for: language)
+                synthesizer.speak(utterance)
+            }
             voiced = text
             // Longer than any voice needs, in case one never says it is done.
             let limit = max(until, now + 3 + 0.3 * Double(text.count))
@@ -112,7 +115,7 @@ import NaturalLanguage
             // The room still echoes for a moment.
             do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
             voiced = ""
-            onSpoken?(String(format: "%.1f s · %@ voice after %d ms · %@ · microphone %@ · %@", now - start - thought, packed ? "better" : "basic",
+            onSpoken?(String(format: "%.1f s · %@ voice after %d ms · %@ · microphone %@ · %@", now - start - thought, sound == nil ? "basic" : "better",
                              Int(thought * 1000), inEar ? "headphones" : "speaker", open ? "open" : "paused", microphone.listening()))
         }
     }
@@ -134,61 +137,24 @@ import NaturalLanguage
             // One that is cut off and spoken to again can claim to be
             // speaking for good. Start over with another.
             synthesizer.stopSpeaking(at: .immediate)
-            synthesizer = Self.fresh(systemSpeech: synthesizerUsesSystem)
+            synthesizer = Self.fresh(systemSpeech: systemSpeech)
         }
     }
-    /// Enqueue a complete reply or use iOS for the whole utterance. A
-    /// missing audio buffer must never silently drop part of an answer.
-    private func playOrSpeak(_ text: String, language: String, sounds: [[Float]]?) -> Bool {
-        let packed = schedule(sounds)
-        if language == "zh" {
-            let fallback: BetterVoice.MandarinFallback?
-            if packed { fallback = nil }
-            else if BetterVoice.shared.mandarinState == .failed { fallback = .synthesis }
-            else if BetterVoice.shared.mandarinState != .ready { fallback = .unavailable }
-            else if !canPlayPack || sounds != nil { fallback = .playback }
-            else { fallback = .synthesis }
-            BetterVoice.shared.usedMandarinPack(fallback: fallback)
-        }
-        if !packed {
-            let useSystem = !canPlayPack
-            if synthesizerUsesSystem != useSystem {
-                synthesizer.stopSpeaking(at: .immediate)
-                synthesizer = Self.fresh(systemSpeech: useSystem)
-                synthesizerUsesSystem = useSystem
-            }
-            let utterance = AVSpeechUtterance(string: text)
-            utterance.voice = voice(for: language)
-            synthesizer.speak(utterance)
-        }
-        return packed
+    private func play(_ sound: [Float]) {
+        guard let player, let buffer = AVAudioPCMBuffer(pcmFormat: Self.sound, frameCapacity: AVAudioFrameCount(sound.count)) else { return }
+        buffer.frameLength = buffer.frameCapacity
+        sound.withUnsafeBufferPointer { buffer.floatChannelData![0].update(from: $0.baseAddress!, count: sound.count) }
+        player.scheduleBuffer(buffer, completionHandler: nil)
+        until = max(until, now) + Double(sound.count) / Self.sound.sampleRate
     }
 
-    private var canPlayPack: Bool { !systemSpeech && engine?.isRunning == true && player?.isPlaying == true }
-
-    private func schedule(_ sounds: [[Float]]?) -> Bool {
-        guard !systemSpeech, engine?.isRunning == true, let player, player.isPlaying,
-              let sounds, !sounds.isEmpty else { return false }
-        var buffers = [AVAudioPCMBuffer]()
-        for sound in sounds {
-            guard !sound.isEmpty, let buffer = AVAudioPCMBuffer(pcmFormat: Self.sound,
-                frameCapacity: AVAudioFrameCount(sound.count)), let channel = buffer.floatChannelData?[0] else { return false }
-            buffer.frameLength = buffer.frameCapacity
-            sound.withUnsafeBufferPointer { channel.update(from: $0.baseAddress!, count: sound.count) }
-            buffers.append(buffer)
-        }
-        for buffer in buffers {
-            player.scheduleBuffer(buffer, completionHandler: nil)
-            until = max(until, now) + Double(buffer.frameLength) / Self.sound.sampleRate
-        }
-        return true
-    }
-
-    /// Such as "en". Short replies usually use the owner's language.
+    /// Such as "en". A few words aren't enough to tell, so those are the owner's.
+    /// Chinese shows in its characters. An English voice would skip them in silence.
     private static func language(of text: String, preferredLanguage: String = Locale.preferredLanguages.first ?? "en-US") -> String {
-        // Explicit Script excludes shared punctuation like 。 and 、,
-        // which otherwise match Kana and can send short replies to English.
-        if text.range(of: #"\p{sc=Han}"#, options: .regularExpression) != nil,
+        // Script leaves out 。 and 、, which Japanese uses too.
+        // A Chinese name in an English sentence doesn't make it Chinese.
+        let han = text.matches(of: #/\p{sc=Han}/#).count, latin = text.matches(of: #/[A-Za-z]+/#).count
+        if han > 0, han >= latin, !preferredLanguage.hasPrefix("ja"),
            text.range(of: #"\p{sc=Hiragana}|\p{sc=Katakana}"#, options: .regularExpression) == nil {
             return "zh"
         }
@@ -199,15 +165,10 @@ import NaturalLanguage
     private func voice(for language: String) -> AVSpeechSynthesisVoice? {
         if let known = voices[language] { return known }
         let home = Locale.preferredLanguages.first ?? "en-US"
-        // A high-quality Cantonese voice should never win a Mandarin
-        // fallback solely because both use the same language prefix.
+        // Never a Cantonese voice for Mandarin because it sounds better.
         let mandarin = UserDefaults.standard.string(forKey: "NiuMemoSpeechLanguage") == "zh-TW" ? "zh-TW" : "zh-CN"
-        if language == "zh", let voice = AVSpeechSynthesisVoice(language: mandarin) {
-            voices[language] = voice
-            return voice
-        }
         let found = AVSpeechSynthesisVoice.speechVoices().filter {
-            $0.language.prefix { $0 != "-" } == language && !$0.voiceTraits.contains(.isNoveltyVoice) && !$0.voiceTraits.contains(.isPersonalVoice)
+            (language != "zh" || $0.language == mandarin) && $0.language.prefix { $0 != "-" } == language && !$0.voiceTraits.contains(.isNoveltyVoice) && !$0.voiceTraits.contains(.isPersonalVoice)
         }
         let local = found.contains { $0.language == home } ? home : found.first?.language
         let better = found.filter { $0.quality != .default }

@@ -11,11 +11,6 @@ enum ScreenPatch {
         guard let a = patch(old, x, y), let b = patch(new, x, y) else { return nil }
         return zip(a, b).reduce(0) { $0 + abs(Double($1.0) - Double($1.1)) } / Double(a.count)
     }
-    /// Not even one word there is different.
-    static func same(_ old: CGImage, _ new: CGImage, x: Double, y: Double) -> Bool {
-        guard old.width == new.width, old.height == new.height, let a = patch(old, x, y), let b = patch(new, x, y) else { return false }
-        return zip(a, b).allSatisfy { abs(Int($0) - Int($1)) < 10 }
-    }
     private static func patch(_ image: CGImage, _ x: Double, _ y: Double) -> [UInt8]? {
         let w = Double(image.width), h = Double(image.height), across = w * 0.14, down = h * 0.05
         let box = CGRect(x: min(max(0, x * w - across / 2), w - across), y: min(max(0, y * h - down / 2), h - down), width: across, height: down)

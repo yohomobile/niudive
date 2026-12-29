@@ -41,7 +41,7 @@ struct SelfCheckView: View {
         case "help": HelpPage {}
         case "router": RouterPage(connect: {}, paste: { _ in nil }, close: {})
         case "settings", "settings-new":
-            SettingsPage(paired: kind == "settings", signedIn: kind == "settings", canSignIn: false, brain: .skydive, use: { _ in }, go: { _ in }, signOut: {}, close: {})
+            SettingsPage(paired: kind == "settings", signedIn: kind == "settings", canSignIn: false, brain: .skydive, use: { _ in }, hasAccount: kind == "settings", go: { _ in }, signOut: {}, close: {})
         default:
             NavigationStack(path: .constant([kind])) { Color.clear.navigationDestination(for: String.self) { _ in inner } }
                 .tint(FlightPalette.blue)
@@ -50,6 +50,7 @@ struct SelfCheckView: View {
     @ViewBuilder private var inner: some View {
         switch kind {
         case "connection": ConnectionPage(paired: true) { _ in }
+        case "tokenqiao": TokenQiaoPage(available: true) {}
         case "keyboard": KeyboardPage(selected: .constant(TypingLayout.defaultID))
         case "ai": YourAIPage(brain: .skydive) { _ in }
         case "mix": YourAIPage(brain: .mix) { _ in }
@@ -69,20 +70,6 @@ enum SelfCheck {
 
 /// No key and no network here.
 enum RouterVault { static func read() -> String? { nil } }
-// NiuDive custom endpoint: never in use here, and its page has no network.
-struct CustomEndpoint {
-    var host = "", model = ""
-    var hands: RouterModel { .named(model) }
-    static var active: CustomEndpoint? { nil }
-    static func claims(_ key: String) -> Bool { false }
-    static func leave() {}
-    static func choose(model: String) {}
-    func verify(_ key: String) async throws {}
-}
-struct CustomEndpointPage: View {
-    let paste: (String) async -> String?
-    var body: some View { Text("Custom endpoint (OpenAI-compatible)") }
-}
 enum RouterProbe {
     enum Outcome { case hit(seconds: Double), turned(pixels: Bool), missed, failed(String) }
     static func run(_ setup: RouterSetup) async -> Outcome { .hit(seconds: 1.2) }
@@ -145,6 +132,9 @@ enum MindLog { static func add(_ words: String) {}; static func woke() {} }
     func use(_ next: Brain) { brain = next }
     func connect(key: String) async -> String? { "OpenRouter didn’t accept that key." }
     @Published var signedIn = ProcessInfo.processInfo.arguments.contains("--test-signed-in")
+    var hasAccount: Bool { signedIn }
+    let usesTokenQiao = false
+    func tokenQiaoChanged() {}
     @Published var signingIn = false
     @Published var fault: FlightFault? = ProcessInfo.processInfo.arguments.contains("--test-error") ? .vpnLost : nil
     var report: String { FlightPath.sample(fault) }

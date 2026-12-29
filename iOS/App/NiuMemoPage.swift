@@ -6,7 +6,6 @@ struct NiuMemoPage: View {
     var close: (() -> Void)?
     @Environment(\.isSceneCaptured) private var captured
     @Environment(\.scenePhase) private var scene
-    @AppStorage("brain") private var brain = Brain.skydive
     @AppStorage("NiuMemoSpeechLanguage") private var speechLanguage = ""
     @FocusState private var searchFocused: Bool
     @State private var workspaces: [MemoWorkspace]?
@@ -202,14 +201,9 @@ struct NiuMemoPage: View {
         } footer: {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Switching workspaces or reconnecting turns this off.")
-                if brain == .phone {
-                    Text("You can ask NiuDive to save a note during a Local call.")
-                } else {
-                    Text(brain == .skydive ? "When this is on, OpenAI may receive some notes from this workspace during Skydive calls." :
-                        "When this is on, the service you chose may receive some notes from this workspace during calls.")
-                    Text("NiuDive tries to leave out sensitive details. Your call provider can still see anything shown or typed on your shared screen.")
-                    Text("Try “Book the Tokyo hotel from last time” or “用我平时的习惯点咖啡”.")
-                }
+                Text("When this is on, OpenAI may receive some notes from this workspace during Skydive calls.")
+                Text("NiuDive tries to leave out sensitive details. Your call provider can still see anything shown or typed on your shared screen.")
+                Text("Try “Book the Tokyo hotel from last time” or “用我平时的习惯点咖啡”.")
                 if client.canWrite {
                     Text("Say “Remember that…” to save a note. In a shared workspace, you’ll review it after the call.")
                 }

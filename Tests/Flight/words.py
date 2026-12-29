@@ -4,7 +4,7 @@ import json, pathlib, re, sys
 LANGUAGES = "cs da de es es-419 fi fr fr-CA hi id it ja ko ms nb nl pl pt-BR pt-PT ru sv th tr uk vi zh-HK zh-Hans zh-Hant".split()
 APP, WIDGET = pathlib.Path("iOS/App"), pathlib.Path("iOS/Controls")
 # Names and samples that read the same everywhere.
-SAME = {"NiuDive", "NiuMemo", "GitHub", "OpenRouter", "OpenAI", "ChatGPT", "ElevenLabs", "Skydive", "USD", "%@", "%lld", "%@ %@"}
+SAME = {"NiuDive", "NiuMemo", "GitHub", "OpenRouter", "OpenAI", "ChatGPT", "ElevenLabs", "Skydive", "TokenQiao", "USD", "%@", "%lld", "%@ %@"}
 # For the AI or a report, never on screen.
 HIDDEN = {"Not done yet. Look at the new screen first.", "Self check", "Opened \0."}
 # Where SwiftUI and our own views look a text up by its English words.

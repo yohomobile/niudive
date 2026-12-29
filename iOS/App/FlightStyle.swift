@@ -290,8 +290,11 @@ struct FlightTextButton: PrimitiveButtonStyle {
     var color: Color?
     @Environment(\.flightTone) private var water
     func makeBody(configuration: Configuration) -> some View {
-        Button(configuration).buttonStyle(.borderless).controlSize(.large).tint(color ?? water?.note ?? FlightPalette.blue)
-            .multilineTextAlignment(.center).frame(minHeight: 44)
+        // The height belongs to the label, so all of it takes a tap.
+        Button(role: configuration.role, action: configuration.trigger) {
+            configuration.label.multilineTextAlignment(.center).frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless).controlSize(.large).tint(color ?? water?.note ?? FlightPalette.blue)
     }
 }
 
