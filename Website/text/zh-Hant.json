@@ -82,7 +82,7 @@
  "p_web_h": "網站與意見回饋",
  "p_before_1": "App 會將配對與登入憑證儲存在 iPhone 鑰匙圈中。本機 VPN 會連接這支 iPhone 上的開發者服務，並可能中斷其他 VPN。點按測試不需登入，也不會將你的畫面或聲音傳送給 OpenAI。",
  "p_before_2": "若缺少開發者支援檔案，App 會在設定過程中從 GitHub 上的社群鏡像下載。設定畫面會在開始前告知你。GitHub 會收到下載要求。若無法連上 GitHub，則改由 jsDelivr 上同一鏡像的複本接收要求。App 會檢查檔案，並將裝置識別碼傳送給 Apple 以授權安裝。",
- "p_before_3": "若開啟「朗讀回覆」，App 會從 Hugging Face 下載一次語音，Hugging Face 會收到下載要求。之後語音就在你的 iPhone 上運作，朗讀的內容不會傳送給任何人。",
+ "p_before_3": "開啟「朗讀回覆」後，由 iPhone 本身的語音朗讀回答。如果你選擇其他語音，App 會從 Hugging Face 下載一次，Hugging Face 會收到下載要求。之後它就在你的 iPhone 上運作，朗讀的內容不會傳送給任何人。",
  "p_during_1": "當你同意分享後，OpenAI 會收到你的聲音、你寫給 NiuDive 的任何回覆，以及整個分享中的畫面，包括通知和你切換到的任何內容。開啟 NiuDive 時分享仍會繼續，直到你停止為止。App 會傳送工作階段與動作回饋，並直接接收指示與答覆。NiuDive 不經營任何媒體中繼伺服器。模型可能出錯。請留在裝置旁、避開敏感畫面，並在輸入私人資訊前透過分享指示器停止。",
  "p_during_2": "獨立登入頁面可能顯示為 Codex。你的帳號與服務使用適用 [OpenAI 的隱私權政策](openai)。另請參閱 [Apple 的隱私權政策](apple)、[GitHub 的隱私權聲明](github)及 [jsDelivr 的隱私權政策](jsdelivr)。",
  "p_openrouter": "你可以用 OpenRouter 取代 ChatGPT。此時通話中你的聲音會傳給 ElevenLabs，而在處理要求期間，整個畫面的圖片會傳給你所選模型的營運公司（例如 Anthropic）。你說的話和已執行的步驟也會一併傳送。所有資料都經由 OpenRouter。NiuDive 會要求 OpenRouter 只使用不保留你資料的模型服務，除非你在「進階」中更改。此要求不涵蓋語音。你的 OpenRouter 金鑰保存在 iPhone 鑰匙圈中，且只會傳送給 OpenRouter。請參閱 [OpenRouter 的隱私權政策](openrouter)與 [ElevenLabs 的隱私權政策](elevenlabs)。",

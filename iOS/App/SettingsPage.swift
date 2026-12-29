@@ -35,6 +35,10 @@ struct SettingsPage: View {
     /// iOS hasn't asked yet, or hasn't said.
     private var unknown: Bool { alerts == nil || alerts == .notDetermined }
     private var muted: Bool { microphone == .denied }
+    private var voiceNote: LocalizedStringKey? {
+        if case .loading = BetterVoice.shared.state { return "\(BetterVoice.shared.percent)%" }
+        return nil
+    }
     private var silent: Bool { !unknown && alerts != .authorized }
 
     var body: some View {
@@ -66,6 +70,12 @@ struct SettingsPage: View {
                 .disabled(!canOpenMemo).accessibilityIdentifier("settings.tokenqiao")
                 KeyboardChoice()
                 Switch(title: "Speak replies", icon: "speaker.wave.2", on: $speaks).accessibilityIdentifier("flight.speak")
+                if speaks {
+                    NavigationLink { VoicePage(available: canOpenMemo) } label: {
+                        FlightRow(title: "Voice", icon: "waveform") { RowValue(value: voiceNote) }
+                    }
+                    .accessibilityIdentifier("settings.voice")
+                }
                 if speaks { Switch(title: "Listen while speaking", note: "Talk over it any time", icon: "ear", on: $listens) }
             }
             FlightSection(title: "Start from any app", footer: "Start a call without opening NiuDive first.") {

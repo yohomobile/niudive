@@ -28,6 +28,8 @@ Before a call the app asks iOS which app is in front. iOS can hold on to an old 
 
 ## Voice and input
 
+Replies are read by the iPhone’s own voice unless the owner chose another in Settings (`VoiceChoice`). `BetterVoice` fetches and runs the chosen ones, on the main processor only. A voice that fails, or that took the app down, gives way to the iPhone’s own. Chinese answers are made and played piece by piece, and `MandarinVoice` asks the English voice how English names sound. Nothing of this runs before an answer is there, so it doesn’t hold up a tap.
+
 Screen and microphone capture starts after explicit system consent. On a Skydive call, NiuDive sends rescaled frames to OpenAI and receives proposed actions and answers. By default, OpenAI also receives microphone audio. The account integration is unofficial. Service access and sign-in behavior can change.
 
 By default, call memory is off. Turning it on for the selected NiuMemo workspace is a new opt-in from build 55 on, because it shares more than before. Changing the workspace or reauthorizing turns it off.

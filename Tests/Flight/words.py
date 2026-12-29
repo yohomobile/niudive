@@ -9,7 +9,7 @@ SAME = {"NiuDive", "NiuMemo", "GitHub", "OpenRouter", "OpenAI", "ChatGPT", "Elev
 HIDDEN = {"Not done yet. Look at the new screen first.", "Self check", "Opened \0."}
 # Where SwiftUI and our own views look a text up by its English words.
 SHOWN = re.compile(r'(?:\b(?:Text|Button|Label|Toggle|TextField|SecureField|Section|Menu|LabeledContent|ProgressView|Pick|Switch|Fix|Outside|FlightRow|RowValue|FlightSection|LocalizedStringKey|LocalizedStringResource|IntentDescription|alert|confirmationDialog|accessibility(?:Label|Value|Hint)|navigationTitle)\((?:\s*(?:title|value):)?'
-                   r'|String\(localized:|\b(?:title|note|footer|words|question): )\s*$')
+                   r'|String\(localized:|\b(?:title|note|footer|words|question): |: LocalizedStringKey = )\s*$')
 # Steps, samples and answers that our own views look up later.
 LISTS = re.compile(r'(?:\b(?:steps|todo)\s*[:=]\s*|\ball = )\[|\.(?:steps\.insert|failed|said|told)\(')
 BLANK = re.compile(r"%(?:(\d+)\$)?(@|lld|arg)|\$\{\w+\}")

@@ -40,7 +40,7 @@ struct Topic: Identifiable {
             words: "Pro and Business Premium include Skydive. Plus has a limited trial. In the EEA, the UK and Switzerland, only Business Premium does.",
             note: "No plan? Under More options are a free AI that runs on your iPhone, and OpenRouter."),
         Topic(question: "What gets downloaded?", title: "Downloads", id: "download",
-            words: "Up to two things, once each: Apple’s control files (20.5 MB) if your iPhone needs them, and the voice for spoken replies (28 MB) if you turn that on."),
+            words: "Up to two things, once each: Apple’s control files (20.5 MB) if your iPhone needs them, and another voice for replies (up to 122 MB) if you choose one in Settings."),
     ]
 }
 

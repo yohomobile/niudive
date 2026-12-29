@@ -5,6 +5,7 @@ import SwiftUI
     @StateObject private var live = ControlHost.live
     init() {
         CrashNotes.shared.listen()
+        Leftovers.clear()
         MindLog.woke()
     }
     @ViewBuilder private var root: some View {

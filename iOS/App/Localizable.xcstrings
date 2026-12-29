@@ -4101,6 +4101,179 @@
         }
       }
     },
+    "%lld MB download" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ke stažení %lld MB"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hentning på %lld MB"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download: %lld MB"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descarga de %lld MB"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descarga de %lld MB"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladattavaa %lld Mt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Mo à télécharger"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Mo à télécharger"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld MB का डाउनलोड"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unduhan %lld MB"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download di %lld MB"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld MBをダウンロード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld MB 다운로드"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muat turun %lld MB"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nedlasting på %lld MB"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download van %lld MB"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do pobrania: %lld MB"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download de %lld MB"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transferência de %lld MB"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка %lld МБ"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hämtning på %lld MB"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ดาวน์โหลด %lld MB"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İndirme: %lld MB"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантаження %lld МБ"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần tải %lld MB"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需下載 %lld MB"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需下载 %lld MB"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需下載 %lld MB"
+          }
+        }
+      }
+    },
     "%lld changed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12610,6 +12783,179 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已經儲存過，或正在等待核准"
+          }
+        }
+      }
+    },
+    "Also French, Spanish and Hindi" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Také francouzština, španělština a hindština"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Også fransk, spansk og hindi"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch Französisch, Spanisch und Hindi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También francés, español e hindi"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También francés, español e hindi"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Myös ranska, espanja ja hindi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aussi en français, espagnol et hindi"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aussi en français, espagnol et hindi"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़्रेंच, स्पैनिश और हिन्दी भी"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juga bahasa Prancis, Spanyol, dan Hindi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anche francese, spagnolo e hindi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フランス語、スペイン語、ヒンディー語にも対応"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프랑스어, 스페인어, 힌디어도 지원"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juga bahasa Perancis, Sepanyol dan Hindi"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Også fransk, spansk og hindi"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ook Frans, Spaans en Hindi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Także francuski, hiszpański i hindi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Também francês, espanhol e hindi"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Também francês, espanhol e hindi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё французский, испанский и хинди"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Även franska, spanska och hindi"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อ่านภาษาฝรั่งเศส สเปน และฮินดีได้ด้วย"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fransızca, İspanyolca ve Hintçe de okur"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Також французька, іспанська та гінді"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đọc được cả tiếng Pháp, Tây Ban Nha và Hindi"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "亦會讀法文、西班牙文和印地文"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还会读法语、西班牙语和印地语"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "也會讀法文、西班牙文和印地文"
           }
         }
       }
@@ -23859,6 +24205,179 @@
         }
       }
     },
+    "Chinese replies" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpovědi v čínštině"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svar på kinesisk"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antworten auf Chinesisch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respuestas en chino"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respuestas en chino"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiinankieliset vastaukset"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réponses en chinois"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réponses en chinois"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चीनी जवाब"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balasan bahasa Mandarin"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risposte in cinese"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中国語の返答"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "중국어 답변"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balasan bahasa Cina"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svar på kinesisk"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antwoorden in het Chinees"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpowiedzi po chińsku"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respostas em chinês"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respostas em chinês"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ответы на китайском"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svar på kinesiska"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คำตอบภาษาจีน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çince yanıtlar"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відповіді китайською"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Câu trả lời tiếng Trung"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中文回覆"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中文回复"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中文回覆"
+          }
+        }
+      }
+    },
     "Choose" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -33028,6 +33547,179 @@
         }
       }
     },
+    "Couldn’t download. Try again" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stažení se nezdařilo. Zkusit znovu"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke hente. Prøv igen"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laden fehlgeschlagen. Erneut versuchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido descargar. Reintentar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo descargar. Reintentar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lataus ei onnistunut. Yritä uudelleen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement impossible. Réessayer"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement impossible. Réessayer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डाउनलोड नहीं हो सका। फिर कोशिश करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak bisa mengunduh. Coba Lagi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download non riuscito. Riprova"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダウンロードできませんでした。やり直す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다운로드하지 못했습니다. 다시 시도"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak dapat memuat turun. Cuba Lagi"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke laste ned. Prøv igjen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloaden mislukt. Probeer opnieuw"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się pobrać. Spróbuj ponownie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível baixar. Tentar novamente"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível transferir. Tentar novamente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось загрузить. Повторить"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunde inte hämta. Försök igen"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ดาวน์โหลดไม่ได้ ลองอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İndirilemedi. Yeniden Dene"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося завантажити. Повторити"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không tải được. Thử lại"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法下載。再試一次"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没下载成功。再试一次"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法下載。再試一次"
+          }
+        }
+      }
+    },
     "Couldn’t draw the test picture." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -39948,6 +40640,179 @@
         }
       }
     },
+    "Dive voice" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hlas Dive"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dive-stemmen"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dive-Stimme"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz de Dive"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz de Dive"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dive-ääni"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voix Dive"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voix Dive"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dive की आवाज़"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suara Dive"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voce Dive"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diveの声"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dive 음성"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suara Dive"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dive-stemmen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dive-stem"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Głos Dive"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz do Dive"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz do Dive"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Голос Dive"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dive-rösten"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เสียง Dive"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dive sesi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Голос Dive"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giọng Dive"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dive 語音"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dive 声音"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dive 語音"
+          }
+        }
+      }
+    },
     "Does it work on cellular?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -44890,6 +45755,179 @@
         }
       }
     },
+    "English replies" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpovědi v angličtině"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svar på engelsk"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antworten auf Englisch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respuestas en inglés"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respuestas en inglés"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Englanninkieliset vastaukset"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réponses en anglais"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réponses en anglais"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अंग्रेज़ी जवाब"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balasan bahasa Inggris"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risposte in inglese"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英語の返答"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "영어 답변"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balasan bahasa Inggeris"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svar på engelsk"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antwoorden in het Engels"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpowiedzi po angielsku"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respostas em inglês"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respostas em inglês"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ответы на английском"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svar på engelska"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คำตอบภาษาอังกฤษ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İngilizce yanıtlar"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відповіді англійською"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Câu trả lời tiếng Anh"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英文回覆"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英语回复"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英文回覆"
+          }
+        }
+      }
+    },
     "Enter your passcode, then open **NiuDive** and pair again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -46097,6 +47135,179 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最快"
+          }
+        }
+      }
+    },
+    "Female voice · Beta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ženský hlas · Beta"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvindestemme · Beta"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weibliche Stimme · Beta"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz femenina · Beta"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz femenina · Beta"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naisääni · Beta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voix féminine · Bêta"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voix féminine · Bêta"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "महिला आवाज़ · बीटा"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suara wanita · Beta"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voce femminile · Beta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "女性の声・ベータ版"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여성 음성 · 베타"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suara wanita · Beta"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvinnestemme · Beta"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrouwenstem · Bèta"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Głos żeński · Beta"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz feminina · Beta"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz feminina · Beta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Женский голос · Бета"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvinnoröst · Beta"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เสียงผู้หญิง · เบต้า"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kadın sesi · Beta"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жіночий голос · Бета"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giọng nữ · Beta"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "女聲 · 測試版"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "女声 · 测试版"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "女聲 · 測試版"
           }
         }
       }
@@ -66515,6 +67726,179 @@
         }
       }
     },
+    "Listen to %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslechnout: %@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyt til %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ anhören"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuchar %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuchar %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuuntele: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écouter : %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écouter : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ सुनें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dengarkan %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ascolta: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を試聴"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 들어보기"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dengar %@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lytt til %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beluister %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posłuchaj: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvir %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvir %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прослушать: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyssna på %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ฟัง %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dinle: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прослухати: %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nghe %@"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試聽 %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "试听 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試聽 %@"
+          }
+        }
+      }
+    },
     "Listen while speaking" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -69279,6 +70663,179 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在確認"
+          }
+        }
+      }
+    },
+    "Male voice · Beta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mužský hlas · Beta"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mandestemme · Beta"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Männliche Stimme · Beta"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz masculina · Beta"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz masculina · Beta"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miesääni · Beta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voix masculine · Bêta"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voix masculine · Bêta"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पुरुष आवाज़ · बीटा"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suara pria · Beta"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voce maschile · Beta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "男性の声・ベータ版"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "남성 음성 · 베타"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suara lelaki · Beta"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mannsstemme · Beta"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mannenstem · Bèta"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Głos męski · Beta"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz masculina · Beta"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz masculina · Beta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мужской голос · Бета"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mansröst · Beta"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เสียงผู้ชาย · เบต้า"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erkek sesi · Beta"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чоловічий голос · Бета"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giọng nam · Beta"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "男聲 · 測試版"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "男声 · 测试版"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "男聲 · 測試版"
           }
         }
       }
@@ -101461,6 +103018,179 @@
         }
       }
     },
+    "Remove downloaded voices" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstranit stažené hlasy"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fjern hentede stemmer"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geladene Stimmen entfernen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar voces descargadas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar voces descargadas"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poista ladatut äänet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer les voix téléchargées"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer les voix téléchargées"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डाउनलोड की गई आवाज़ें हटाएँ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hapus suara yang diunduh"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi le voci scaricate"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダウンロードした声を削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다운로드한 음성 제거"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alih keluar suara yang dimuat turun"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fjern nedlastede stemmer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gedownloade stemmen verwijderen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń pobrane głosy"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover vozes baixadas"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover vozes transferidas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить загруженные голоса"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort hämtade röster"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ลบเสียงที่ดาวน์โหลด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İndirilen sesleri sil"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вилучити завантажені голоси"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xóa giọng đã tải"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除已下載的語音"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除下载的声音"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除下載的語音"
+          }
+        }
+      }
+    },
     "Remove it" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -102322,6 +104052,179 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要移除 TokenQiao 金鑰嗎？"
+          }
+        }
+      }
+    },
+    "Remove the downloaded voices?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstranit stažené hlasy?"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vil du fjerne de hentede stemmer?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geladene Stimmen entfernen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar las voces descargadas?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar las voces descargadas?"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poistetaanko ladatut äänet?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer les voix téléchargées ?"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer les voix téléchargées ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डाउनलोड की गई आवाज़ें हटाएँ?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hapus suara yang diunduh?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovere le voci scaricate?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダウンロードした声を削除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다운로드한 음성을 제거할까요?"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alih keluar suara yang dimuat turun?"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vil du fjerne de nedlastede stemmene?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gedownloade stemmen verwijderen?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunąć pobrane głosy?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover as vozes baixadas?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover as vozes transferidas?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить загруженные голоса?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort de hämtade rösterna?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ลบเสียงที่ดาวน์โหลดไหม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İndirilen sesler silinsin mi?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вилучити завантажені голоси?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xóa các giọng đã tải?"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要移除已下載的語音嗎？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除下载的声音？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要移除下載的語音嗎？"
           }
         }
       }
@@ -146705,6 +148608,525 @@
         }
       }
     },
+    "The iPhone voice reads meanwhile." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím čte hlas iPhonu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imens læser iPhone-stemmen op."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solange liest die iPhone-Stimme vor."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras tanto, lee la voz del iPhone."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras tanto, lee la voz del iPhone."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sillä välin lukee iPhonen ääni."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attendant, la voix de l’iPhone lit."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attendant, la voix de l’iPhone lit."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तब तक iPhone की आवाज़ पढ़ती है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sementara itu, suara iPhone yang membacakan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nel frattempo legge la voce di iPhone."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その間はiPhoneの声で読み上げます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그동안에는 iPhone 음성이 읽어줍니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sementara itu, suara iPhone yang membaca."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I mellomtiden leser iPhone-stemmen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intussen leest de iPhone-stem voor."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W tym czasie czyta głos iPhone’a."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enquanto isso, a voz do iPhone lê."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entretanto, é a voz do iPhone que lê."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "А пока читает голос iPhone."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under tiden läser iPhone-rösten."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ระหว่างนี้เสียง iPhone จะอ่านให้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sırada iPhone sesi okur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "А поки читає голос iPhone."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trong lúc đó, giọng iPhone đọc."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這段期間用 iPhone 語音朗讀。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这段时间用 iPhone 声音朗读。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這段期間用 iPhone 語音朗讀。"
+          }
+        }
+      }
+    },
+    "The iPhone voice reads replies again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpovědi bude znovu číst hlas iPhonu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone-stemmen læser svarene op igen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die iPhone-Stimme liest die Antworten wieder vor."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La voz del iPhone vuelve a leer las respuestas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La voz del iPhone vuelve a leer las respuestas."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhonen ääni lukee vastaukset taas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La voix de l’iPhone lira de nouveau les réponses."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La voix de l’iPhone lira de nouveau les réponses."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जवाब फिर से iPhone की आवाज़ पढ़ेगी।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suara iPhone akan membacakan balasan lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La voce di iPhone torna a leggere le risposte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返答はまたiPhoneの声で読み上げます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "답변은 다시 iPhone 음성이 읽어줍니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suara iPhone akan membaca balasan semula."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone-stemmen leser opp svarene igjen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De iPhone-stem leest de antwoorden weer voor."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpowiedzi znów będzie czytać głos iPhone’a."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A voz do iPhone volta a ler as respostas."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A voz do iPhone volta a ler as respostas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ответы снова будет читать голос iPhone."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone-rösten läser upp svaren igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เสียง iPhone จะกลับมาอ่านคำตอบ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yanıtları yine iPhone sesi okur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відповіді знову читатиме голос iPhone."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giọng iPhone sẽ đọc câu trả lời trở lại."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回覆會改回用 iPhone 語音朗讀。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回复会改回用 iPhone 声音朗读。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回覆會改回用 iPhone 語音朗讀。"
+          }
+        }
+      }
+    },
+    "The iPhone voice reads until it’s done." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Než se stáhne, čte hlas iPhonu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indtil den er færdig, læser iPhone-stemmen op."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis er fertig ist, liest die iPhone-Stimme vor."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta que termine, lee la voz del iPhone."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta que termine, lee la voz del iPhone."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siihen asti lukee iPhonen ääni."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La voix de l’iPhone lit en attendant la fin."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La voix de l’iPhone lit jusqu’à la fin du téléchargement."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डाउनलोड पूरा होने तक iPhone की आवाज़ पढ़ती है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sampai selesai, suara iPhone yang membacakan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fino al termine legge la voce di iPhone."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダウンロードが終わるまでは、iPhoneの声で読み上げます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다 받을 때까지는 iPhone 음성이 읽어줍니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sehingga selesai, suara iPhone yang membaca."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Til den er ferdig, leser iPhone-stemmen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tot het klaar is, leest de iPhone-stem voor."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do końca pobierania czyta głos iPhone’a."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A voz do iPhone lê até terminar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Até terminar, é a voz do iPhone que lê."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока загрузка не закончится, читает голос iPhone."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tills det är klart läser iPhone-rösten."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เสียง iPhone จะอ่านให้จนกว่าจะดาวน์โหลดเสร็จ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitene kadar iPhone sesi okur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доки триває завантаження, читає голос iPhone."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giọng iPhone đọc cho đến khi tải xong."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下載完成前，先用 iPhone 語音朗讀。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下完之前，先用 iPhone 声音朗读。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下載完成前，先用 iPhone 語音朗讀。"
+          }
+        }
+      }
+    },
     "The instructions are %lld tokens too long." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -148440,6 +150862,179 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "本機 VPN 已停止"
+          }
+        }
+      }
+    },
+    "The male and female voices are in beta. If one takes the app down, the iPhone voice reads again.\n\nThe iPhone voice is the best one you have. You can get better ones for free in the iPhone’s own settings, under Accessibility." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mužský a ženský hlas jsou v beta verzi. Pokud některý z nich způsobí pád aplikace, čte znovu hlas iPhonu.\n\nHlas iPhonu je nejlepší, který máte. Lepší si můžete zdarma stáhnout v nastavení samotného iPhonu v části Zpřístupnění."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mande- og kvindestemmen er i beta. Hvis en af dem får appen til at gå ned, læser iPhone-stemmen op igen.\n\niPhone-stemmen er den bedste, du har. Du kan få bedre stemmer gratis i iPhones egne indstillinger under Tilgængelighed."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die männliche und die weibliche Stimme sind in der Beta. Falls eine davon die App zum Absturz bringt, liest wieder die iPhone-Stimme vor.\n\nDie iPhone-Stimme ist die beste, die du hast. Bessere bekommst du kostenlos in den Einstellungen des iPhone unter „Bedienungshilfen“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las voces masculina y femenina están en beta. Si alguna hace que la app se cierre, vuelve a leer la voz del iPhone.\n\nLa voz del iPhone es la mejor que tienes. Puedes conseguir otras mejores gratis en los ajustes del propio iPhone, en Accesibilidad."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las voces masculina y femenina están en beta. Si alguna hace que la app se cierre, vuelve a leer la voz del iPhone.\n\nLa voz del iPhone es la mejor que tienes. Puedes obtener otras mejores gratis en la configuración del propio iPhone, en Accesibilidad."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mies- ja naisääni ovat beetavaiheessa. Jos jompikumpi kaataa apin, iPhonen ääni lukee taas.\n\niPhonen ääni on paras, joka sinulla on. Parempia saat maksutta iPhonen omista asetuksista kohdasta Käyttöapu."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les voix masculine et féminine sont en bêta. Si l’une d’elles fait planter l’app, la voix de l’iPhone reprend la lecture.\n\nLa voix de l’iPhone est la meilleure que vous ayez. Vous pouvez en obtenir de meilleures gratuitement dans les réglages de l’iPhone, sous Accessibilité."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les voix masculine et féminine sont en bêta. Si l’une d’elles fait planter l’app, la voix de l’iPhone reprend la lecture.\n\nLa voix de l’iPhone est la meilleure que vous avez. Vous pouvez en obtenir de meilleures gratuitement dans les réglages de l’iPhone, sous Accessibilité."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पुरुष और महिला आवाज़ें बीटा में हैं। अगर इनमें से किसी से ऐप बंद हो जाए, तो iPhone की आवाज़ फिर से पढ़ने लगती है।\n\niPhone की यह आवाज़ आपके पास मौजूद सबसे अच्छी आवाज़ है। इससे बेहतर आवाज़ें आप iPhone की अपनी सेटिंग्ज़ में, ऐक्सेसिबिलिटी के तहत मुफ़्त पा सकते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suara pria dan wanita masih beta. Jika salah satunya membuat app tertutup, suara iPhone yang membacakan lagi.\n\nSuara iPhone ini yang terbaik yang Anda punya. Anda bisa mendapat yang lebih bagus secara gratis di pengaturan iPhone sendiri, di bagian Aksesibilitas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le voci maschile e femminile sono in beta. Se una fa chiudere l’app, torna a leggere la voce di iPhone.\n\nLa voce di iPhone è la migliore che hai. Puoi ottenerne di migliori gratis nelle impostazioni di iPhone, in Accessibilità."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "男性の声と女性の声はベータ版です。どちらかが原因でアプリが落ちた場合は、iPhoneの声での読み上げに戻ります。\n\nこのiPhoneの声は、お使いのiPhoneにある中でいちばん良いものです。さらに良い声は、iPhone本体の設定の「アクセシビリティ」で無料で入手できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "남성 음성과 여성 음성은 베타 버전입니다. 이 음성 때문에 앱이 꺼지면 다시 iPhone 음성이 읽어줍니다.\n\n지금의 iPhone 음성은 휴대전화에 있는 것 중 가장 좋은 음성입니다. 더 좋은 음성은 iPhone 자체 설정의 손쉬운 사용에서 무료로 받을 수 있습니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suara lelaki dan wanita masih beta. Jika salah satu menyebabkan app tertutup, suara iPhone yang membaca semula.\n\nSuara iPhone ini yang terbaik yang anda ada. Anda boleh mendapatkan yang lebih baik secara percuma dalam seting iPhone sendiri, di bawah Kebolehcapaian."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manns- og kvinnestemmen er i beta. Hvis en av dem får appen til å krasje, leser iPhone-stemmen igjen.\n\niPhone-stemmen er den beste du har. Du kan få bedre stemmer gratis i iPhonens egne innstillinger, under Tilgjengelighet."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De mannenstem en vrouwenstem zijn in bèta. Als een van beide de app laat crashen, leest de iPhone-stem weer voor.\n\nDe iPhone-stem is de beste die je hebt. Je kunt gratis betere stemmen krijgen in de instellingen van de iPhone zelf, onder Toegankelijkheid."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Głos męski i żeński są w wersji beta. Jeśli któryś spowoduje zamknięcie aplikacji, znów czyta głos iPhone’a.\n\nGłos iPhone’a to najlepszy, jaki masz. Lepsze możesz pobrać za darmo w ustawieniach samego iPhone’a, w sekcji Dostępność."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As vozes masculina e feminina estão em beta. Se uma delas fizer o app fechar, a voz do iPhone volta a ler.\n\nA voz do iPhone é a melhor que você tem. Você pode obter vozes melhores de graça nos ajustes do próprio iPhone, em Acessibilidade."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As vozes masculina e feminina estão em beta. Se uma delas fizer a app fechar, a voz do iPhone volta a ler.\n\nA voz do iPhone é a melhor que tem. Pode obter vozes melhores gratuitamente nas definições do próprio iPhone, em Acessibilidade."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мужской и женский голоса — в бета-версии. Если из-за одного из них приложение вылетит, снова будет читать голос iPhone.\n\nГолос iPhone — лучший из имеющихся у вас. Более качественные можно бесплатно загрузить в настройках самого iPhone, в разделе «Универсальный доступ»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mans- och kvinnorösten är i beta. Om någon av dem får appen att krascha läser iPhone-rösten igen.\n\niPhone-rösten är den bästa du har. Du kan få bättre röster gratis i iPhones egna inställningar, under Hjälpmedel."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เสียงผู้ชายและเสียงผู้หญิงยังเป็นเบต้า หากเสียงใดทำให้แอปเด้ง เสียง iPhone จะกลับมาอ่านแทน\n\nเสียง iPhone นี้คือเสียงที่ดีที่สุดที่คุณมี คุณรับเสียงที่ดีกว่านี้ได้ฟรีในการตั้งค่าของ iPhone เอง ที่การช่วยการเข้าถึง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erkek ve kadın sesleri beta aşamasında. Biri uygulamanın kapanmasına yol açarsa yanıtları yine iPhone sesi okur.\n\niPhone sesi, sahip olduğunuz en iyi ses. iPhone’un kendi ayarlarında, Erişilebilirlik bölümünden daha iyilerini ücretsiz indirebilirsiniz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чоловічий і жіночий голоси — у бета-версії. Якщо через один із них програма вилетить, знову читатиме голос iPhone.\n\nГолос iPhone — найкращий із наявних у вас. Кращі можна безкоштовно завантажити в налаштуваннях самого iPhone, у розділі «Доступність»."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giọng nam và giọng nữ đang ở bản beta. Nếu một giọng làm ứng dụng bị thoát, giọng iPhone sẽ đọc lại.\n\nGiọng iPhone này là giọng tốt nhất bạn đang có. Bạn có thể tải miễn phí giọng hay hơn trong phần cài đặt của chính iPhone, tại Trợ năng."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "男聲和女聲仍在測試中。如果它們令 App 彈出，便改回用 iPhone 語音朗讀。\n\n這裡的 iPhone 語音已是你手機上最好的一個。你可以到 iPhone 本身的設定，在「輔助使用」中免費下載更好的語音。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "男声和女声还在测试中。如果它们让应用闪退，就改回用 iPhone 声音朗读。\n\n这里的 iPhone 声音已经是你手机上最好的一个。你可以在 iPhone 自己的设置里，到“辅助功能”中免费下载更好的。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "男聲和女聲仍在測試中。如果它們導致 App 當掉，就改回用 iPhone 語音朗讀。\n\n這裡的 iPhone 語音已經是你手機上最好的一個。你可以到 iPhone 本身的設定，在「輔助使用」裡免費取得更好的語音。"
           }
         }
       }
@@ -166873,175 +169468,175 @@
         }
       }
     },
-    "Up to two things, once each: Apple’s control files (20.5 MB) if your iPhone needs them, and the voice for spoken replies (28 MB) if you turn that on." : {
+    "Up to two things, once each: Apple’s control files (20.5 MB) if your iPhone needs them, and another voice for replies (up to 122 MB) if you choose one in Settings." : {
       "extractionState" : "manual",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nanejvýš dvě věci, každá jednou: ovládací soubory Apple (20,5 MB), pokud je iPhone potřebuje, a hlas pro mluvené odpovědi (28 MB), pokud ho zapnete."
+            "value" : "Nanejvýš dvě věci, každá jednou: ovládací soubory Apple (20,5 MB), pokud je iPhone potřebuje, a jiný hlas pro odpovědi (až 122 MB), pokud si ho vyberete v Nastavení."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Højst to ting, én gang hver: Apples styringsfiler (20,5 MB), hvis din iPhone skal bruge dem, og stemmen til oplæste svar (28 MB), hvis du slår det til."
+            "value" : "Højst to ting, én gang hver: Apples styringsfiler (20,5 MB), hvis din iPhone skal bruge dem, og en anden stemme til svar (op til 122 MB), hvis du vælger en i Indstillinger."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Höchstens zwei Dinge, je einmal: Apples Steuerdateien (20,5 MB), falls dein iPhone sie braucht, und die Stimme für gesprochene Antworten (28 MB), falls du sie einschaltest."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hasta dos cosas, una vez cada una: los archivos de control de Apple (20.5 MB) si tu iPhone los necesita, y la voz para las respuestas habladas (28 MB) si la activas."
+            "value" : "Höchstens zwei Dinge, je einmal: Apples Steuerdateien (20,5 MB), falls dein iPhone sie braucht, und eine andere Stimme für Antworten (bis zu 122 MB), falls du in den Einstellungen eine wählst."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hasta dos cosas, una vez cada una: los archivos de control de Apple (20,5 MB) si tu iPhone los necesita, y la voz para las respuestas habladas (28 MB) si la activas."
+            "value" : "Hasta dos cosas, una vez cada una: los archivos de control de Apple (20,5 MB) si tu iPhone los necesita, y otra voz para las respuestas (hasta 122 MB) si eliges una en Ajustes."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta dos cosas, una vez cada una: los archivos de control de Apple (20.5 MB) si tu iPhone los necesita, y otra voz para las respuestas (hasta 122 MB) si eliges una en Configuración."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enintään kaksi asiaa, kumpikin kerran: Applen ohjaustiedostot (20,5 Mt), jos iPhonesi tarvitsee niitä, ja puhuttujen vastausten ääni (28 Mt), jos otat sen käyttöön."
+            "value" : "Enintään kaksi asiaa, kumpikin kerran: Applen ohjaustiedostot (20,5 Mt), jos iPhonesi tarvitsee niitä, ja toinen vastausten ääni (enintään 122 Mt), jos valitset sellaisen Asetuksissa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deux éléments au plus, une fois chacun : les fichiers de contrôle d’Apple (20,5 Mo) si votre iPhone en a besoin, et la voix des réponses parlées (28 Mo) si vous l’activez."
+            "value" : "Deux éléments au plus, une fois chacun : les fichiers de contrôle d’Apple (20,5 Mo) si votre iPhone en a besoin, et une autre voix pour les réponses (jusqu’à 122 Mo) si vous en choisissez une dans Réglages."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deux éléments au plus, une fois chacun : les fichiers de contrôle d’Apple (20,5 Mo) si votre iPhone en a besoin, et la voix des réponses parlées (28 Mo) si vous l’activez."
+            "value" : "Deux éléments au plus, une fois chacun : les fichiers de contrôle d’Apple (20,5 Mo) si votre iPhone en a besoin, et une autre voix pour les réponses (jusqu’à 122 Mo) si vous en choisissez une dans Réglages."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ज़्यादा से ज़्यादा दो चीज़ें, हर एक एक बार: ज़रूरत हो तो Apple की कंट्रोल फ़ाइलें (20.5 MB), और बोलकर जवाब चालू करने पर आवाज़ (28 MB)।"
+            "value" : "ज़्यादा से ज़्यादा दो चीज़ें, हर एक एक बार: iPhone को ज़रूरत हो तो Apple की कंट्रोल फ़ाइलें (20.5 MB), और सेटिंग्ज़ में चुनने पर जवाबों के लिए दूसरी आवाज़ (122 MB तक)।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paling banyak dua hal, masing-masing sekali: file kontrol Apple (20,5 MB) jika iPhone Anda memerlukannya, dan suara untuk balasan lisan (28 MB) jika Anda menyalakannya."
+            "value" : "Paling banyak dua hal, masing-masing sekali: file kontrol Apple (20,5 MB) jika iPhone Anda memerlukannya, dan suara lain untuk balasan (hingga 122 MB) jika Anda memilihnya di Pengaturan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Al massimo due cose, una volta sola: i file di controllo di Apple (20,5 MB) se al tuo iPhone servono, e la voce per le risposte parlate (28 MB) se la attivi."
+            "value" : "Al massimo due cose, una volta sola: i file di controllo di Apple (20,5 MB) se al tuo iPhone servono, e un’altra voce per le risposte (fino a 122 MB) se ne scegli una in Impostazioni."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最大2つ、それぞれ一度だけです：必要な場合はAppleの操作用ファイル（20.5 MB）、読み上げをオンにした場合は音声（28 MB）。"
+            "value" : "最大2つ、それぞれ一度だけです：iPhoneに必要な場合はAppleの操作用ファイル（20.5 MB）、「設定」で別の読み上げ音声を選んだ場合はその声（最大122 MB）。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "최대 두 가지를 한 번씩만 받아요: iPhone에 필요하면 Apple 제어 파일(20.5 MB), 음성 답변을 켜면 음성(28 MB)."
+            "value" : "최대 두 가지를 한 번씩만 받아요: iPhone에 필요하면 Apple 제어 파일(20.5 MB), 설정에서 다른 답변 음성을 고르면 그 음성(최대 122 MB)."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paling banyak dua perkara, sekali setiap satu: fail kawalan Apple (20.5 MB) jika iPhone anda memerlukannya, dan suara untuk balasan lisan (28 MB) jika anda menghidupkannya."
+            "value" : "Paling banyak dua perkara, sekali setiap satu: fail kawalan Apple (20.5 MB) jika iPhone anda memerlukannya, dan suara lain untuk balasan (sehingga 122 MB) jika anda memilihnya dalam Seting."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Høyst to ting, én gang hver: Apples styringsfiler (20,5 MB) hvis iPhonen din trenger dem, og stemmen for opplest svar (28 MB) hvis du slår det på."
+            "value" : "Høyst to ting, én gang hver: Apples styringsfiler (20,5 MB) hvis iPhonen din trenger dem, og en annen stemme for svar (opptil 122 MB) hvis du velger en i Innstillinger."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hooguit twee dingen, elk één keer: Apples besturingsbestanden (20,5 MB) als je iPhone ze nodig heeft, en de stem voor gesproken antwoorden (28 MB) als je die aanzet."
+            "value" : "Hooguit twee dingen, elk één keer: Apples besturingsbestanden (20,5 MB) als je iPhone ze nodig heeft, en een andere stem voor antwoorden (tot 122 MB) als je er een kiest in Instellingen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Najwyżej dwie rzeczy, każda raz: pliki sterujące Apple (20,5 MB), jeśli iPhone ich potrzebuje, i głos do odpowiedzi mówionych (28 MB), jeśli go włączysz."
+            "value" : "Najwyżej dwie rzeczy, każda raz: pliki sterujące Apple (20,5 MB), jeśli iPhone ich potrzebuje, i inny głos do odpowiedzi (do 122 MB), jeśli wybierzesz go w Ustawieniach."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Até duas coisas, uma vez cada: os arquivos de controle da Apple (20,5 MB), se o iPhone precisar, e a voz das respostas faladas (28 MB), se você ativar."
+            "value" : "Até duas coisas, uma vez cada: os arquivos de controle da Apple (20,5 MB), se o iPhone precisar, e outra voz para as respostas (até 122 MB), se você escolher uma em Ajustes."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No máximo duas coisas, uma vez cada: os ficheiros de controlo da Apple (20,5 MB), se o iPhone precisar, e a voz das respostas faladas (28 MB), se a ativar."
+            "value" : "No máximo duas coisas, uma vez cada: os ficheiros de controlo da Apple (20,5 MB), se o iPhone precisar, e outra voz para as respostas (até 122 MB), se escolher uma nas Definições."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не больше двух вещей, каждая один раз: файлы управления Apple (20,5 МБ), если они нужны вашему iPhone, и голос для озвученных ответов (28 МБ), если вы его включите."
+            "value" : "Не больше двух вещей, каждая один раз: файлы управления Apple (20,5 МБ), если они нужны вашему iPhone, и другой голос для ответов (до 122 МБ), если вы выберете его в «Настройках»."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Högst två saker, en gång var: Apples styrfiler (20,5 MB) om din iPhone behöver dem, och rösten för talade svar (28 MB) om du slår på det."
+            "value" : "Högst två saker, en gång var: Apples styrfiler (20,5 MB) om din iPhone behöver dem, och en annan röst för svar (upp till 122 MB) om du väljer en i Inställningar."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "มีอย่างมากสองอย่าง อย่างละครั้งเดียว: ไฟล์ควบคุมของ Apple (20.5 MB) หาก iPhone ของคุณต้องใช้ และเสียงสำหรับคำตอบแบบพูด (28 MB) หากคุณเปิดใช้"
+            "value" : "มีอย่างมากสองอย่าง อย่างละครั้งเดียว: ไฟล์ควบคุมของ Apple (20.5 MB) หาก iPhone ของคุณต้องใช้ และเสียงอื่นสำหรับคำตอบ (สูงสุด 122 MB) หากคุณเลือกในการตั้งค่า"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En fazla iki şey, birer kez: iPhone’unuz gerektiriyorsa Apple’ın denetim dosyaları (20,5 MB) ve sesli yanıtı açarsanız ses (28 MB)."
+            "value" : "En fazla iki şey, birer kez: iPhone’unuz gerektiriyorsa Apple’ın denetim dosyaları (20,5 MB) ve Ayarlar’da seçerseniz yanıtlar için başka bir ses (en fazla 122 MB)."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Щонайбільше дві речі, кожна один раз: файли керування Apple (20,5 МБ), якщо вони потрібні вашому iPhone, і голос для озвучених відповідей (28 МБ), якщо ви його ввімкнете."
+            "value" : "Щонайбільше дві речі, кожна один раз: файли керування Apple (20,5 МБ), якщо вони потрібні вашому iPhone, та інший голос для відповідей (до 122 МБ), якщо ви виберете його в «Параметрах»."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tối đa hai thứ, mỗi thứ một lần: tệp điều khiển của Apple (20,5 MB) nếu iPhone cần, và giọng đọc câu trả lời (28 MB) nếu bạn bật."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最多两样，各下一次：如果手机需要，苹果的控制文件（20.5 MB）；如果开启朗读回复，语音包（28 MB）。"
+            "value" : "Tối đa hai thứ, mỗi thứ một lần: tệp điều khiển của Apple (20,5 MB) nếu iPhone cần, và một giọng khác để đọc câu trả lời (tối đa 122 MB) nếu bạn chọn trong Cài đặt."
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最多兩項，各下載一次：有需要時下載 Apple 的控制檔案（20.5 MB）；開啟語音回覆時下載語音（28 MB）。"
+            "value" : "最多兩項，各下載一次：iPhone 有需要時下載 Apple 的控制檔案（20.5 MB）；如果你在「設定」中選了其他朗讀語音，下載該語音（最多 122 MB）。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最多两样，各下一次：如果 iPhone 需要，苹果的控制文件（20.5 MB）；如果你在“设置”里选了别的朗读声音，那个声音（最多 122 MB）。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最多兩項，各下載一次：需要時下載 Apple 的控制檔案（20.5 MB）；開啟語音回覆時下載語音（28 MB）。"
+            "value" : "最多兩項，各下載一次：iPhone 需要時下載 Apple 的控制檔案（20.5 MB）；如果你在「設定」裡選了其他朗讀語音，下載該語音（最多 122 MB）。"
           }
         }
       }
@@ -187210,6 +189805,179 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone 已連接"
+          }
+        }
+      }
+    },
+    "iPhone voice" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hlas iPhonu"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone-stemmen"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone-Stimme"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz del iPhone"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz del iPhone"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhonen ääni"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voix de l’iPhone"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voix de l’iPhone"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone की आवाज़"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suara iPhone"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voce di iPhone"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhoneの声"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 음성"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suara iPhone"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone-stemmen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone-stem"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Głos iPhone’a"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz do iPhone"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz do iPhone"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Голос iPhone"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone-rösten"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เสียง iPhone"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone sesi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Голос iPhone"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giọng iPhone"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 語音"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 声音"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 語音"
           }
         }
       }
