@@ -188,7 +188,7 @@ for ((n = 0; n < count; n++)); do
     only=()
     for ((t = n; t < ${#tests[@]}; t += count)); do only+=("-only-testing:Checks/UI/${tests[$t]}"); done
     xcodebuild test-without-building -xctestrun "$plan" -destination "platform=iOS Simulator,id=${sims[$n]}" \
-        -parallel-testing-enabled NO -resultBundlePath "$d/share-$n.xcresult" "${only[@]}" >"test-$n.log" 2>&1 &
+        -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath "$d/share-$n.xcresult" "${only[@]}" >"test-$n.log" 2>&1 &
     runs+=($!)
 done
 result_code=0

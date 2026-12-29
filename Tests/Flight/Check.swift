@@ -188,6 +188,8 @@ import XCTest
         button(app, "flight.settings").tap()
         button(app, "flight.keyboard").tap()
         let search = app.searchFields.firstMatch
+        // iPhone Duo keeps the search field behind a button beside the page.
+        if !search.waitForExistence(timeout: 3) { button(app, "Search").tap() }
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         search.tap()
         search.typeText("Turkish")
@@ -215,7 +217,7 @@ import XCTest
         XCTAssertTrue(app.staticTexts["memo.content"].waitForExistence(timeout: 5))
         visible(app, "A synthetic itinerary for UI checks.")
         button(app, "memo.search.back").tap()
-        XCTAssertTrue(app.buttons["memo.result"].exists)
+        button(app, "memo.result")
         button(app, "memo.workspace").tap()
         button(app, "Sandbox (sandbox)").tap()
         visible(app, "No approved memories yet")
@@ -244,7 +246,7 @@ import XCTest
         button(app, "memo.connect").tap()
         visible(app, "Recent approved memories")
         XCTAssertFalse(app.buttons["memo.voice"].exists)
-        XCTAssertTrue(app.buttons["memo.test.playback"].exists)
+        button(app, "memo.test.playback")
         button(app, "memo.done").tap()
         button(app, "flight.memo").tap()
         visible(app, "Recent approved memories")
