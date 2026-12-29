@@ -179,13 +179,13 @@ Mobile Dive couldn’t confirm that Mobile Dive Local is off.
 
 **Start once without cellular**
 
-iOS refuses new control connections while cellular is the only network.
+iOS couldn’t open controls over cellular.
 
-1. Join Wi-Fi, or turn on Airplane Mode in Control Center.
-2. Tap Try again and wait for Mobile Dive to connect.
-3. Turn cellular back on when asked. The session keeps working.
+1. Stay online. Join trusted Wi-Fi if available.
+2. Tap **Try again**. If a connection is already starting, joining Wi-Fi resumes it automatically.
+3. Only turn on Airplane Mode if the app asks. Close Control Center and wait. Turn it off when asked, or if you cancel.
 
-iOS closes its pairing service while cellular is the only network. It is open on Wi-Fi and in Airplane Mode. A connection made then keeps working after cellular returns.
+The app first needs a network to start its local VPN. Turning Airplane Mode on too early can mean changing it again. Once controls are connected the call can continue on cellular. See [Shortcuts](ControlCenter.md#use-it-in-a-shortcut) to automate the change.
 
 ### ND-31
 

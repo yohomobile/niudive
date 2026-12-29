@@ -14,9 +14,8 @@
 //   this iPhone (`PhoneEars`) instead, and nothing is sent to OpenRouter.
 // - No model list and no credit check: those are OpenRouter's own APIs. The
 //   one-tap test under Your AI › Advanced decides whether a model works.
-// - The request body is the same one OpenRouter gets, including its
-//   `provider` and `usage` fields. Endpoints that refuse unknown fields will
-//   answer 400 until that changes.
+// - The request has OpenAI's own fields only (`RouterSetup.options(outside:)`).
+//   Claude through TokenQiao needs the Messages format, so it doesn't work yet.
 import Foundation
 import Security
 import SwiftUI
@@ -28,6 +27,10 @@ struct CustomEndpoint: Codable, Equatable, Sendable {
     var base: String
     /// The model's name on that endpoint, such as `deepseek-chat`.
     var model: String
+
+    /// One the owner can fill in with a tap. The key is always theirs to paste.
+    struct Known: Identifiable, Sendable { let name, base, model: String; var id: String { base } }
+    static let known = [Known(name: "TokenQiao", base: "https://api.tokenqiao.com/v1", model: "gpt-6.1-sol")]
 
     /// `<base>/chat/completions`.
     var completions: URL? { URL(string: base + "/chat/completions") }
@@ -80,6 +83,7 @@ struct CustomEndpoint: Codable, Equatable, Sendable {
     /// it here and saves it in this endpoint's own Keychain item.
     static func adopt(_ endpoint: CustomEndpoint, key: String) -> Before {
         let before = Before(endpoint: saved, on: active != nil)
+        CustomVault.bind()
         store(endpoint, on: true)
         lock.withLock { staged = key.trimmingCharacters(in: .whitespacesAndNewlines) }
         return before
@@ -96,6 +100,7 @@ struct CustomEndpoint: Codable, Equatable, Sendable {
         let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
         return active != nil && lock.withLock { staged == key }
     }
+    fileprivate static var changing: Bool { lock.withLock { staged != nil } }
     fileprivate static func settle() { lock.withLock { staged = nil } }
 
     // MARK: Checking what the owner typed
@@ -129,36 +134,111 @@ struct CustomEndpoint: Codable, Equatable, Sendable {
     /// One small request with the key, so a wrong address, a refused key and
     /// an unknown model each get their own answer before anything is saved.
     func verify(_ key: String) async throws {
+        let body: [String: Any] = ["model": model, "messages": [["role": "user", "content": "Reply with OK."]]]
+        var answered = false
+        try await readStream(body, key: key) { delta in
+            answered = (delta["content"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+            return !answered
+        }
+        guard answered else { throw GlideError.account("The model returned no text in its Chat Completions stream.") }
+    }
+
+    /// Use the same streaming protocol as a call. The reader may stop once it
+    /// has enough output for a settings check.
+    func readStream(_ body: [String: Any], key: String, receive: ([String: Any]) -> Bool) async throws {
         guard let url = completions else { throw GlideError.account("The custom endpoint’s address isn’t valid.") }
+        var payload = body
+        payload["stream"] = true
+        let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
         var request = URLRequest(url: url, timeoutInterval: 20)
         request.httpMethod = "POST"
-        request.setValue("Bearer " + key.trimmingCharacters(in: .whitespacesAndNewlines), forHTTPHeaderField: "Authorization")
+        request.setValue("Bearer " + key, forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONSerialization.data(withJSONObject: [
-            "model": model, "messages": [["role": "user", "content": "Reply with OK."]], "max_tokens": 16, "stream": false,
-        ] as [String: Any])
-        let reply: (Data, URLResponse)
-        do { reply = try await URLSession(configuration: .ephemeral).data(for: request) } catch {
+        request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
+        request.httpBody = try JSONSerialization.data(withJSONObject: payload)
+        do {
+            let (bytes, response) = try await StraightOnly.session.bytes(for: request)
+            defer { bytes.task.cancel() }
+            let http = response as? HTTPURLResponse
+            let status = http?.statusCode ?? 0
+            let requestID = http?.value(forHTTPHeaderField: "x-request-id") ?? http?.value(forHTTPHeaderField: "request-id")
+            if status != 200 || http?.mimeType == "application/json" {
+                var data = Data()
+                for try await byte in bytes {
+                    data.append(byte)
+                    if data.count >= 8192 { break }
+                }
+                if status == 200, Self.said(data, key: key) == nil {
+                    throw GlideError.account("The endpoint returned JSON instead of a Chat Completions stream.")
+                }
+                throw GlideError.account(Self.trouble(status: status, said: Self.said(data, key: key), requestID: requestID, key: key))
+            }
+            for try await line in bytes.lines {
+                if Self.streamEnded(line) { return }
+                guard let event = Self.streamEvent(line) else { continue }
+                if event["error"] != nil {
+                    let data = (try? JSONSerialization.data(withJSONObject: event)) ?? Data()
+                    throw GlideError.account(Self.trouble(status: status, said: Self.said(data, key: key), requestID: requestID, key: key))
+                }
+                if let delta = Self.delta(event), !receive(delta) { return }
+            }
+        } catch let problem as GlideError {
+            throw problem
+        } catch let problem as URLError where problem.code == .timedOut {
+            throw GlideError.account("The model didn’t send a streaming reply in time.")
+        } catch {
+            try Task.checkCancellation()
             throw GlideError(Self.unreachable)
         }
-        let (data, response) = reply
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard status == 200 else { throw GlideError.account(Self.trouble(status: status, said: Self.said(data))) }
     }
     static let unreachable = "Couldn’t reach the custom endpoint. Check the base URL and your connection."
-    /// The endpoint's own words about an error, if it gave any.
-    static func said(_ data: Data) -> String? {
-        let answer = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
-        let words = (answer?["error"] as? [String: Any])?["message"] as? String ?? answer?["message"] as? String ?? answer?["error"] as? String
-        return words.flatMap { $0.isEmpty ? nil : String($0.prefix(200)) }
+
+    private static func streamData(_ line: String) -> String? {
+        guard line.hasPrefix("data:") else { return nil }
+        return line.dropFirst(5).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    static func streamEnded(_ line: String) -> Bool { streamData(line) == "[DONE]" }
+    static func streamEvent(_ line: String) -> [String: Any]? {
+        guard let data = streamData(line), data != "[DONE]" else { return nil }
+        return (try? JSONSerialization.jsonObject(with: Data(data.utf8))) as? [String: Any]
+    }
+    static func delta(_ event: [String: Any]) -> [String: Any]? {
+        (event["choices"] as? [[String: Any]])?.first?["delta"] as? [String: Any]
+    }
+
+    /// Only show known diagnostic fields. Gateway errors can echo the key.
+    static func said(_ data: Data, key: String) -> String? {
+        guard let answer = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
+            guard let words = String(data: data, encoding: .utf8), !words.contains("<") else { return nil }
+            return clean(words, key: key)
+        }
+        let nested = answer["error"] as? [String: Any] ?? [:]
+        let detail = (answer["detail"] as? [[String: Any]])?.compactMap { $0["msg"] as? String }.first
+        let candidates = [nested["message"], nested["detail"], answer["message"], answer["detail"],
+                          answer["error"], detail, nested["code"], answer["code"], nested["type"]]
+        return candidates.compactMap { value -> String? in
+            if let value = value as? String { return clean(value, key: key) }
+            if let number = value as? Int { return String(number) }
+            return nil
+        }.first
+    }
+
+    private static func clean(_ value: String, key: String) -> String? {
+        let redacted = (key.isEmpty ? value : value.replacingOccurrences(of: key, with: "[redacted]"))
+            .replacingOccurrences(of: #"(?i)\bBearer\s+[^\s,;]+"#, with: "Bearer [redacted]", options: .regularExpression)
+        let compact = redacted.split(whereSeparator: { $0.isWhitespace || $0.isNewline }).joined(separator: " ")
+        return compact.isEmpty ? nil : String(compact.prefix(200))
     }
     /// Says whether the key was refused or the model didn't work.
-    static func trouble(status: Int, said words: String?) -> String {
-        let detail = words.map { " It says: " + $0 } ?? " (HTTP \(status))"
+    static func trouble(status: Int, said words: String?, requestID: String? = nil, key: String = "") -> String {
+        let statusText = status == 200 ? "" : " (HTTP \(status))"
+        let id = requestID.flatMap { clean($0, key: key) }.map { " Request ID \($0)." } ?? ""
+        let detail = statusText + (words.map { " \($0)" } ?? "") + id
         switch status {
         case 401, 403: return "The custom endpoint rejected the key." + detail
         case 404 where words == nil: return "Nothing answered at that address. Check the base URL." + detail
-        default: return "The model test failed." + detail
+        default: return "The Chat Completions stream failed." + detail
         }
     }
     /// What a refused step means, for `RouterCall.Refusal`.
@@ -167,11 +247,22 @@ struct CustomEndpoint: Codable, Equatable, Sendable {
         let name = endpoint.host
         switch status {
         case 401, 403: return .account("The custom endpoint rejected the key. Add it again under More options.", at: name)
-        case 400, 404, 422: return .service("The model test failed: the endpoint turned down the model or its settings. Look under Your AI, Advanced.", by: name)
+        case 400, 404, 422: return .service("The endpoint rejected this model request (HTTP \(status)). Run the model test under Your AI, Advanced for details.", by: name)
         case 402: return .service("The custom endpoint says the account has no credit left.", by: name)
         case 429: return .service("The custom endpoint is busy or over its limit. Wait a minute and try again.", by: name)
         default: return FlightFault.service("The custom endpoint couldn’t do that step.", by: name).traced("HTTP \(status)")
         }
+    }
+}
+
+/// A key with the one address it is for, as it is kept.
+struct BoundKey: Codable, Equatable {
+    let base, key: String
+    /// Nil for any other address. A key from before this was kept on its own,
+    /// and belongs to the address that was saved then.
+    static func key(in data: Data, for base: String, changing: Bool) -> String? {
+        if let bound = try? JSONDecoder().decode(Self.self, from: data) { return bound.base == base ? bound.key : nil }
+        return changing ? nil : String(data: data, encoding: .utf8)
     }
 }
 
@@ -184,20 +275,34 @@ enum CustomVault {
          kSecAttrAccount as String: "key"]
     }
     static func read() -> String? {
+        guard let base = CustomEndpoint.active?.base, let data = stored() else { return nil }
+        return BoundKey.key(in: data, for: base, changing: CustomEndpoint.changing)
+    }
+    /// Before another address is chosen, an older key is tied to its own.
+    fileprivate static func bind() {
+        guard let base = CustomEndpoint.saved?.base, let data = stored(), (try? JSONDecoder().decode(BoundKey.self, from: data)) == nil,
+              let key = String(data: data, encoding: .utf8) else { return }
+        _ = store(BoundKey(base: base, key: key))
+    }
+    private static func stored() -> Data? {
         var q = query
         q[kSecReturnData as String] = true
         var item: CFTypeRef?
         guard SecItemCopyMatching(q as CFDictionary, &item) == errSecSuccess, let data = item as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
+        return data
+    }
+    private static func store(_ bound: BoundKey) -> Bool {
+        guard let data = try? JSONEncoder().encode(bound) else { return false }
+        let fields: [String: Any] = [kSecValueData as String: data,
+                                     kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly]
+        var status = SecItemUpdate(query as CFDictionary, fields as CFDictionary)
+        if status == errSecItemNotFound { status = SecItemAdd(query.merging(fields) { _, new in new } as CFDictionary, nil) }
+        return status == errSecSuccess
     }
     static func write(_ key: String) throws {
         let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
         guard CustomEndpoint.fits(key: key) else { throw GlideError.account("That key is empty or too long.") }
-        let fields: [String: Any] = [kSecValueData as String: Data(key.utf8),
-                                     kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly]
-        var status = SecItemUpdate(query as CFDictionary, fields as CFDictionary)
-        if status == errSecItemNotFound { status = SecItemAdd(query.merging(fields) { _, new in new } as CFDictionary, nil) }
-        guard status == errSecSuccess else { throw GlideError.account("Unlock your phone to save the key.") }
+        guard let base = CustomEndpoint.active?.base, store(BoundKey(base: base, key: key)) else { throw GlideError.account("Unlock your phone to save the key.") }
         CustomEndpoint.settle()
     }
     static func clear() throws {
@@ -220,9 +325,26 @@ struct CustomEndpointPage: View {
     @State private var checking = false
 
     var body: some View {
+        ScrollViewReader { scroll in
+            page
+                .onChange(of: trouble) { _, problem in
+                    if problem != nil { withAnimation { scroll.scrollTo("custom.trouble", anchor: .bottom) } }
+                }
+        }
+    }
+
+    private var page: some View {
         ChoicePage(title: "Custom endpoint", titled: false) {
             FlightTitle(title: "Custom endpoint",
                         words: "A provider’s own API, such as DeepSeek, Kimi or GLM, or a relay with its own key. Experimental.")
+            FlightSection(footer: "Fills in the address and a model. Paste your own key below.") {
+                ForEach(CustomEndpoint.known) { one in
+                    Pick(title: LocalizedStringKey(one.name), note: LocalizedStringKey(one.model), chosen: base == one.base && model == one.model) {
+                        base = one.base; model = one.model; trouble = nil
+                    }
+                    .accessibilityIdentifier("custom.known." + one.name.lowercased())
+                }
+            }
             FlightSection(title: "Base URL", footer: "Up to the version, such as https://api.deepseek.com/v1. Requests go to …/chat/completions.") {
                 field("https://api.example.com/v1", text: $base, id: "custom.base")
             }
@@ -236,16 +358,15 @@ struct CustomEndpointPage: View {
             FlightSection(footer: "Listening uses Apple’s speech recognition on this iPhone, since live speech is OpenRouter’s own. The model sees your screen.") {
                 FlightRow(title: "What is shared", note: "Your model’s provider sees the screen.", icon: "eye")
             }
-        } bottom: {
-            VStack(spacing: 6) {
-                if let trouble {
-                    Text(trouble.local).font(.subheadline.weight(.medium)).foregroundStyle(FlightPalette.stop).multilineTextAlignment(.center).padding(.bottom, 4)
-                        .accessibilityIdentifier("custom.trouble")
-                }
-                Button(checking ? "Checking…" : "Save and use", action: save).buttonStyle(FlightButton()).disabled(checking)
-                    .accessibilityIdentifier("custom.save")
+            if let trouble {
+                Text(trouble.local).font(.subheadline.weight(.medium))
+                    .foregroundStyle(FlightPalette.stop).textSelection(.enabled)
+                    .accessibilityIdentifier("custom.trouble").id("custom.trouble")
             }
-            .frame(maxWidth: 480).frame(maxWidth: .infinity).padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 6)
+        } bottom: {
+            Button(checking ? "Checking…" : "Save and use", action: save).buttonStyle(FlightButton()).disabled(checking)
+                .accessibilityIdentifier("custom.save")
+                .frame(maxWidth: 480).frame(maxWidth: .infinity).padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 6)
         }
         .scrollDismissesKeyboard(.interactively)
     }

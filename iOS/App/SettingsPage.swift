@@ -17,6 +17,7 @@ struct SettingsPage: View {
     let paired: Bool
     let signedIn: Bool
     let canSignIn: Bool
+    var canOpenMemo = true
     let brain: Brain
     let use: (Brain) -> Void
     let go: (SettingsStep) -> Void
@@ -52,10 +53,14 @@ struct SettingsPage: View {
                     FlightRow(title: "Your AI", icon: "sparkle") { RowArrow(value: "\(brain.title)") }
                 }
                 .buttonStyle(RowButton()).accessibilityIdentifier("settings.brain")
+                NavigationLink { NiuMemoPage(available: canOpenMemo) } label: {
+                    FlightRow(title: "NiuMemo", icon: "books.vertical") { RowArrow(value: "Beta") }
+                }
+                .buttonStyle(RowButton()).disabled(!canOpenMemo).accessibilityIdentifier("settings.memo")
                 KeyboardChoice()
                 Switch(title: "Speak replies", icon: "speaker.wave.2", on: $speaks).accessibilityIdentifier("flight.speak")
                 if speaks { Switch(title: "Listen while speaking", note: "Talk over it any time", icon: "ear", on: $listens) }
-                MandarinVoiceRow()
+                MandarinVoiceRow(canPreview: canOpenMemo)
             }
             .task(id: speaks) { if speaks { BetterVoice.shared.get() } }
             FlightSection(title: "Start from any app", footer: "Start a call without opening NiuDive first.") {
@@ -100,25 +105,120 @@ struct SettingsPage: View {
 
 /// The Mandarin voice pack. Shown whatever the phone's language.
 private struct MandarinVoiceRow: View {
+    let canPreview: Bool
     private var voice: BetterVoice { BetterVoice.shared }
     private var status: LocalizedStringKey {
         switch voice.mandarinState {
-        case .none: "中文语音包 · Not downloaded"
-        case .loading(let part): "中文语音包 · Downloading \(Int(part * 100))%"
-        case .ready: "中文语音包 · Ready"
-        case .failed: "Download failed"
+        case .none: "Not downloaded"
+        case .loading(let part): "Downloading… \(Int(part * 100))%"
+        case .ready: voice.mandarinPrepared ? "Ready" : "Installed"
+        case .failed: "Unavailable"
         }
     }
-    private var offered: Bool { voice.mandarinState == .none || voice.mandarinState == .failed }
+    private var note: LocalizedStringKey {
+        guard voice.mandarinState == .ready else { return "Reads Chinese replies" }
+        switch voice.lastMandarinRoute {
+        case .pack: return "Read the last Chinese reply"
+        case .system: return "The iPhone’s own voice read the last Chinese reply"
+        case nil: return "Reads Chinese replies and memories"
+        }
+    }
     var body: some View {
-        FlightRow(title: "Mandarin voice", note: status, icon: "character.bubble") {
-            if offered {
-                Button(voice.mandarinState == .failed ? LocalizedStringKey("Try again") : "Download") { voice.downloadMandarin() }
-                    .buttonStyle(.borderless).font(.body.weight(.semibold)).foregroundStyle(FlightPalette.blue).frame(minHeight: 44)
-                    .accessibilityIdentifier("flight.mandarin.download")
+        NavigationLink {
+            MandarinVoicePage(canPreview: canPreview)
+        } label: {
+            FlightRow(title: "Mandarin voice", note: note, icon: "character.bubble") {
+                RowArrow(value: status)
+                    .accessibilityIdentifier("flight.mandarin.status")
             }
         }
-        .monospacedDigit()
+        .buttonStyle(RowButton())
+        .accessibilityIdentifier("flight.mandarin")
+    }
+}
+
+private struct MandarinVoicePage: View {
+    let canPreview: Bool
+    @Environment(\.scenePhase) private var scene
+    @State private var player = MandarinPlayback()
+    @State private var pending: Task<Void, Never>?
+    @State private var playing: MandarinTimbre?
+    @State private var problem: LocalizedStringKey?
+    private var voice: BetterVoice { BetterVoice.shared }
+
+    var body: some View {
+        ChoicePage(title: "Mandarin voice") {
+            FlightSection(footer: "Your chosen voice automatically reads Chinese replies and memories on this iPhone.") {
+                switch voice.mandarinState {
+                case .none, .failed:
+                    Button { voice.downloadMandarin() } label: {
+                        FlightRow(title: voice.mandarinState == .failed ? "Retry voice pack" : "Download voice pack",
+                                  icon: "arrow.down.circle") { RowArrow() }
+                    }
+                    .buttonStyle(RowButton())
+                    .accessibilityIdentifier("flight.mandarin.download")
+                case .loading(let part):
+                    FlightRow(title: "Downloading voice pack", icon: "arrow.down.circle") {
+                        Text("\(Int(part * 100))%").monospacedDigit()
+                    }
+                case .ready:
+                    FlightRow(title: voice.mandarinPrepared ? "Voice pack ready" : "Voice pack installed", icon: "waveform") {
+                        Image(systemName: "checkmark.circle.fill").foregroundStyle(FlightPalette.good).accessibilityHidden(true)
+                    }
+                }
+            }
+            FlightSection(title: "Voice", footer: canPreview ? nil : "Finish the call to preview a voice.") {
+                ForEach(MandarinTimbre.allCases, id: \.self) { timbre in
+                    HStack(spacing: 8) {
+                        Pick(title: LocalizedStringKey(timbre.title), chosen: voice.mandarinTimbre == timbre) { voice.selectMandarin(timbre) }
+                            .accessibilityIdentifier("flight.mandarin.select.\(timbre.rawValue)")
+                        Button {
+                            if playing == timbre { stop() } else { preview(timbre) }
+                        } label: {
+                            Image(systemName: playing == timbre ? "stop.circle" : "play.circle")
+                                .font(.title2).foregroundStyle(FlightPalette.blue).frame(width: 44, height: 48, alignment: .trailing)
+                        }
+                        .buttonStyle(.borderless)
+                        .disabled(!canPreview || voice.mandarinState != .ready)
+                        .accessibilityLabel(playing == timbre ? "Stop preview" : "Preview \(timbre.title) voice")
+                        .accessibilityIdentifier("flight.mandarin.preview.\(timbre.rawValue)")
+                    }
+                }
+            }
+            if let problem {
+                Text(problem).font(.subheadline).foregroundStyle(FlightPalette.stop)
+            } else if case .system(let cause) = voice.lastMandarinRoute {
+                FlightSection(footer: LocalizedStringKey(cause.description)) {
+                    FlightRow(title: "Last Chinese reply used iPhone speech", icon: "speaker.wave.2")
+                }
+            }
+        }
+        .onDisappear(perform: stop)
+        .onChange(of: scene) { _, phase in if phase != .active { stop() } }
+        .onChange(of: canPreview) { _, allowed in if !allowed { stop() } }
+    }
+
+    private func preview(_ timbre: MandarinTimbre) {
+        guard canPreview, voice.mandarinState == .ready else { return }
+        stop()
+        MemoSpeech.stop()
+        problem = nil
+        playing = timbre
+        pending = Task {
+            let sounds = await voice.sounds(for: "你好，我是你的普通话语音。", language: "zh", timbre: timbre)
+            guard !Task.isCancelled, playing == timbre else { return }
+            pending = nil
+            if let sounds, player.play(sounds, ended: { playing = nil }) { return }
+            playing = nil
+            problem = sounds == nil ? "The voice pack couldn’t generate the preview." : "iPhone couldn’t play the preview."
+        }
+    }
+
+    private func stop() {
+        pending?.cancel()
+        pending = nil
+        player.stop()
+        playing = nil
     }
 }
 

@@ -80,6 +80,18 @@ struct CustomEndpoint {
         own.tuning.json = "{\"top_p\":"
         precondition(own.options(for: own.hands)["top_p"] == nil && own.changes == 1)
         precondition(try! JSONDecoder().decode(RouterSetup.self, from: JSONEncoder().encode(own)) == own)
+        // An endpoint that isn't OpenRouter gets OpenAI's own fields only.
+        var relay = RouterSetup(hands: .named("gpt-6.1-sol"))
+        precondition(relay.hands.pixels && relay.hands.chains == true && RouterModel.named("claude-opus-5-6").pixels && !RouterModel.named("deepseek-chat").pixels)
+        precondition(Set(relay.options(for: relay.hands, outside: true).keys) == ["model", "stream", "tool_choice"])
+        for id in ["openai/gpt-6.1-sol", "o4-mini"] { precondition(relay.options(for: .named(id), outside: true)["max_tokens"] == nil, id) }
+        relay.tuning.thinking = .low
+        relay.tuning.json = #"{"service_tier": "priority"}"#
+        let plain = relay.options(for: relay.hands, outside: true)
+        precondition(plain["reasoning_effort"] as? String == "low" && plain["reasoning"] == nil && plain["service_tier"] as? String == "priority")
+        let kimi = RouterSetup(hands: .named("kimi-k3")).options(for: .named("kimi-k3"), outside: true)
+        precondition(kimi["max_tokens"] as? Int == 1200 && kimi["temperature"] as? Double == 0 || kimi["temperature"] as? Int == 0)
+        precondition(kimi["provider"] == nil && kimi["usage"] == nil)
         // A name can carry how it runs, and an unlisted one still says who made it.
         precondition(RouterCatalog.find("openai/x:nitro", in: list)?.id == "openai/x:nitro" && RouterCatalog.find("openai/y", in: list) == nil)
         precondition(RouterModel.named("acme/seer").maker == "Acme")

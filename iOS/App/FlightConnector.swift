@@ -57,14 +57,24 @@ import Foundation
             finding.cellularOnly=attempt.opening.wrongDoor && path.kind == .cellular
             throw fault()
         }
+        if attempt.opening.wrongDoor,path.kind != .cellular {
+            host.say("Looking for iPhone controls…")
+            attempt=try await again(pairing,after:850)
+        } else if path.kind == .cellular, host.leaveCellular != nil,
+                  [.refused, .unreachable].contains(attempt.opening), attempt.milliseconds < 250 {
+            // The route and Wi-Fi sometimes settle just after the first dial.
+            // Recheck known ports once after the normal foreground guard.
+            // Never hold up a working link, repeat a slow timeout or retry an
+            // identity / trust failure just to avoid a network prompt.
+            path.mark("cellular-recheck")
+            try await host.waitActive(6)
+            attempt=try await doors(pairing)
+        }
         if attempt.opening.wrongDoor,path.kind == .cellular {
             guard let leave=host.leaveCellular else {finding.cellularOnly=true;throw fault()}
             try await leave()
             attempt=try await again(pairing,after:850)
             if attempt.opening.wrongDoor {attempt=try await again(pairing,after:1000)}
-        } else if attempt.opening.wrongDoor {
-            host.say("Looking for iPhone controls…")
-            attempt=try await again(pairing,after:850)
         }
         if attempt.opening.wrongDoor {
             guard path.kind != .cellular else {finding.cellularOnly=true;throw fault()}

@@ -158,6 +158,68 @@ import zlib
             precondition(point.receipts["tap"]?["status"] as? String==(allowed ? "succeeded":"failed"))
             precondition(hits==(allowed ? 1:0))
         }
+        // Stopped by the owner: nothing arrives, not even Home, until they ask for something.
+        for (label,open) in [("tap",click),("home",["type":"computer.home"])] {
+            let held=TestSession()
+            held.frame=fixture
+            held.present()
+            held.perform={try await held.deliver($0,id:held.ticket)}
+            held.latch.stop()
+            try await held.message(["type":"computer.commands","updates":[command(label,open)]])
+            precondition(held.driver!.attempts==0 && held.receipts[label]?["status"] as? String=="failed",label)
+            held.latch.release()
+            held.present()
+            try await held.message(["type":"computer.commands","updates":[command("again",click)]])
+            precondition(held.driver!.attempts==1)
+        }
+        // Half a sentence holds a step. It goes on if that was no stop, and is dropped if it was.
+        for stops in [false,true] {
+            let half=TestSession()
+            half.frame=fixture
+            half.latch.overhear("取消")
+            Task {try? await Task.sleep(for:.milliseconds(120));half.latch.decide(stops ? "取消":"取消明天的闹钟")}
+            let done=try await half.deliver(.tap(0.5,0.5),id:half.ticket)
+            precondition(done != stops && half.driver!.attempts==(stops ? 0:1))
+        }
+        // The microphone is off while a private answer is read out. A step waits for it.
+        let deaf=TestSession()
+        deaf.frame=fixture
+        deaf.deaf=true
+        Task {try? await Task.sleep(for:.milliseconds(150));precondition(deaf.driver!.attempts==0);deaf.deaf=false}
+        let after=try await deaf.deliver(.tap(0.5,0.5),id:deaf.ticket)
+        precondition(after && deaf.driver!.attempts==1)
+        // Whoever plans it, a tap that pays waits for the owner, and one yes is one tap.
+        for name in ["skydive","router"] {
+            let shop=TestSession()
+            shop.frame=fixture
+            shop.words=[.init(text:"提交订单",box:CGRect(x:0.4,y:0.17,width:0.2,height:0.02)),.init(text:"返回",box:CGRect(x:0.1,y:0.5,width:0.1,height:0.02))]
+            shop.present()
+            shop.perform={try await shop.deliver($0,id:shop.ticket)}
+            func tap(_ id:String) async throws ->Bool {
+                shop.present()
+                if name=="router" {return try await shop.deliver(.tap(0.5,0.18),id:shop.ticket)}
+                try await shop.message(["type":"computer.commands","updates":[command(id,click)]])
+                return shop.receipts[id]?["status"] as? String=="succeeded"
+            }
+            let first=try await tap("a"),second=try await tap("b")
+            for _ in 0..<100 where shop.questions.isEmpty {try await Task.sleep(for:.milliseconds(5))}
+            precondition(!first && !second && shop.driver!.attempts==0 && shop.questions.count==1,"\(name) \(first) \(second) \(shop.driver!.attempts) \(shop.questions.count) \(shop.counters)")
+            shop.gate.answer(shop.questions[0].id,true)
+            let allowed=try await tap("c"),again=try await tap("d")
+            for _ in 0..<100 where shop.questions.count<2 {try await Task.sleep(for:.milliseconds(5))}
+            precondition(allowed && !again && shop.driver!.attempts==1 && shop.questions.count==2,name)
+            shop.gate.answer(shop.questions[1].id,false)
+            let refused=try await tap("e")
+            let elsewhere=try await shop.deliver(.tap(0.15,0.51),id:shop.ticket)
+            precondition(!refused && elsewhere && shop.driver!.attempts==2 && shop.questions.count==2,name)
+            // A drag that goes nowhere is a tap, and Return sends a form.
+            for sly in [Gesture.drag(0.5,0.18,0.501,0.18,0.2),.enter,.text("hi\n")] {
+                shop.gate.withdraw();shop.gate.hear("next")
+                shop.words.append(.init(text:"合计 ¥88",box:CGRect(x:0.4,y:0.7,width:0.2,height:0.02)));shop.pages.close()
+                let passed=try await shop.deliver(sly,id:shop.ticket)
+                precondition(!passed && shop.gate.waiting && shop.driver!.attempts==2,"\(sly)")
+            }
+        }
         // A long press is one finger that stays down, sent once.
         let press=TestSession()
         press.frame=fixture
@@ -506,6 +568,13 @@ final class TestDriver {
     var session:TestSession? {self}
     var capture:TestSession? {self}
     var driver:TestDriver?=TestDriver()
+    let latch=StopLatch()
+    var deaf=false
+    let gate=SpendGate()
+    lazy var pages=SpendReader { [weak self] _ in self?.words ?? [] }
+    nonisolated(unsafe) var words=[SpendWords.Line]()
+    var questions=[OwnerAsk]()
+    func put(_ request:OwnerAsk,_ id:UUID)async->Bool {questions.append(request);return true}
     var channel:Sink?=Sink()
     let ticket=UUID()
     var pid:Int32=42, revision:UInt64=1

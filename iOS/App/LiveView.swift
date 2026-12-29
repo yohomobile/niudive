@@ -26,7 +26,7 @@ struct LiveView: View {
     @State private var micDenied = AVAudioApplication.shared.recordPermission == .denied
 
     private enum Panel: Identifiable {
-        case settings, help, options, router, mind
+        case settings, help, options, router, mind, memo
         var id: Self { self }
     }
 
@@ -56,7 +56,7 @@ struct LiveView: View {
     }
     /// What Skydive said last, while the call is open.
     private var said: String? {
-        guard live, model.ask == nil, let text = model.lastAnswer, !text.isEmpty else { return nil }
+        guard live, model.ask == nil, let text = model.localAnswer ?? model.lastAnswer, !text.isEmpty else { return nil }
         return text
     }
     private func send() {
@@ -84,6 +84,7 @@ struct LiveView: View {
                 if step == .offer { completedSetup = false }
             }
             .onChange(of: scene) { _, phase in
+                model.memoSceneChanged(phase)
                 if phase == .active { micDenied = AVAudioApplication.shared.recordPermission == .denied }
                 // Loading takes up to 18 seconds, so it begins before the call does.
                 if model.brain == .phone, idle {
@@ -107,6 +108,7 @@ struct LiveView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 header.padding(.leading, 20).padding(.trailing, 16).padding(.top, 2)
+                if live, !model.memoryStatus.isEmpty { callMemo.padding(.horizontal, 20).padding(.top, 6) }
                 if guided {
                     FlightGuide(
                         model: model, device: setup, approval: $approval, inset: inset,
@@ -158,7 +160,7 @@ struct LiveView: View {
                 case .settings:
                     SettingsPage(
                         paired: setup.paired, signedIn: model.signedIn, canSignIn: setup.paired && (model.readyForLogin || model.brain.own),
-                        brain: model.brain, use: model.use,
+                        canOpenMemo: model.phase == .idle, brain: model.brain, use: model.use,
                         go: { step in
                             afterSheet = step
                             sheet = nil
@@ -171,6 +173,12 @@ struct LiveView: View {
                         sheet = nil
                     }, connect: connectRouter, paste: pasteKey, close: { sheet = nil })
                 case .router: RouterPage(connect: connectRouter, paste: pasteKey, close: { sheet = nil })
+                case .memo:
+                    NavigationStack {
+                        NiuMemoPage(available: idle, close: { sheet = nil })
+                    }
+                    .foregroundStyle(FlightPalette.ink).tint(FlightPalette.ink)
+                    .presentationDragIndicator(.visible)
                 }
             }
         }
@@ -242,6 +250,7 @@ struct LiveView: View {
                 HStack(spacing: 0) {
                     ShareLink(item: Maker.site) { Image(systemName: "square.and.arrow.up") }
                         .buttonStyle(FlightToolButton()).accessibilityLabel("Share NiuDive").accessibilityIdentifier("flight.share")
+                    library
                     tool("Help", "questionmark.circle", id: "flight.help") { sheet = .help }
                     tool("Settings", "gearshape", id: "flight.settings") { sheet = .settings }
                     if canSkip {
@@ -264,6 +273,24 @@ struct LiveView: View {
     private func tool(_ name: LocalizedStringKey, _ icon: String, id: String, perform: @escaping () -> Void) -> some View {
         Button(action: perform) { Image(systemName: icon) }
             .buttonStyle(FlightToolButton()).accessibilityLabel(name).accessibilityIdentifier(id)
+    }
+
+    // Only a generic status belongs on a shared screen.
+    private var callMemo: some View {
+        Label(model.memoryStatus, systemImage: "books.vertical")
+            .font(.subheadline).foregroundStyle(FlightPalette.detail)
+            .accessibilityIdentifier("flight.memo.status")
+    }
+
+    /// A gold dot while a draft from a call waits for its owner.
+    private var library: some View {
+        tool(model.hasMemoDraft ? "Review draft" : "Library", "books.vertical", id: "flight.memo") { sheet = .memo }
+            .accessibilityHint("Manage memories and call access.")
+            .overlay(alignment: .topTrailing) {
+                if model.hasMemoDraft {
+                    Circle().fill(FlightPalette.gold).frame(width: 9, height: 9).padding(.top, 8).padding(.trailing, 7).accessibilityHidden(true)
+                }
+            }
     }
 
     /// The panel covers the lower part of the screen, so its steps go on top.
@@ -345,6 +372,9 @@ struct LiveView: View {
     private var headline: String {
         if setup.pairing || setup.busy { return setup.title }
         if model.signingIn { return "Finish signing in" }
+        if model.phase == .waking, !model.todo.isEmpty {
+            return model.todoNow == model.todo.count - 1 ? "Go back online" : "Connect iPhone controls"
+        }
         switch model.phase {
         case .idle:
             if interrupted, let fault = model.fault { return fault.title }
@@ -423,7 +453,7 @@ struct LiveView: View {
     private var answering: some View {
         let empty = draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         return HStack(alignment: .bottom, spacing: 4) {
-            TextField("Reply to \(model.brain.name)", text: $draft, axis: .vertical).lineLimit(1...4)
+            TextField(model.nativeConversation ? "Ask NiuDive" : "Reply to \(model.brain.name)", text: $draft, axis: .vertical).lineLimit(1...4)
                 .focused($writing).submitLabel(.send)
                 .onChange(of: draft) { _, text in
                     if text.hasSuffix("\n") { send() }
@@ -500,9 +530,9 @@ struct LiveView: View {
     /// Who gets the screen and the voice.
     private var who: String {
         switch model.brain {
-        case .skydive: "OpenAI sees your screen and hears you during a call."
-        case .mix: "\(RouterSetup.saved.hands.maker) gets your screen and ElevenLabs your voice during a call."
-        case .phone: "Your screen and voice stay on this iPhone."
+        case .skydive: "OpenAI sees your screen. With call memory on, iPhone transcribes speech, NiuMemo gets searches and Skydive gets regular commands as text. Otherwise OpenAI hears your voice."
+        case .mix: "\(RouterSetup.saved.hands.maker) gets your screen. Call memory uses iPhone transcription and sends searches to NiuMemo. Standard OpenRouter calls use ElevenLabs for speech."
+        case .phone: "Your screen and voice stay on this iPhone. If you enable call memory, NiuMemo receives relevant text searches."
         }
     }
     /// Only while the voice for spoken replies is on its way.

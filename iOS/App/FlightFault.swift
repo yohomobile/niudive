@@ -91,10 +91,10 @@ extension FlightFault {
 
     // MARK: 30–39 Opening controls
     static let cellular = Self(code: 30, title: "Start once without cellular",
-        message: "iOS won’t open its controls while cellular is the only network.",
-        steps: ["Join Wi-Fi, or turn on **Airplane Mode** in Control Center.",
-                "Tap **Try again** and wait for NiuDive to connect.",
-                "Turn cellular back on when asked. The call keeps working."])
+        message: "iOS couldn’t open its controls on cellular alone.",
+        steps: ["Join **Wi-Fi** if you can.",
+                "Tap **Try again** while online. Only change **Airplane Mode** if NiuDive asks.",
+                "Turn **Airplane Mode** off when asked or if you cancel."])
     static let notFound = Self(code: 31, title: "Restart to bring back controls",
         message: "iOS isn’t running the service that lets NiuDive tap and type. A restart usually fixes that.",
         steps: ["Restart your iPhone and unlock it.",

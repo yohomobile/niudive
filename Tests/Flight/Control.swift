@@ -23,8 +23,9 @@ import Foundation
         defaults.set(true,forKey: ControlVPN.key)
         precondition(ControlVPN.maySwitch(in: defaults))
         precondition(requests.take() == nil)
+        precondition(DiveShortcuts.appShortcuts.count == 1)
         precondition(DiveControlIntent.supportedModes == .background)
-        precondition(DiveControlIntent.allowedExecutionTargets == .main)
+        if #available(macOS 27.0, *) { precondition(DiveControlIntent.allowedExecutionTargets == .main) }
         _ = try await DiveControlIntent(.start).perform()
         _ = try await DiveControlIntent(.stop).perform()
         _ = try await DiveControlIntent(.stop).perform()

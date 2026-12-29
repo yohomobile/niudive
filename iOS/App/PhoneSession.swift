@@ -92,6 +92,18 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
 @MainActor final class PhoneSession {
     private static let ssl:Void={ RTCInitializeSSL() }()
     let input = SoloAudio()
+    let localVoice: SkydiveVoice?
+    init(callMemory: MemoConversation? = nil, latch: StopLatch = StopLatch()) {
+        localVoice = callMemory.map { library in
+            SkydiveVoice(memory: library, latch: latch) {
+                let language = UserDefaults.standard.string(forKey: "NiuMemoSpeechLanguage") ?? ""
+                return PhoneEars(speechLocale: language.isEmpty ? .current : Locale(identifier: language))
+            }
+        }
+    }
+    var voice: any VoiceInput { memoInput }
+    private lazy var memoInput = MemoSkydiveInput(remote: input, local: localVoice?.input,
+        enable: { [input] in input.enabled = $0 }, stop: { [input] in input.stop() })
     private var peer:RTCPeerConnection?
     private var factory:RTCPeerConnectionFactory?
     private var channel:RTCDataChannel?
@@ -169,7 +181,13 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
     var onFrame:(()->Void)?
     var perform:((Gesture) async throws -> Bool)?
     var valid:(()->Bool)?
-    var alive:Bool { active && channel?.readyState == .open && valid?() == true }
+    var alive:Bool { voiceConnected && valid?() == true }
+    var voiceConnected: Bool { active && channel?.readyState == .open }
+    /// Local transcription can run with the app open. Screen sharing and
+    /// device commands still require the background validity check.
+    var awaitingReply: Bool { line.waiting && asked == nil }
+    var acceptsLocalSpeech: Bool { voiceConnected && asked == nil && !checking }
+    var acceptsVoice: Bool { acceptsLocalSpeech && valid?() == true }
     private struct Offer {
         let peer: RTCPeerConnection
         let source: RTCVideoSource
@@ -261,7 +279,8 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
         later?.cancel()
         later=nil
         outbox.removeAll()
-        input.stop()
+        localVoice?.close()
+        memoInput.stop()
         pump?.cancel()
         pump=nil
         pulse?.cancel()
@@ -286,6 +305,7 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
 
     func resume(after previous:any PhoneCall) {
         guard let previous=previous as? PhoneSession else {return}
+        if previous.memoInput.suppressing { memoInput.drainAfterRejoin() }
         memory=previous.memory
         held=previous.held
         guard previous.busyAt==0,previous.trouble != nil else {return}
@@ -318,6 +338,14 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
     }
 
     func connect(account:GlideAccount, capture:PhoneCapture, earlier:String?=nil) async throws {
+        if let localVoice {
+            do {
+                try await localVoice.prepare()
+            } catch {
+                if Task.isCancelled { throw CancellationError() }
+                throw FlightFault.session("On-device speech didn’t start. Check your speech language in Library or turn off call memory.")
+            }
+        }
         let local:Offer
         if let preparing {
             local=try await preparing.value
@@ -451,7 +479,8 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
     func arm() {
         guard alive else {return}
         mic?.isEnabled=true
-        input.enabled=true
+        memoInput.arm()
+        localVoice?.start()
     }
 
     /// Something its owner wrote. Skydive reads it like speech.

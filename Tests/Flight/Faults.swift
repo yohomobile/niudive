@@ -250,6 +250,14 @@ import Foundation
 
         t=await connect(kind:.cellular){_,_ in (.dial,.refused)}
         check(t.fault?.code==30 && t.opens==[49152],"cellular without a way to ask")
+        t=await connect(kind:.cellular,leave:{_ in preconditionFailure("No toggle for a working link")}){_,_ in (.done,.none)}
+        check(t.fault==nil && t.opens.count==1 && !t.path.stages.contains("cellular-recheck"),"no delay on a working first attempt")
+        t=await connect(kind:.cellular,leave:{_ in preconditionFailure("Do not prompt for transient refusal")}){_,n in n==1 ? (.dial,.refused):(.done,.none)}
+        check(t.fault==nil && t.opens.count==2 && t.path.stages.contains("cellular-recheck"),"transient cellular refusal settles without a toggle")
+        t=await connect(kind:.cellular,leave:{_ in preconditionFailure("Do not prompt after trust failure")}){_,n in n==1 ? (.dial,.refused):(.verify,.rejected)}
+        check(t.fault == .pairingRejected && t.opens.count==2,"trust failures remain terminal")
+        t=await connect(kind:.cellular,leave:{$0.kind = .wifi}){_,n in n<3 ? (.dial,.refused):(.done,.none)}
+        check(t.fault==nil && t.path.kind == .wifi && t.opens.count==3,"joining Wi-Fi resumes the same attempt")
         t=await connect(kind:.cellular,leave:{$0.kind = .offline}){_,n in n<3 ? (.dial,.refused):(.done,.none)}
         check(t.fault==nil && t.opens.count==3,"works once cellular is off")
         t=await connect(kind:.cellular,leave:{_ in}){_,_ in (.dial,.refused)}

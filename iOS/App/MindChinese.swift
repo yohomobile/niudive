@@ -56,13 +56,8 @@ enum MindChinese {
 
     /// Whole sentences that stop what is going on. "点击取消" is a request, "取消" alone stops.
     static func stops(_ words: String) -> Bool {
-        guard isChinese(words) else { return false }
-        let parts = fold(words).split { "，,。.!！?？;；、 ".contains($0) }.map { String($0).replacingOccurrences(of: "(?:吧|啊|呀|嘛|哦)+$", with: "", options: .regularExpression) }.filter { !$0.isEmpty }
-        // "点击蓝牙，不对，停" is taken back.
-        guard let last = parts.last else { return false }
-        return halts.contains(last)
+        isChinese(words) && StopWords.stops(words)
     }
-    private static let halts: Set<String> = ["停", "停下", "停止", "停下来", "停一下", "停停", "快停", "别点了", "别弄了", "别做了", "别动", "不要了", "算了", "不用了", "取消", "住手", "不要点了", "先别弄了"]
 
     /// Said while it is at work: a request, a question or a correction, not
     /// talk in the room. In a call every sentence used to end what was going on.

@@ -23,9 +23,10 @@ struct RouterModel: Codable, Identifiable, Hashable, Sendable {
     static func named(_ id: String) -> Self {
         let parts = id.split(separator: "/", maxSplits: 1).map(String.init)
         return Self(id: id, name: parts.last ?? id, maker: parts.count > 1 ? parts[0].capitalized : "OpenRouter",
-                    pixels: counted(id), chains: id.hasPrefix("openai/") ? true : nil)
+                    pixels: counted(id), chains: ["openai/", "gpt-"].contains { id.hasPrefix($0) } ? true : nil)
     }
-    static func counted(_ id: String) -> Bool { ["anthropic/", "openai/"].contains { id.hasPrefix($0) } }
+    /// A relay leaves out who made it.
+    static func counted(_ id: String) -> Bool { ["anthropic/", "openai/", "claude-", "gpt-"].contains { id.hasPrefix($0) } }
 }
 
 /// The owner's own request settings, on top of whichever model is chosen.
@@ -82,12 +83,19 @@ struct RouterSetup: Codable, Equatable, Sendable {
     /// How many of the settings under Advanced its owner has changed.
     var changes: Int { tuning.changes + (eager ? 0 : 1) + (instant ? 0 : 1) }
 
-    /// Everything in a request but its words, picture and tools.
-    func options(for hands: RouterModel) -> [String: Any] {
-        var body: [String: Any] = [
-            "model": hands.id, "stream": true, "temperature": tuning.temperature ?? 0, "max_tokens": 1200, "tool_choice": "auto",
-            "provider": ["sort": "latency", "data_collection": "deny"], "usage": ["include": true],
-        ]
+    /// Everything in a request but its words, picture and tools. `outside` is an
+    /// endpoint that isn't OpenRouter: it gets OpenAI's own fields and no others.
+    func options(for hands: RouterModel, outside: Bool = false) -> [String: Any] {
+        var body: [String: Any] = ["model": hands.id, "stream": true, "tool_choice": "auto"]
+        if outside {
+            // GPT's newer models refuse a temperature and call the limit something else.
+            let gpt = hands.id.range(of: #"(?:^|/)(?:gpt-|o\d)"#, options: .regularExpression) != nil
+            if let own = tuning.temperature { body["temperature"] = own } else if !gpt { body["temperature"] = 0 }
+            if !gpt { body["max_tokens"] = 1200 }
+        } else {
+            body.merge(["temperature": tuning.temperature ?? 0, "max_tokens": 1200,
+                        "provider": ["sort": "latency", "data_collection": "deny"], "usage": ["include": true]] as [String: Any]) { $1 }
+        }
         func add(_ json: String?) {
             for (key, value) in RouterTuning.object(json) ?? [:] where !["messages", "tools", "stream"].contains(key) {
                 // Naming a provider shouldn't lose the rest of our rules for them.
@@ -95,8 +103,11 @@ struct RouterSetup: Codable, Equatable, Sendable {
             }
         }
         add(hands.extra)
-        body["reasoning"] = RouterTuning.object(hands.reasoning)
-        if let thinking = tuning.thinking {
+        if outside {
+            // Other endpoints name it differently, and only GPT is sure to know it.
+            if let thinking = tuning.thinking { body["reasoning_effort"] = thinking == .off ? "none" : thinking.rawValue }
+        } else { body["reasoning"] = RouterTuning.object(hands.reasoning) }
+        if !outside, let thinking = tuning.thinking {
             body["reasoning"] = ["effort": thinking == .off ? "none" : thinking.rawValue]
             // Thoughts count toward the length of an answer.
             if [.medium, .high].contains(thinking) { body["max_tokens"] = 8000 }

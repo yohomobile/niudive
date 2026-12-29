@@ -30,7 +30,8 @@ final class PhoneEars: CallEars, @unchecked Sendable {
         case nil: PhoneMove.instant(words).map { !$0.contains { if case .open = $0 { true } else if case .page = $0 { true } else { $0.types } } } ?? false
         }
     }
-    private let english = Locale.current.language.languageCode == .english
+    private let english: Bool
+    private let speechLocale: Locale
     private let lock = NSLock()
     private var analyzer: SpeechAnalyzer?
     private var format: AVAudioFormat?, converter: AVAudioConverter?
@@ -43,18 +44,22 @@ final class PhoneEars: CallEars, @unchecked Sendable {
     private var textAt = 0.0, loudAt = 0.0, floor = 300.0
     private static var now: Double { ProcessInfo.processInfo.systemUptime }
 
-    init() { (words, report) = AsyncThrowingStream.makeStream() }
-
-    static func locale() async -> Locale {
-        await SpeechTranscriber.supportedLocale(equivalentTo: .current) ?? Locale(identifier: "en-US")
+    init(speechLocale: Locale = .current) {
+        self.speechLocale = speechLocale
+        english = speechLocale.language.languageCode == .english
+        (words, report) = AsyncThrowingStream.makeStream()
     }
-    private static func transcriber() async -> SpeechTranscriber {
-        SpeechTranscriber(locale: await locale(), transcriptionOptions: [], reportingOptions: [.volatileResults, .fastResults], attributeOptions: [])
+
+    static func locale(_ preferred: Locale = .current) async -> Locale {
+        await SpeechTranscriber.supportedLocale(equivalentTo: preferred) ?? Locale(identifier: "en-US")
+    }
+    private static func transcriber(_ preferred: Locale) async -> SpeechTranscriber {
+        SpeechTranscriber(locale: await locale(preferred), transcriptionOptions: [], reportingOptions: [.volatileResults, .fastResults], attributeOptions: [])
     }
     /// Downloads Apple's speech files for this language, if they aren't here yet.
-    static func install() async throws {
+    static func install(_ preferred: Locale = .current) async throws {
         guard SpeechTranscriber.isAvailable else { throw FlightFault.session("This iPhone can’t turn speech into text by itself.") }
-        if let request = try await AssetInventory.assetInstallationRequest(supporting: [await transcriber()]) { try await request.downloadAndInstall() }
+        if let request = try await AssetInventory.assetInstallationRequest(supporting: [await transcriber(preferred)]) { try await request.downloadAndInstall() }
     }
 
     /// iOS allows few of these at a time, so a new one waits for the last to be gone.
@@ -63,8 +68,10 @@ final class PhoneEars: CallEars, @unchecked Sendable {
 
     func open() async throws {
         await Self.turn.withLock { Self.leaving }?.value
-        try await Self.install()
-        let transcriber = await Self.transcriber()
+        try Task.checkCancellation()
+        try await Self.install(speechLocale)
+        try Task.checkCancellation()
+        let transcriber = await Self.transcriber(speechLocale)
         guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]),
               let own = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 16_000, channels: 1, interleaved: true) else {
             throw FlightFault.session("This iPhone can’t turn speech into text by itself.")
@@ -74,7 +81,9 @@ final class PhoneEars: CallEars, @unchecked Sendable {
         let converter = format == own ? nil : AVAudioConverter(from: own, to: format)
         lock.withLock { self.analyzer = analyzer; self.format = format; self.converter = converter; self.sound = sound }
         try await analyzer.prepareToAnalyze(in: format)
+        try Task.checkCancellation()
         try await analyzer.start(inputSequence: stream)
+        try Task.checkCancellation()
         reader = Task { [weak self] in
             do {
                 for try await result in transcriber.results { self?.heard(String(result.text.characters), until: result.range.end.seconds, final: result.isFinal) }
@@ -89,7 +98,7 @@ final class PhoneEars: CallEars, @unchecked Sendable {
                 // Its last guess becomes certain, usually within a tenth of a second.
                 try? await analyzer.finalize(through: nil)
                 let limit = Self.now + 0.35
-                while !self.lock.withLock({ self.loose.isEmpty }), Self.now < limit { try? await Task.sleep(for: .milliseconds(15)) }
+                while !Task.isCancelled, !self.lock.withLock({ self.loose.isEmpty }), Self.now < limit { try? await Task.sleep(for: .milliseconds(15)) }
                 self.close(guess)
             }
         }
@@ -124,7 +133,11 @@ final class PhoneEars: CallEars, @unchecked Sendable {
             // "Open apple dot…" is still going on.
             let said = Self.join(settled, loose), more = english && OwnerWords.hangs(said) ? 1.1 : 0
             guard quiet >= Self.brief else { return still >= 1.4 + more }
-            let pause = english && more == 0 && Self.complete(said) ? Self.brief : Self.pause
+            // Only accelerate complete, low-risk Mandarin commands. Keep
+            // corrections, writes and payments on the conservative pause.
+            let short = !english && ["打开计算器", "打开设置", "返回首页", "回到主屏幕", "我的咖啡怎么点", "读一下我的记忆"].contains(
+                said.trimmingCharacters(in: .punctuationCharacters.union(.whitespacesAndNewlines)))
+            let pause = short || (english && more == 0 && Self.complete(said)) ? Self.brief : Self.pause
             return quiet >= pause + more && still >= 0.3 || still >= 1.4 + more
         }
     }
@@ -132,7 +145,6 @@ final class PhoneEars: CallEars, @unchecked Sendable {
         let said: String = lock.withLock {
             defer { settled = ""; loose = "" }
             let whole = Self.join(settled, loose), best = OwnerWords.sure(whole, guess: guess)
-            if OwnerWords.plain(whole) != OwnerWords.plain(guess) { MindLog.add("speech: first “\(guess)”, then “\(whole)”") }
             // Noise before a sentence turns into dots and commas.
             return String(best.drop { !$0.isLetter && !$0.isNumber })
         }
@@ -179,7 +191,10 @@ final class PhoneEars: CallEars, @unchecked Sendable {
         sound?.finish()
         report.finish()
         reader?.cancel()
-        guard let analyzer else { return }
+        if let analyzer { Self.retire(analyzer) }
+    }
+
+    private static func retire(_ analyzer: SpeechAnalyzer) {
         Self.turn.withLock {
             let before = Self.leaving
             Self.leaving = Task { await before?.value; await analyzer.cancelAndFinishNow() }

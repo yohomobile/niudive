@@ -10,7 +10,10 @@ import AVFAudio
     private let desk = NoticeDesk()
     private lazy var notices = SessionNotices.local(desk) { [weak self] words in self?.speak(words) }
     private lazy var voice = SpokenReply(microphone)
-    private func speak(_ words:String){if phase == .live {voice.say(words)}}
+    private func speak(_ words: String) {
+        guard phase == .live else { return }
+        voice.say(words, forceMute: (session as? PhoneSession)?.localVoice != nil)
+    }
     @Published private(set) var signedIn=false
     @Published private(set) var signingIn=false
     @Published private(set) var phase=SoloPhase.idle {
@@ -67,6 +70,16 @@ import AVFAudio
     private var tunnel:RecoveryTunnel?
     private var capture:PhoneCapture?
     private var session:(any PhoneCall)?
+    private var callMemo: MemoConversation?
+    /// While the owner has it stopped, `deliver` lets nothing through.
+    private let latch=StopLatch()
+    private let gate=SpendGate(),pages=SpendReader()
+    private var deaf:Bool {voice.deaf}
+    @Published private(set) var memoryStatus = ""
+    @Published private(set) var localAnswer: String?
+    var nativeConversation: Bool { (session as? PhoneSession)?.localVoice != nil }
+    private var phoneQuestionAt: Double?
+    var hasMemoDraft: Bool { NiuMemoClient.shared.pendingCallDraft != nil }
     private var auth:Task<Void,Never>?
     private var call:Task<Void,Never>?
     private var monitor:Task<Void,Never>?
@@ -110,7 +123,7 @@ import AVFAudio
     }
     private func dial()->any PhoneCall {
         switch brain {
-        case .skydive:return PhoneSession()
+        case .skydive:return PhoneSession(callMemory: callMemo, latch: latch)
         case .mix:return RouterCall(setup:.saved)
         case .phone:
             MindLog.began("\(FlightReport.heading(nil)) · \(FlightReport.device) · \(PhoneMind.shared.facts) · \(MindLog.vitals())")
@@ -136,14 +149,37 @@ import AVFAudio
     func foreground(){
         controls.publish()
         // The owner may be here to answer. The call goes on until they stop it.
-        if phase == .live {voice.begin(systemSpeech:capture?.systemSpeech ?? false)}
+        if phase == .live {
+            capture?.recoverPlayback()
+            voice.begin(systemSpeech:capture?.systemSpeech ?? false)
+        }
         guard phase == .idle,!signingIn else {return}
         account.restoreIfNeeded();signedIn=connected
         if let fault,fault.awaitsReturn,!(fault == .panelOpen && tries>2) {again(fault)}
     }
     /// The phone locked. iOS closes its controls and the screen with it.
     func locked(){
+        NiuMemoClient.shared.discardCallDraft()
         finish(phase == .live ? .session("Your iPhone locked, so the call ended. Start again when you’re ready."):nil,code:"locked")
+    }
+
+    // MARK: On-device memory turns
+
+    /// On return to NiuDive the same opted-in mic stays local. Screen,
+    /// gestures and the remote command channel keep their background gate.
+    func memoSceneChanged(_ scene: ScenePhase) {
+        localAnswer = nil
+        guard phase == .live, let rtc = session as? PhoneSession, let route = rtc.localVoice else { return }
+        route.pause()
+        if voice.readingMemory { voice.stop() }
+        guard rtc.voiceConnected else { return }
+        switch scene {
+        case .active:
+            if callMemo?.enabled == true && app.isProtectedDataAvailable { route.start(localOnly: true) }
+        case .background:
+            if rtc.alive { route.start() }
+        default: break
+        }
     }
 
     // MARK: Answering Skydive
@@ -153,19 +189,53 @@ import AVFAudio
         goBack()
     }
     private func choose(_ id:UUID,_ yes:Bool){
-        guard phase == .live,ask?.id==id else {return}
-        session?.answer(id,yes)
+        guard phase == .live,let question=ask,question.id==id else {return}
         askedAt=now
         voice.stop()
         ask=nil
         desk.withdraw()
+        guard gate.answer(id,yes) else {
+            session?.answer(id,yes)
+            return
+        }
+        // Skydive plans on its own, so it is told. `RouterCall` waits for this by itself.
+        guard !latch.stopped,let rtc=session as? PhoneSession else {return}
+        let zh=MemoVoiceIntent.chinese(question.text)
+        _=rtc.say(yes ? (zh ? "我同意。现在点“\(gate.button)”。":"Yes. Tap “\(gate.button)” now.")
+                      : (zh ? "我不同意。不要点“\(gate.button)”，停在这里。":"No. Don’t tap “\(gate.button)”. Stop here."))
     }
     @discardableResult func reply(_ words:String)->Bool {
-        guard phase == .live,session?.say(words)==true else {return false}
+        guard phase == .live else { return false }
+        if let route = (session as? PhoneSession)?.localVoice {
+            guard ask == nil || StopWords.stops(words) else { return false }
+            voice.stop()
+            return route.accept(words, typed: true)
+        }
+        // Without call memory the app hears nothing itself, so typed words are all it has.
+        if session is PhoneSession {
+            gate.hear(words)
+            if StopWords.stops(words) {halt(typed:words);return true}
+        }
+        guard session?.say(words)==true else {return false}
         askedAt=now
         voice.stop()
         goBack()
         return true
+    }
+    /// A typed stop when only Skydive hears the owner. What was planned is void,
+    /// and nothing moves while Skydive takes it in. It can't last, because the
+    /// owner's next spoken request wouldn't reach this app to end it.
+    private func halt(typed words:String){
+        let id=ticket
+        latch.stop();gate.stop()
+        (session as? PhoneSession)?.fence()
+        _=session?.say(words)
+        askedAt=now
+        voice.stop()
+        Task {
+            try? await Task.sleep(for:.seconds(4))
+            if ticket==id {latch.release()}
+        }
     }
     /// Back to where Skydive was working, once the owner has answered here.
     private func goBack(){
@@ -388,7 +458,7 @@ import AVFAudio
     private func comeOnline(_ id:UUID,path:FlightPath) async throws {
         path.mark("waiting-online")
         status=""
-        todo=["Turn off **Airplane Mode**, or join Wi-Fi. Without Wi-Fi, you’ll turn it on again in a moment."];todoNow=0
+        todo=["Join **Wi-Fi** or turn off **Airplane Mode**. NiuDive will continue automatically."];todoNow=0
         try await waitPath(id,path:path,online:true)
         todo=[]
         status="Starting the local connection…"
@@ -400,12 +470,14 @@ import AVFAudio
         path.mark("waiting-off")
         restoreData=true
         status=""
-        todo=["Open Control Center and turn on **Airplane Mode**.","Close Control Center and wait here.","Turn Airplane Mode **off** again."];todoNow=0
+        todo=["Join **Wi-Fi** to continue automatically. If you only have cellular, turn on **Airplane Mode** in Control Center.",
+              "Close Control Center and wait for the connection.",
+              "If you turned **Airplane Mode** on, turn it off when asked."];todoNow=0
         airplane = .on
         try await waitPath(id,path:path,online:false)
         airplane=nil
         restoreData=path.kind != .wifi
-        if restoreData {todoNow=1} else {todo=[]}
+        if restoreData {todoNow=1} else {todo=[];path.mark("wifi-joined")}
         status="Checking iPhone controls…"
         path.mark("retry-after-change")
     }
@@ -578,6 +650,7 @@ import AVFAudio
             // is that cellular isn't the network.
             let changed=online ? path.kind == .wifi || path.kind == .cellular :
                                   path.kind != .cellular && path.kind != .unknown
+            if !online {airplane = path.kind == .cellular ? .on : nil}
             if gate.sample(active:changed && app.applicationState == .active,at:now){return}
             try await Task.sleep(for:.milliseconds(120))
         }
@@ -607,6 +680,22 @@ import AVFAudio
         throw FlightFault.panelOpen
     }
     private func present(_ id:UUID,fromControl:Bool=false){
+        latch.release()
+        let memory = MemoConversation(client: .shared)
+        callMemo = memory.enabled ? memory : nil
+        callMemo?.prepare()
+        memoryStatus = memory.status.label
+        memory.onStatus = { [weak self] status in
+            guard let self, self.ticket == id else { return }
+            self.askedAt = self.now
+            self.memoryStatus = status.label
+            if self.brain == .skydive, self.app.applicationState == .background {
+                var stage = CallStage()
+                stage.begin("NiuMemo", at: Date())
+                stage.turn(status == .searching ? .thinking : .done, status.label, at: Date())
+                self.activity.show(stage)
+            }
+        }
         let service=dial(), sound=microphone
         sound.use(service.voice)
         let screen=PhoneCapture(pose:driver?.pose.flatMap{$0.folds ? $0:nil}){data in sound.push(data)}
@@ -630,7 +719,7 @@ import AVFAudio
                 }
                 self.prepareControlLink(id)
             }
-            if SpeechChoice.aloud,BetterVoice.shared.reads("en") {
+            if SpeechChoice.aloud, BetterVoice.shared.reads("en") || BetterVoice.shared.reads("zh") {
                 let prepared=screen.prepareControlPlayback { voice.begin(systemSpeech:false) }
                 link?.mark(prepared ? "voice-output-ready":"voice-output-unavailable")
             }
@@ -666,7 +755,7 @@ import AVFAudio
                         self.todo=[];self.status="Keep NiuDive open."
                         // Its steps take seconds. iOS only lets an open app show this,
                         // and a call works without it.
-                        if self.brain == .phone {
+                        if self.brain == .phone || (service as? PhoneSession)?.localVoice != nil {
                             do {try self.activity.begin {}} catch {self.link?.mark("island-off",note:String((error as NSError).code))}
                         }
                     }
@@ -701,11 +790,101 @@ import AVFAudio
         screen.present()
     }
     private func wire(_ service:any PhoneCall,_ id:UUID){
+        if let rtc = service as? PhoneSession, let route = rtc.localVoice {
+            route.permitted = { [weak self, weak rtc, weak route] in
+                guard let self, let rtc, let route, self.session === rtc,
+                      self.ask == nil, !self.voice.talking else { return false }
+                if route.localOnly {
+                    guard self.ticket == id, self.phase == .live, self.app.applicationState == .active,
+                          self.app.isProtectedDataAvailable, !self.recovery.paused,
+                          let capture = self.capture, self.now - capture.lastAudioAt < 2 else { return false }
+                    return self.callMemo?.enabled == true && rtc.acceptsLocalSpeech
+                }
+                return self.ready(id) && rtc.acceptsVoice
+            }
+            route.answeringPhone = { [weak self, weak rtc] in
+                guard let self, rtc?.awaitingReply == true, let at = self.phoneQuestionAt else { return false }
+                return self.now - at < 60
+            }
+            route.stopped = { [weak self, weak rtc] words in
+                guard let self, let rtc, self.session === rtc, self.ticket == id else { return }
+                self.askedAt = self.now
+                self.phoneQuestionAt = nil
+                if let ask = self.ask { self.choose(ask.id, false) }
+                self.gate.stop()
+                self.voice.stop()
+                // What was planned already is void. Skydive is told, so that it plans no more.
+                rtc.fence()
+                _ = rtc.say(MemoVoiceIntent.chinese(words) ? "停止操作，等我说继续。" : "Stop. Do nothing until I say continue.")
+                var stage = CallStage()
+                stage.begin("", at: Date())
+                stage.turn(.stopped, "", at: Date())
+                self.activity.show(stage)
+            }
+            route.said = { [weak self] words in self?.gate.hear(words) }
+            route.heard = { [weak self] in
+                guard let self else { return }
+                self.askedAt = self.now
+                self.phoneQuestionAt = nil
+                self.localAnswer = nil
+            }
+            route.onLocal = { [weak self] in
+                guard let self, self.ticket == id else { return }
+                self.lastAnswer = nil
+            }
+            route.typedCommand = { [weak self, weak rtc] words in
+                guard let self, let rtc, self.session === rtc, self.ticket == id,
+                      self.phase == .live, self.ask == nil, rtc.acceptsLocalSpeech,
+                      self.app.isProtectedDataAvailable, rtc.say(words) else { return false }
+                self.goBack()
+                return true
+            }
+            route.chat = { [weak self, weak route] text in
+                guard let self, route?.permitted() == true, !Task.isCancelled else { return }
+                self.lastAnswer = text
+                if SpeechChoice.aloud { await self.voice.sayMemory(text) }
+            }
+            route.forward = { [weak self, weak rtc] words in
+                guard let self, let rtc, self.session === rtc, self.ready(id), rtc.acceptsVoice,
+                      self.ask == nil, rtc.localVoice?.localOnly == false else { return false }
+                self.activity.show(CallStage())
+                return rtc.say(words)
+            }
+            route.speak = { [weak self, weak route] line in
+                guard let self, route?.permitted() == true, !Task.isCancelled else { return }
+                if route?.localOnly == true {
+                    // A local result is never used as a remote answer, notification or idle summary.
+                    self.localAnswer = line
+                }
+                await self.voice.sayMemory(line)
+            }
+            route.failed = { [weak self, weak rtc] in
+                guard let self, let rtc, self.session === rtc, self.ticket == id, self.phase == .live else { return }
+                self.finish(.session("Voice input stopped. Check the speech language in Library before calling again."), code: "voice-unavailable")
+            }
+        }
+        gate.onClosed={ [weak self] request in
+            guard let self,self.ask?.id==request.id else {return}
+            self.ask=nil
+            self.desk.withdraw()
+        }
+        if let router = service as? RouterCall {
+            router.spending = gate
+            router.memory = callMemo
+            _ = callMemo?.prefetch { _ in }
+            router.latch = latch
+            router.onMemorySpeech = { [weak self, weak router] line in
+                guard let self, let router, self.session === router, self.ready(id),
+                      self.ask == nil, !Task.isCancelled else { return }
+                await self.voice.sayMemory(line)
+            }
+        }
         service.valid={ [weak self] in self?.mediaReady(id)==true }
         service.clear={ [weak self] in self?.ready(id)==true }
         service.onAnswer={ [weak self] value in
             guard let self,self.ticket==id else {return}
             self.lastAnswer=value
+            self.phoneQuestionAt = self.now
             self.notices.answer(value)
         }
         service.onStep={ [weak self] event in
@@ -716,7 +895,11 @@ import AVFAudio
             case .review:self.notices.issue("Skydive skipped a step it isn’t allowed to take. Tell it what to do instead.")
             }
         }
-        service.onFrame={ [weak self] in if self?.ticket==id {self?.frames+=1} }
+        service.onFrame={ [weak self] in
+            guard let self,self.ticket==id else {return}
+            self.frames+=1
+            self.pages.saw(self.capture?.latestFrame)
+        }
         (service as? RouterCall)?.controls={ [weak self] in await self?.driver?.controls() }
         (service as? RouterCall)?.onStage={ [weak self] in if self?.ticket==id {self?.activity.show($0)} }
         service.onError={ [weak self,weak service] reason in
@@ -724,11 +907,10 @@ import AVFAudio
         }
         service.onHangup={ [weak self] in if self?.ticket==id {self?.finish(nil,code:"hangup")} }
         service.onAsk={ [weak self] request in
-            guard let self,self.ticket==id,self.phase == .live else {return false}
-            self.ask=request
-            self.speak("Is this OK? "+request.text)
-            if self.app.applicationState != .active,await !self.desk.show(request) {await self.comeForward()}
-            return self.ticket==id
+            guard let self else {return false}
+            // One question at a time. The one it replaces wasn't allowed.
+            if let own=self.gate.pending {self.gate.answer(own.id,false)}
+            return await self.put(request,id)
         }
         service.onAsked={ [weak self] request in
             guard let self,self.ask?.id==request.id || self.ask==nil else {return}
@@ -743,12 +925,24 @@ import AVFAudio
             return try await self.deliver(action,id:id)
         }
     }
+    /// Only a tap on the screen or the notification answers.
+    private func put(_ request:OwnerAsk,_ id:UUID) async->Bool {
+        guard ticket==id,phase == .live else {return false}
+        (session as? PhoneSession)?.localVoice?.interrupt()
+        if voice.readingMemory { voice.stop() }
+        ask=request
+        speak("Is this OK? "+request.text)
+        if app.applicationState != .active,await !desk.show(request) {await comeForward()}
+        return ticket==id
+    }
     /// Seconds before each try. The first is at once, so a short drop goes unnoticed.
     private static let pauses=[0.0,1,2,4,8]
     /// The owner is still sharing, so a call that dropped is dialled again on
     /// the same screen and microphone. Nothing that was planned is repeated.
     private func dropped(_ id:UUID,_ service:any PhoneCall,_ reason:FlightFault?,code:String){
         guard ticket==id,session===service else {return}
+        callMemo?.cancelTurn(clearTopic: true)
+        if voice.readingMemory { voice.stop() }
         // A long call may drop now and then. Only drops in a row count.
         if now-lineUp>60 {rejoins=0}
         guard phase == .live,rejoins<Self.pauses.count,service.mayRejoin,let capture,capture.latestFrame != nil,now-capture.lastAudioAt<3 else {
@@ -759,7 +953,7 @@ import AVFAudio
         askedAt=max(askedAt,service.busyAt)
         lineUp = .infinity
         link?.mark("rejoin",note:code)
-        ask=nil;desk.withdraw()
+        ask=nil;desk.withdraw();gate.withdraw()
         let next=dial()
         next.resume(after:service)
         service.close()
@@ -963,6 +1157,7 @@ import AVFAudio
         if let capture,now-capture.lastAudioAt>MicWatch.limit+2 {finish(.noMedia,code:"audio-stopped");return}
         // Dialled again while NiuDive was open, so it couldn't listen yet.
         if session?.voice.deliveredFrames==0 {session?.arm()}
+        if let rtc = session as? PhoneSession, rtc.alive { rtc.localVoice?.start() }
         if app.applicationState == .active {inFront=now}
         if now-max(lineUp,inFront)>8 && (frames==0 || session?.voice.deliveredFrames==0) {
             finish(.noMedia,code:"no-media");return
@@ -977,6 +1172,50 @@ import AVFAudio
 
     private func deliver(_ command:Gesture,id:UUID) async throws ->Bool {
         guard ticket==id else {return false}
+        // Nothing moves that the owner couldn't stop: not while half a "stop"
+        // is being heard, nor while the microphone is off for a private answer.
+        let seen=revision,patience=now+8
+        while deaf || (latch.blocks && !latch.stopped),now<patience {
+            try await Task.sleep(for:.milliseconds(20))
+            try check(id)
+        }
+        guard !latch.blocks else {return refuse("stopped by the owner")}
+        var spends=false
+        let point=command.touch
+        if point != nil || command.submits,var picture=capture?.latestFrame {
+            func read(_ image:CGImage) async ->String? {
+                guard let point else {return await pages.submits(on:image,holding:gate.holding)}
+                return await pages.button(at:point,on:image,holding:gate.holding)
+            }
+            func same(_ old:CGImage,_ new:CGImage)->Bool {point.map {pages.same(old,new,at:$0)} ?? pages.still(old,new)}
+            var button=await read(picture),looks=1
+            try check(id)
+            // Something else may have come under the finger meanwhile.
+            while let newer=capture?.latestFrame,!same(picture,newer) {
+                guard looks<4 else {return refuse("the screen keeps changing there")}
+                looks+=1
+                picture=newer
+                button=await read(picture)
+                try check(id)
+            }
+            if let button,!command.drags || SpendWords.slides(button) {
+                spends=true
+                switch gate.judge(button) {
+                case .go:break
+                case .ask(let request):
+                    Task {
+                        if await !put(request,id) {gate.answer(request.id,false)}
+                        try? await Task.sleep(for:.seconds(SpendGate.patience+1))
+                        // Nobody answered. Reading this closes the question.
+                        if ticket==id {_=gate.waiting}
+                    }
+                    return refuse("asks the owner before “\(button)”")
+                case .waiting:return refuse("waits for the owner’s answer")
+                case .no:return refuse("the owner said no")
+                }
+            }
+        }
+        guard revision==seen || command.navigation else {return refuse("another app came to the front")}
         // An app too busy to say it is in front holds up the taps. Leaving it is
         // safe wherever the phone is, and often the only way on.
         func open()->Bool {command.navigation ? mediaReady(id):ready(id)}
@@ -1005,7 +1244,10 @@ import AVFAudio
         // again here cost up to 0.95 s in front of a tap on a heavy web page.
         let deadline=origin+(command.navigation ? 4.5:1.55)
         guard now<deadline,open(),revision==view,service.alive else {return refuse("late \(now>=deadline), ready \(open()), other app in front \(revision != view)")}
+        guard !latch.blocks else {return refuse("stopped by the owner")}
         if command.navigation {arriving=deadline}
+        // Used even if it isn't certain that the tap arrived. Better asked twice than paid twice.
+        if spends {gate.used()}
         let sent=await driver.issue(command,app:requested,before:deadline)
         try check(id)
         guard sent == .sent else {arriving=0;return refuse("iOS controls answered \(sent)")}
@@ -1044,6 +1286,12 @@ import AVFAudio
             let message = code=="quiet" ? "The call ended after 2 minutes without a request." : reason?.message
             notices.finish(message)
         }
+        callMemo?.end()
+        callMemo = nil
+        gate.reset();pages.close()
+        localAnswer = nil
+        phoneQuestionAt = nil
+        memoryStatus = ""
         voice.finish()
         ticket=UUID()
         app.isIdleTimerDisabled=false
@@ -1093,7 +1341,7 @@ import AVFAudio
             path?.mark(off ? "closed":"vpn-check")
             var problem=off ? reason : .vpnStop
             if !off {audit("vpn-check")}
-            let offline=restore && path?.kind != .cellular
+            let offline=restore && path?.kind != .cellular && path?.kind != .wifi
             if offline {
                 problem=problem ?? .restoreCellular
                 if problem?.steps.contains(FlightFault.restoreStep)==false {problem?.steps.insert(FlightFault.restoreStep,at:0)}
