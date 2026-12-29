@@ -106,7 +106,8 @@ private final class MemoRedirectPolicy: NSObject, URLSessionTaskDelegate {
     var canWrite: Bool { tokens?.voiceClient == true && tokens?.proposals == true }
 
     var canPersonal: Bool { tokens?.personalClient == true && tokens?.personal == true }
-    var localChoices: Bool { callID != nil && tokens?.localChoices == true }
+    /// What the next call takes along, ready before it starts.
+    let shelf = MemoShelf()
     private var callDraft: (id: UUID, expiry: TimeInterval, text: String)?
 
     // Read the local consent without starting a browser or a network request.
@@ -118,32 +119,20 @@ private final class MemoRedirectPolicy: NSObject, URLSessionTaskDelegate {
 
     var callID: UUID? {
         guard !revoking, !connecting, tokens?.selectedWorkspaceID != nil else { return nil }
-        return tokens?.callMemoryID
-    }
-    var lastResult: (UUID, String)?
-    var lastTurnDiagnostic: String? {
-        guard let callID, lastResult?.0 == callID else { return nil }
-        return lastResult?.1
+        return tokens?.notesCallID
     }
     var callWorkspaceID: UUID? { callID == nil ? nil : tokens?.selectedWorkspaceID }
-    var sharePreferences: Bool { callID != nil && tokens?.sharePreferences == true }
 
-    var shareNotes: Bool { callID != nil && tokens?.shareNotes == true }
-
-    func setCallMemory(_ enabled: Bool, in workspace: MemoWorkspace, sharePreferences: Bool = false, localChoices: Bool = false, shareNotes: Bool = false) throws {
+    func setCallMemory(_ enabled: Bool, in workspace: MemoWorkspace) throws {
         guard !connecting, !revoking, var saved = tokens, saved.selectedWorkspaceID == workspace.id
         else { throw MemoError.disconnected }
-        if enabled == (callID != nil), self.sharePreferences == (enabled && sharePreferences), self.localChoices == (enabled && localChoices), self.shareNotes == (enabled && shareNotes) { return }
-        saved.callMemoryID = enabled ? UUID() : nil
-        saved.sharePreferences = enabled && sharePreferences
-        saved.localChoices = enabled && localChoices
-        saved.shareNotes = enabled && shareNotes
+        if enabled == (callID != nil) { return }
+        saved.notesCallID = enabled ? UUID() : nil
         try store.write(saved)
-        if enabled, let id = saved.callMemoryID, var draft = callDraft, draft.id == callID {
-            draft.id = id
-            callDraft = draft
-        } else { callDraft = nil }
+        callDraft = nil
         tokens = saved
+        shelf.clear()
+        if enabled { shelf.refresh(self) }
     }
 
     // A single unsent draft, in RAM only. Never transfer it to a different grant.
@@ -168,13 +157,11 @@ private final class MemoRedirectPolicy: NSObject, URLSessionTaskDelegate {
         guard !revoking, !connecting, var saved = tokens else { throw MemoError.disconnected }
         guard saved.selectedWorkspaceID != workspace.id else { return }
         saved.selectedWorkspaceID = workspace.id
-        saved.callMemoryID = nil
-        saved.sharePreferences = nil
-        saved.localChoices = nil
-        saved.shareNotes = nil
+        saved.notesCallID = nil
         try store.write(saved)
         callDraft = nil
         tokens = saved
+        shelf.clear()
     }
 
     init(origin: URL?, store: any MemoTokenStore, configuration: URLSessionConfiguration = .ephemeral,
@@ -226,6 +213,7 @@ private final class MemoRedirectPolicy: NSObject, URLSessionTaskDelegate {
             generation += 1
             issued.selectedWorkspaceID = previous.selectedWorkspaceID
             callDraft = nil
+            shelf.clear()
         }
         try await save(issued)
         return try await workspaces()
@@ -256,6 +244,7 @@ private final class MemoRedirectPolicy: NSObject, URLSessionTaskDelegate {
         generation += 1
         tokens = nil
         callDraft = nil
+        shelf.clear()
         try store.clear()
     }
 
@@ -282,10 +271,7 @@ private final class MemoRedirectPolicy: NSObject, URLSessionTaskDelegate {
                 var next = try await exchange(["grant_type": "refresh_token", "refresh_token": saved.refresh],
                                               clientID: saved.clientID)
                 next.selectedWorkspaceID = tokens?.selectedWorkspaceID
-                next.callMemoryID = tokens?.callMemoryID
-                next.sharePreferences = tokens?.sharePreferences
-                next.localChoices = tokens?.localChoices
-                next.shareNotes = tokens?.shareNotes
+                next.notesCallID = tokens?.notesCallID
                 try await save(next)
                 return next
             } catch MemoError.disconnected {

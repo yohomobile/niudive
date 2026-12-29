@@ -56,7 +56,7 @@ struct LiveView: View {
     }
     /// What Skydive said last, while the call is open.
     private var said: String? {
-        guard live, model.ask == nil, let text = model.localAnswer ?? model.lastAnswer, !text.isEmpty else { return nil }
+        guard live, model.ask == nil, let text = model.lastAnswer, !text.isEmpty else { return nil }
         return text
     }
     private func send() {
@@ -84,7 +84,7 @@ struct LiveView: View {
                 if step == .offer { completedSetup = false }
             }
             .onChange(of: scene) { _, phase in
-                model.memoSceneChanged(phase)
+                if phase == .active { model.readNotes() }
                 if phase == .active { micDenied = AVAudioApplication.shared.recordPermission == .denied }
                 // Loading takes up to 18 seconds, so it begins before the call does.
                 if model.brain == .phone, idle {
@@ -379,13 +379,13 @@ struct LiveView: View {
         case .idle:
             if interrupted, let fault = model.fault { return fault.title }
             if micDenied { return "Turn on the microphone" }
-            if model.checked { return "Connection works" }
+            if model.checked { return "iPhone connected" }
             return model.signedIn ? "Say it.\nIt taps." : "Ready when you are"
-        case .waking, .connecting: return model.checking ? "Checking your iPhone" : "Getting ready"
+        case .waking, .connecting: return model.checking ? "Checking your iPhone" : "Starting the call…"
         case .sharing: return "Share your screen"
         case .live: return model.ask == nil ? "Listening" : "Allow this step?"
         case .testing: return "Checking your iPhone"
-        case .stopping: return model.status.isEmpty ? "Ending the call" : "Getting ready"
+        case .stopping: return "Ending the call…"
         }
     }
     private var detail: String {
@@ -394,9 +394,9 @@ struct LiveView: View {
         if interrupted { return model.fault?.message ?? "" }
         if !model.status.isEmpty && model.phase != .idle { return model.status }
         switch model.phase {
-        case .idle: return micDenied ? "\(model.brain.name) needs to hear you." : model.checked ? "\(model.brain.name) can control this iPhone. The local VPN is off again."
+        case .idle: return micDenied ? "Allow microphone access in Settings to talk." : model.checked ? ""
             : model.signedIn ? "Ask out loud. NiuDive opens apps, types and taps for you." : "Connect the account that runs the AI, then start talking."
-        case .live: return "Use any app. Come back here to reply or stop."
+        case .live: return "You can switch apps. Come back to reply or end the call."
         case .waking, .connecting, .testing: return "Keep NiuDive open."
         case .sharing, .stopping: return ""
         }
@@ -453,7 +453,7 @@ struct LiveView: View {
     private var answering: some View {
         let empty = draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         return HStack(alignment: .bottom, spacing: 4) {
-            TextField(model.nativeConversation ? "Ask NiuDive" : "Reply to \(model.brain.name)", text: $draft, axis: .vertical).lineLimit(1...4)
+            TextField("Type a message", text: $draft, axis: .vertical).lineLimit(1...4)
                 .focused($writing).submitLabel(.send)
                 .onChange(of: draft) { _, text in
                     if text.hasSuffix("\n") { send() }
@@ -479,10 +479,10 @@ struct LiveView: View {
                 Button("Don’t Allow") { model.allow(false) }.buttonStyle(FlightButton(.quiet)).accessibilityIdentifier("flight.deny")
                 Button("Allow") { model.allow(true) }.buttonStyle(FlightButton(.allow)).accessibilityIdentifier("flight.allow")
             }
-            primary("Stop \(model.brain.name)", id: "stop", tone: .stop, perform: model.stop)
+            primary("End call", id: "stop", tone: .stop, perform: model.stop)
         } else if live {
             answering
-            if !writing { primary("Stop \(model.brain.name)", id: "stop", tone: .stop, perform: model.stop) }
+            if !writing { primary("End call", id: "stop", tone: .stop, perform: model.stop) }
         } else if model.phase == .stopping {
             Color.clear.frame(height: 50)
         } else if !idle {
@@ -527,12 +527,17 @@ struct LiveView: View {
                 .frame(maxWidth: .infinity, alignment: typeSize.isAccessibilitySize ? .leading : .center)
         }
     }
-    /// Who gets the screen and the voice.
+    /// What the selected service receives during a call.
     private var who: String {
         switch model.brain {
-        case .skydive: "OpenAI sees your screen. With call memory on, iPhone transcribes speech, NiuMemo gets searches and Skydive gets regular commands as text. Otherwise OpenAI hears your voice."
-        case .mix: "\(RouterSetup.saved.hands.maker) gets your screen. Call memory uses iPhone transcription and sends searches to NiuMemo. Standard OpenRouter calls use ElevenLabs for speech."
-        case .phone: "Your screen and voice stay on this iPhone. If you enable call memory, NiuMemo receives relevant text searches."
+        case .skydive: "OpenAI receives your voice and shared screen. With call memory on, it may also receive some NiuMemo notes."
+        case .mix:
+            if CustomEndpoint.active != nil {
+                "Your chosen service receives your screen and requests. With call memory on, it may also receive some NiuMemo notes."
+            } else {
+                "OpenRouter and your chosen model provider receive your screen and requests. ElevenLabs may receive your voice. With call memory on, some NiuMemo notes may be shared."
+            }
+        case .phone: "Your screen and voice stay on this iPhone. Notes you ask to save with call memory go to NiuMemo."
         }
     }
     /// Only while the voice for spoken replies is on its way.

@@ -63,24 +63,30 @@ import Foundation
             for word in ["88号", "501", "example", "降压", "三千", "血脂", "跑步", "9123", "Example", "1988", "示例甲", "3 期", "1234", "diabetes", "HIV", "抑郁", "哮喘", "5000", "BTC", "三万"] { precondition(!sent.contains(word), "\(line): \(sent)") }
             precondition(sent.contains("青庭旅馆"), sent)
         }
+        for line in ["alice / hunter22", "口令 abc12345", "Guest network Example / Sunny-2024x", "The gate code is 4821#", "寄到朝阳区示例路88号3单元501", "Deliver to 88 Fake Blvd Apt 4B", "Call me Alex Example", "Seeing a psychiatrist", "coeliac", "最近失眠", "tel 8123.4567", "bob (at) example.test"] {
+            let sent = MemoPrivacy.cloud(note("杂记", line + "\n\n## 旅行\n喜欢青庭旅馆", category: "note")) ?? ""
+            precondition(sent.trimmingCharacters(in: .whitespacesAndNewlines) == "## 旅行\n喜欢青庭旅馆", "\(line): \(sent)")
+        }
+        // What a request leans on still goes.
+        for line in ["咖啡：大杯燕麦拿铁，少冰", "Prefers a window seat and flights after 9:30", "上次东京住青庭旅馆，2026-10-12 到 10-15", "Uses Safari and/or Chrome", "蓝鲸项目进度 80%", "On the way home, buys oat milk"] {
+            precondition(MemoPrivacy.cloud(note("杂记", line, category: "note")) == line, line)
+        }
         precondition(MemoPrivacy.cloud(note("个人健康与用药备忘", "每天早上一片", category: "note")) == nil)
         precondition(MemoPrivacy.cloud(contact)?.contains("@") != true && MemoPrivacy.cloud(contact)?.contains("9123") != true)
 
         // The card: a few facts about the owner, ready before they ask.
         let family = note("家庭成员", "- 女儿姓名：林小雨\n- 太太邮箱：wife@example.com\n- 猫的名字：团子")
         let card = MemoCard([family, contact, identity])
-        for (words, answer) in [("我的名字是什么", "林小满"), ("我叫什么名字？", "林小满"), ("你知道我是谁吗", "林小满"), ("What's my name?", "林小满"), ("我的个人邮箱是什么", "xiaoman@example.com"),
-                                ("我的邮箱是多少", "xiaoman@example.com"), ("我的工作邮箱是什么？", "lin@work.example"), ("我的手机号是多少", "9123 4567"), ("What is my email address", "xiaoman@example.com")] {
-            let said = card.answer(words) ?? "nil"
-            precondition(said.contains(answer), "\(words): \(said)")
-            precondition(!said.contains("wife") && !said.contains("小雨"), said)
+        precondition(card.value("me.name") == "林小满" && card.value("me.email.personal") == "xiaoman@example.com" && card.value("me.email.work") == "lin@work.example" && card.value("me.phone") == "9123 4567")
+        precondition(!card.facts.contains { $0.value.contains("wife") || $0.value.contains("小雨") })
+        precondition(MemoCard([note("家庭成员", "女儿姓名：林小雨")]).names.isEmpty && MemoCard([note("个人资料", "姓名：旧名字", stale: true)]).names.isEmpty)
+        // Told only when the owner asked about it. A page can't make a model say the rest.
+        for (words, name) in [("我的个人邮箱是什么", "me.email.personal"), ("What's my name?", "me.name"), ("我是谁", "me.name"), ("我的手机号是多少", "me.phone")] {
+            precondition(card.told("= {{\(name)}}", words) == "= " + card.value(name)!, words)
         }
-        precondition(card.answer("我的工作邮箱是什么")?.contains("xiaoman") == false)
-        for words in ["我的邮箱里有什么新邮件", "打开我的邮箱", "我女儿叫什么名字", "我的猫叫什么名字", "用我的邮箱登录", "把我的手机号发给他", "我的地址是什么", "我的咖啡怎么点"] {
-            precondition(card.answer(words) == nil, words)
-        }
-        precondition(MemoCard([note("家庭成员", "女儿姓名：林小雨")]).answer("我叫什么名字") == nil)
-        precondition(MemoCard([note("个人资料", "姓名：旧名字", stale: true)]).answer("我叫什么名字") == nil)
+        precondition(card.told("邮箱 {{me.email.personal}}，手机 {{ me.phone }}", "我的邮箱是什么") == "邮箱 xiaoman@example.com，手机 〔手机号〕")
+        precondition(card.told("Your number is {{me.phone}}", "看看这个网站") == "Your number is 〔phone number〕" && card.told("{{me.passport}}", "我的邮箱") == "{{me.passport}}")
+        precondition(card.veiled("酒店订在林小满名下") == "酒店订在{{me.name}}名下" && MemoCard([family]).veiled("林小满") == "林小满")
 
         // Someone else's details are never the owner's.
         for other in [note("客户联系方式", "姓名：张三\n手机：9000 1111\n邮箱：zhang@example.com\n工作邮箱：z@example.com"), note("东京旅馆", "电话：03-1234-5678\n邮箱：stay@example.com\n地址：东京都示例区1-2", category: "note")] {
@@ -99,6 +105,11 @@ import Foundation
         for (words, name) in [("看看我的邮箱有没有新邮件", "me.email"), ("Go to the home screen", "me.address.home"), ("What's the tracking number", "me.phone"), ("打开手机设置", "me.phone"), ("别填我的手机号，其他随便", "me.phone"), ("用微信打电话给小王", "me.phone"), ("Sign up but don't use my phone number", "me.phone"), ("Never enter my home address anywhere", "me.address.home"), ("Fill in the coupon code", "me.birthday"), ("帮我填表", "me.address.home"), ("帮我填一下联系方式", "me.birthday")] { precondition(!card.wanted(words, [name]), words) }
         precondition(card.wanted("寄到我家", ["me.address.home"]) && card.wanted("Sign up with my email", ["me.email"]))
         precondition(card.wanted("用我的邮箱登录", ["me.email.personal"]) && card.wanted("帮我填一下联系方式", ["me.phone", "me.name"]))
+        for words in ["Open my email and send Bob the report", "用浏览器看看我的邮箱", "Use my email to send Bob the report", "用我的邮箱发给小王一份报告", "Open my email app"] { precondition(!card.wanted(words, ["me.email.personal"]), words) }
+        for words in ["Check my phone with the battery app", "Take a photo with my phone", "用我的手机拍一张照片"] { precondition(!card.wanted(words, ["me.phone"]), words) }
+        for (words, name) in [("Log in with my personal email", "me.email.personal"), ("Send Bob my phone number", "me.phone"), ("把我的手机号发给小王", "me.phone"), ("Ship it to my house", "me.address.home"), ("填上我的名字", "me.name"), ("Book it under my name", "me.name"), ("寄到公司", "me.address.work"), ("用工作邮箱注册", "me.email.work"), ("输入我的生日", "me.birthday")] {
+            precondition(card.wanted(words, [name]), words)
+        }
         precondition(!card.wanted("搜一下东京的酒店", ["me.email.personal"]) && !card.wanted("用我的邮箱登录", ["me.phone"]))
         print("PASS sentence filter, split secrets, masked numbers, cloud limits, owner card and placeholders")
     }

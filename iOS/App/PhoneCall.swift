@@ -20,6 +20,8 @@ extension SoloAudio: VoiceInput {}
     var errors: Int { get }
     /// When it last worked on something its owner asked for.
     var busyAt: Double { get }
+    /// When its latest steps arrived, or 0 if it doesn't say.
+    var commandedAt: Double { get }
 
     /// The screen and sound still arrive.
     var valid: (() -> Bool)? { get set }
@@ -51,6 +53,7 @@ extension SoloAudio: VoiceInput {}
     func close()
 }
 extension PhoneCall {
+    var commandedAt: Double { 0 }
     func resume(after previous: any PhoneCall) {}
 }
 extension PhoneSession: PhoneCall {

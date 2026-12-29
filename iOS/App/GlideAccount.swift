@@ -59,7 +59,6 @@ struct SessionVault {
     private let http = URLSession(configuration: .ephemeral)
     private let vault = SessionVault()
     private var session = SessionVault().read()
-    private(set) var lastInstructions:PilotInstructions?
     func restoreIfNeeded() {
         if session == nil && !busy { session = vault.read() }
     }
@@ -146,7 +145,6 @@ struct SessionVault {
         session = saved
     }
     func logout() throws {
-        lastInstructions=nil
         try vault.clear()
         session = nil
     }
@@ -160,7 +158,7 @@ struct SessionVault {
               self.session?.access == old.access else { throw GlideError.account("Couldn’t renew your sign-in. Try again.") }
         try save(result,access:access,accountID:old.accountID,previous:old)
     }
-    func answer(_ sdp: String, width: Int, height: Int, folds: Bool = false, earlier: String? = nil, memory: [String:Any] = [:]) async throws -> String {
+    func answer(_ sdp: String, width: Int, height: Int, folds: Bool = false, earlier: String? = nil, notes: String = "", memory: [String:Any] = [:]) async throws -> String {
         if let current = session, let expiry = current.expires, expiry.timeIntervalSinceNow < 90 {
             try await renew(current)
         }
@@ -176,11 +174,10 @@ struct SessionVault {
         let computer: [String:Any] = ["platform":"macos","reasoning_effort":"low","command_extensions":["hangup"],
             "drawing":["supported":["ink","annotations.clear"]],"previews":["label_text"],
             "timing":["sleep_mode":"relative","client_monotonic":true,"client_action_freshness":true]]
-        let instructions = PilotInstructions(width:width,height:height,folds:folds,earlier:earlier,aloud:SpeechChoice.aloud)
+        let instructions = PilotInstructions(width:width,height:height,folds:folds,earlier:earlier,aloud:SpeechChoice.aloud,notes:notes)
         let session = (["type":"skydive","computer":computer,"context":instructions.text] as [String:Any]).merging(memory) { own,_ in own }
         let body: [String:Any] = ["session":session,"transport":["type":"webrtc","dcid":0,"sdp":sdp]]
         request.httpBody = try JSONSerialization.data(withJSONObject:body)
-        lastInstructions=instructions
         var (data,response) = try await http.data(for:request)
         try Task.checkCancellation()
         if (response as? HTTPURLResponse)?.statusCode == 401 {

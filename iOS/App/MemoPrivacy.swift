@@ -24,11 +24,12 @@ enum MemoPrivacy {
     /// so it can't know every way to put something private. That is why the
     /// owner has to turn this on, and why only a few short notes go.
     static func cloud(_ entry: MemoEntry) -> String? {
-        guard !matches(entry.title, delicate), !matches(entry.title, contact), !matches(entry.title, digits), let clean = playable(entry) else { return nil }
-        let kept = strip(clean.content) { matches($0, delicate) || matches($0, contact) || matches($0, digits) }
+        guard !personal(entry.title), let clean = playable(entry) else { return nil }
+        let kept = strip(clean.content, hides: personal)
             .trimmingCharacters(in: .whitespacesAndNewlines)
         return kept.isEmpty ? nil : kept
     }
+    private static func personal(_ text: String) -> Bool { matches(text, delicate) || matches(text, contact) || matches(text, digits) || matches(text, opens) }
 
     private static func clean(_ content: String) -> String {
         // An address can carry a key. What is said around it is still worth keeping.
@@ -121,17 +122,19 @@ enum MemoPrivacy {
     private static let shaped = compile(#"(?<![A-Z0-9])[STFGM]\d{7}[A-Z](?![A-Z0-9])|(?<!\d)\d{17}[\dX](?![A-Z0-9])|(?<![\d-])\d{3}-\d{2}-\d{4}(?![\d-])|(?<!\d)\d{4}(?:[ .-]?\d{4}){3}(?!\d)"#)
     private static let spaced = compile(#"(?<![A-Z0-9])[A-Z]{1,2}[ -]?\d{3,}(?:[ -]\d{3,})+(?![A-Z0-9])"#)
     /// Six digits or more, in groups. A date isn't one.
-    private static let digits = compile(#"(?<![\d.])(?!(?:19|20)\d\d-\d\d?-\d\d?(?![\d-]))\d(?:[ -]?\d){5,}(?!\.\d)|(?<![\d.])\d{2,4}(?:\.\d{3,4}){2,}(?!\d)"#)
+    private static let digits = compile(#"(?<![\d.])(?!(?:19|20)\d\d-\d\d?-\d\d?(?![\d-]))\d(?:[ -]?\d){5,}(?!\.\d)|(?<![\d.])\d{2,4}(?:\.\d{3,4}){2,}(?!\d)|(?<![\d.])\d{4}\.\d{4}(?![\d.])"#)
     private static let code = compile(#"(?<![A-Z0-9])(?=[A-Z0-9]*\d{4})[A-Z0-9]{6,}(?![A-Z0-9])"#)
     /// Letters and digits in one long word, but not the front of an email address.
     private static let token = compile(#"(?<![A-Z0-9@._-])(?=[A-Z0-9_!#$%^&*-]*\d)(?=[A-Z0-9_!#$%^&*-]*[A-Z])[A-Z0-9_!#$%^&*-]{8,}(?![A-Z0-9@._-])"#)
     /// A value on its own, in a note that has a secret somewhere.
     private static let lone = compile(#"^[\s\-*•`'"]*(?=\S*\d)[A-Z0-9_!@#$%^&*.\-]{4,}[\s`'"。.，,]*$"#)
     private static let pointing = compile(#"如下|以下|下面|见下|\b(?:below|as follows|next line|following)\b|(?:\b(?:is|are)|是|为|為|=)$"#)
-    private static let contact = compile(#"[^\s@]+@[^\s@]+\.[a-z]{2,}|(?:手机|手機|电话|電話|住址|家庭地址|\b(?:phone|mobile|whatsapp|telegram|wechat|home address|birthday|date of birth|born|my name)\b)|地址|姓名|生日|出生|我叫|我的名字|我家|我住|家住|住在.{0,12}(?:号|室|栋|路|街)|微信号|微信|QQ|\d+\s*(?:号楼|号院|室|栋|弄)|\b\d+[A-Z]?\s+(?:[A-Z][\w']*\s+){1,3}(?:street|st|road|rd|avenue|ave|lane|drive|crescent)\b"#)
+    private static let contact = compile(#"[^\s@]+@[^\s@]+\.[a-z]{2,}|(?:手机|手機|电话|電話|住址|家庭地址|\b(?:phone|mobile|tel|whatsapp|telegram|wechat|home address|birthday|date of birth|born|my name|call me|i am called)\b)|\b\S+\s*[(\[]\s*at\s*[)\]]\s*\S+|地址|姓名|生日|出生|我叫|我的名字|我家|我住|家住|住在.{0,12}(?:号|室|栋|路|街)|叫我|微信号|微信|QQ|寄到|送到|(?:路|街|道|巷|弄)\s*\d+\s*号|\d+\s*(?:号楼|号院|室|栋|弄)|\b\d+[A-Z]?\s+(?:[A-Z][\w']*\s+){1,3}(?:street|st|road|rd|avenue|ave|lane|drive|crescent|blvd|boulevard|way|court|place|close|terrace)\b|\b(?:apt|apartment|unit|suite|flat)\.?\s*#?\d"#)
+    /// What opens a door or a network, also without the word "password".
+    private static let opens = compile(#"口令|暗号|暗號|门禁|門禁|密码锁|密碼鎖|开门码|開門碼|wi-?fi|无线网|無線網|\b(?:gate|door|entry|access|alarm|lock|safe) ?code\b|\b(?:guest )?network\b.{0,60}/|\S+\s*/\s*(?=[^\s/]*\d)(?=[^\s/]*[A-Z])[^\s/]{6,}(?=\s|$)"#)
     private static let delicate = compile("银行|銀行|账户|賬戶|帐户|余额|餘額|存款|贷款|貸款|房贷|房貸|欠款|债|債|工资|工資|薪|收入|资产|資產|投资|投資|股票|基金|保险|保險|税|稅|信用卡|银行卡|銀行卡|公司卡|储蓄卡|借记卡|退款|财务|財務|"
-        + "欠.{0,8}(?:钱|元|块|塊|千|万|萬)|降压|降壓|血脂|胆固醇|膽固醇|毫克|每天.{0,4}(?:片|粒|颗)|药|藥|病|症|诊|診|医院|醫院|医生|醫生|体检|體檢|血压|血壓|血糖|过敏|過敏|手术|手術|怀孕|懷孕|健康|疫苗|处方|處方|心理|起疹|糖尿|抑郁|抑鬱|焦虑|焦慮|哮喘|癌|肿瘤|腫瘤|患有|服用|艾滋|精神科|"
+        + "欠.{0,8}(?:钱|元|块|塊|千|万|萬)|降压|降壓|血脂|胆固醇|膽固醇|毫克|每天.{0,4}(?:片|粒|颗)|药|藥|病|症|诊|診|医院|醫院|医生|醫生|体检|體檢|血压|血壓|血糖|过敏|過敏|手术|手術|怀孕|懷孕|健康|疫苗|处方|處方|心理|失眠|起疹|糖尿|抑郁|抑鬱|焦虑|焦慮|哮喘|癌|肿瘤|腫瘤|患有|服用|艾滋|精神科|"
         + "持有|月入|年入|净值|比特币|比特幣|加密货币|加密貨幣|"
         + "护照|護照|身份证|身份證|证件|證件|签证|簽證|"
-        + #"\b(?:bank|accounts?|balance|loans?|mortgage|debts?|salary|income|assets?|invest\w*|stocks?|insurance|tax(?:es)?|credit cards?|refunds?|medic\w*|drugs?|pills?|illness|disease|diagnos\w*|doctor|hospital|clinic|blood|allerg\w*|surgery|pregnan\w*|health|vaccin\w*|diabet\w*|insulin|hiv|aids|depress\w*|anxiety|asthma\w*|cancer|tumou?rs?|adhd|autis\w*|epilep\w*|owe[sd]?|wages?|net worth|bitcoin|btc|eth|usdt|crypto\w*|prescri\w*|therap\w*|passport|nric|visa)\b"#)
+        + #"\b(?:bank|accounts?|balance|loans?|mortgage|debts?|salary|income|assets?|invest\w*|stocks?|insurance|tax(?:es)?|credit cards?|refunds?|medic\w*|drugs?|pills?|illness|disease|diagnos\w*|doctor|hospital|clinic|blood|allerg\w*|surgery|pregnan\w*|health|vaccin\w*|diabet\w*|insulin|hiv|aids|depress\w*|anxiety|asthma\w*|cancer|tumou?rs?|adhd|autis\w*|epilep\w*|owe[sd]?|wages?|net worth|bitcoin|btc|eth|usdt|crypto\w*|prescri\w*|therap\w*|psych\w*|co?eliac\w*|insomnia\w*|migraines?|symptoms?|passport|nric|visa)\b"#)
 }

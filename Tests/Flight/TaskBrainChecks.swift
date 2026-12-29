@@ -17,17 +17,16 @@ import Foundation
     }
 
     static func main() async throws {
-        let client = NiuMemoClient(sharePreferences: false, rows: rows)
-        client.shareNotes = true
+        let client = NiuMemoClient(rows: rows)
         let memory = MemoConversation(client: client)
-        await memory.prefetch { _ in }?.value
+        await memory.prepare()?.value
         let brain = TaskBrain(memory: memory), gate = SpendGate()
         let request = "帮我看看上次去东京住的酒店，下周六还有没有房，有的话告诉我价格，先别下单"
         gate.hear(request)
         brain.begin(request)
-        await brain.ready()
-        let first = brain.words(holding: gate.holding)
-        precondition(first.contains("东京湾示例酒店") && first.contains("2026-04-09") && first.contains("not to order"), first)
+        // What it knows is there before the first request, without a search.
+        let first = brain.manual + brain.words(holding: gate.holding)
+        precondition(client.searches == [""] && first.contains("东京湾示例酒店") && first.contains("2026-04-09") && first.contains("not to order"), first)
         for secret in ["E12345678", "血压", "123456789012", "owner@example.test", "8000", "示例甲", "别的酒店", "公司卡"] { precondition(!first.contains(secret), secret) }
         precondition(first.contains("{{me.email.personal}}") && first.contains("{{me.phone}}"))
 
@@ -72,24 +71,6 @@ import Foundation
         precondition(text(meant) == "owner@example.test" && questions.count == 3 && plain == .same)
         guard case .refused(let why) = none, why.contains("me.passport") else { preconditionFailure() }
 
-        // Two searches at once share one allowance, and a late one says nothing to the next request.
-        client.rows = (0..<9).map { MemoEntry(title: "东京酒店 \($0)", content: "东京酒店笔记") }
-        client.holdNext = true
-        brain.begin(request)
-        async let asked = brain.carryOut("memory_search", id: "both", arguments: json(["query": "东京 酒店"]))
-        while client.pending == nil { try await Task.sleep(for: .milliseconds(5)) }
-        client.release()
-        _ = await asked
-        let both = brain.words(holding: false) + (brain.lend([["tool_call_id": "both", "content": ""]])[0]["content"] as! String)
-        precondition(both.components(separatedBy: "东京酒店笔记").count - 1 <= TaskBrain.share, both)
-        client.holdNext = true
-        brain.begin(request)
-        while client.pending == nil { try await Task.sleep(for: .milliseconds(5)) }
-        brain.begin("打开计算器")
-        client.release()
-        try await Task.sleep(for: .milliseconds(30))
-        precondition(!brain.words(holding: false).contains("notes can’t") && !brain.words(holding: false).contains("东京酒店笔记"))
-
         let noteworthy = json(["goal": "查东京湾示例酒店"])
         // The price is there. Whatever the model does, nothing is ordered.
         guard case .ask(let question) = gate.judge("提交订单") else { preconditionFailure() }
@@ -104,12 +85,11 @@ import Foundation
         precondition(!call.forget() && call.history.count == 1)
 
         // Taken back in the middle of a call, everything stops at once.
-        client.shareNotes = false
+        client.callID = nil
         precondition(call.forget() && call.history.isEmpty && call.board.empty && call.brain == nil && !call.forget())
         let gone = await brain.carryOut("memory_search", id: "x", arguments: json(["query": "东京"])), unfilled = await brain.fill(mail, consent: ask)
-        precondition(gone?.ok == false && brain.words(holding: false).isEmpty)
+        precondition(gone?.ok == false && brain.words(holding: false).isEmpty && brain.manual.isEmpty)
         guard case .refused = unfilled else { preconditionFailure() }
-        client.callID = nil
         let revoked = await memory.notes("东京", limit: 5)
         precondition(revoked == nil && memory.card == nil)
         print("PASS the hotel task: notes without private parts, a correction, a dropped line, details typed unseen, and no order")

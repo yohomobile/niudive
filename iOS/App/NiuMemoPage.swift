@@ -12,12 +12,7 @@ struct NiuMemoPage: View {
     @State private var workspaces: [MemoWorkspace]?
     @State private var workspace: MemoWorkspace?
     @State private var callMemoryEnabled = false
-    @State private var callPreferencesEnabled = false
     @State private var hasCallDraft = false
-    @State private var localChoices = false
-    @State private var callNotesEnabled = false
-    @State private var diagnostic: String?
-    @State private var seatPreview: String?
     @State private var onlyPersonal = false
     @State private var history: [MemoEntry] = []
     @State private var nextPage: String?
@@ -100,7 +95,7 @@ struct NiuMemoPage: View {
             Button("Disconnect", role: .destructive, action: disconnect)
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This revokes the NiuMemo permissions you granted to NiuDive.")
+            Text("NiuDive will lose access to your notes. Your notes will stay in NiuMemo.")
         }
         .task(id: blocked) {
             if blocked { reset() } else { restore() }
@@ -123,7 +118,7 @@ struct NiuMemoPage: View {
 
     private var connection: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("Connect your workspace to use your memories in NiuDive. Review the Beta terms in your browser. Keep a backup of important information.")
+            Text("Connect NiuMemo to use your saved notes in NiuDive. You’ll review the beta terms in your browser.")
                 .font(.subheadline).foregroundStyle(FlightPalette.detail)
             if client.connected {
                 Button("Retry connection", action: restore).buttonStyle(FlightButton()).disabled(accountBusy)
@@ -137,7 +132,7 @@ struct NiuMemoPage: View {
 
     @ViewBuilder private func library(_ workspaces: [MemoWorkspace]) -> some View {
         if workspaces.isEmpty {
-            FlightRow(title: "No authorized workspace", note: "Disconnect, then reconnect to choose a workspace.", icon: "folder")
+            FlightRow(title: "No workspace connected", note: "Disconnect and reconnect to choose one.", icon: "folder")
         } else {
             FlightSection(footer: "NiuMemo receives your searches and proposed changes. Check who can read this workspace before sharing personal details.") {
                 workspaceRow(workspaces)
@@ -157,17 +152,13 @@ struct NiuMemoPage: View {
                     .font(.subheadline).foregroundStyle(FlightPalette.detail)
             } else {
                 if hasCallDraft { pendingVoiceDraft }
-                if let diagnostic, callMemoryEnabled {
-                    Text(verbatim: "Last Skydive turn · " + diagnostic + "\nFrom final transcript to dispatch or memory result. Excludes speech and playback.")
-                        .font(.footnote).foregroundStyle(FlightPalette.detail)
-                }
                 Button(searchTerm.isEmpty ? "Browse recent" : "Search", action: search).buttonStyle(FlightButton())
                     .disabled(accountBusy).accessibilityIdentifier("memo.search")
                 if MemoSpeech.speaking {
                     Button("Stop speaking", systemImage: "stop.fill", action: MemoSpeech.stop)
                         .buttonStyle(FlightTextButton()).accessibilityIdentifier("memo.test.stop")
                 } else if !results.isEmpty && readMode == .recent {
-                    Button("Test memory playback", systemImage: "speaker.wave.2") {
+                    Button("Read recent memory titles", systemImage: "speaker.wave.2") {
                         if let workspace { load("", in: workspace, readTitles: true) }
                     }.buttonStyle(FlightTextButton()).disabled(accountBusy).accessibilityIdentifier("memo.test.playback")
                 }
@@ -185,11 +176,11 @@ struct NiuMemoPage: View {
         }
         if work == .restoring { progress("Checking NiuMemo connection…") }
         if !workspaces.isEmpty && !client.canWrite {
-            FlightSection(footer: "Read-only by default. Enable proposals to save new memories under your NiuMemo settings.") {
+            FlightSection(footer: "You can read notes now. Allow saving to add new ones.") {
                 Button {
                     connect(allowWriting: true)
                 } label: {
-                    FlightRow(title: work == .connecting ? "Connecting…" : "Enable proposals", icon: "square.and.pencil") { RowArrow(leaves: true) }
+                    FlightRow(title: work == .connecting ? "Connecting…" : "Allow saving notes", icon: "square.and.pencil") { RowArrow(leaves: true) }
                 }
                 .buttonStyle(RowButton()).disabled(accountBusy).accessibilityIdentifier("memo.enable.write")
             }
@@ -199,9 +190,9 @@ struct NiuMemoPage: View {
 
     private var callMemorySettings: some View {
         VStack(alignment: .leading, spacing: 16) {
-            FlightSection(footer: "Works in every call mode. Changing workspaces or reauthorizing turns this off.") {
+            FlightSection(footer: "Switching workspaces or reconnecting turns this off.") {
                 callSwitch("Use NiuMemo during calls", icon: "books.vertical", id: "memo.call.enabled", value: callMemoryEnabled) {
-                    setCallMemory($0, sharePreferences: false, notes: false)
+                    setCallMemory($0)
                 }
                 FlightRow(title: "Speech language", icon: "waveform") {
                     Picker("Speech language", selection: $speechLanguage) {
@@ -213,53 +204,19 @@ struct NiuMemoPage: View {
                 }
             }
             VStack(alignment: .leading, spacing: 8) {
-                Text("Your iPhone transcribes speech on-device and sends relevant searches to NiuMemo. Memory replies play aloud with the call mic muted.")
-                if brain == .skydive {
-                    Text("NiuDive handles conversation and memory questions on this iPhone. Switch apps to control your phone. Skydive sees your shared screen and receives phone instructions as text.")
+                if brain == .phone {
+                    Text("You can ask NiuDive to save a note during a Local call.")
+                } else {
+                    Text(brain == .skydive ? "When this is on, OpenAI may receive some notes from this workspace during Skydive calls." :
+                        "When this is on, the service you chose may receive some notes from this workspace during calls.")
+                    Text("NiuDive tries to leave out sensitive details. Your call provider can still see anything shown or typed on your shared screen.")
+                    Text("Try “Book the Tokyo hotel from last time” or “用我平时的习惯点咖啡”.")
                 }
                 if client.canWrite {
-                    Text("Say “Remember that…” to save a new note. If you’re the only workspace member, NiuMemo applies your save settings immediately. Otherwise, review the draft after the call.")
+                    Text("Say “Remember that…” to save a note. In a shared workspace, you’ll review it after the call.")
                 }
-                Text("Try “What do you remember about me?” or “读一下我的记忆”. If nothing matches, check the workspace above.")
             }
                 .font(.footnote).foregroundStyle(FlightPalette.detail)
-            if callMemoryEnabled {
-                FlightSection(footer: "Try “Pick my seat” or “帮我选座”. Preview a saved choice privately. This never books or pays.") {
-                    callSwitch("Preview my seat on iPhone", icon: "airplane", id: "memo.call.local", value: localChoices) {
-                        setCallMemory(true, sharePreferences: callPreferencesEnabled, choices: $0)
-                    }
-                }
-            }
-            if callMemoryEnabled && localChoices {
-                VStack(alignment: .leading, spacing: 9) {
-                    Button("Preview my seat", systemImage: "airplane.seat.class.economy", action: previewSeat)
-                        .buttonStyle(FlightTextButton()).disabled(work != nil)
-                    if let seatPreview {
-                        Picker("This preview only", selection: Binding(get: { self.seatPreview ?? seatPreview }, set: { self.seatPreview = $0 })) {
-                            Text("Window").tag("window")
-                            Text("Aisle").tag("aisle")
-                        }.pickerStyle(.segmented)
-                        Text("Changes here apply to this preview only. Nothing is booked.")
-                            .font(.footnote).foregroundStyle(FlightPalette.detail)
-                    }
-                }
-            }
-            if callMemoryEnabled {
-                FlightSection(footer: brain == .skydive
-                    ? "After you say confirm preview, Skydive receives the selected seat or coffee option for the current screen. Nothing is submitted automatically."
-                    : "Share a relevant seat or coffee preference with your selected AI, which may be a remote provider.") {
-                    callSwitch("Use preferences for tasks", icon: "wand.and.stars", id: "memo.call.preferences", value: callPreferencesEnabled) {
-                        setCallMemory(true, sharePreferences: $0)
-                    }
-                }
-                if brain == .mix {
-                    FlightSection(footer: "For tasks such as “book the Tokyo hotel from last time”, your AI’s provider gets up to five short notes per request, without health, money or contact details. It can have your name, email, phone or address typed on a page without being told them, but it sees the screen afterwards. NiuDive asks first unless you mentioned them.") {
-                        callSwitch("Let your AI use my notes", icon: "text.book.closed", id: "memo.call.notes", value: callNotesEnabled) {
-                            setCallMemory(true, sharePreferences: callPreferencesEnabled, notes: $0)
-                        }
-                    }
-                }
-            }
         }
         .disabled(accountBusy || confirmDisconnect)
     }
@@ -506,20 +463,15 @@ struct NiuMemoPage: View {
 
     private func syncCallMemory() {
         callMemoryEnabled = workspace.map { $0.id == client.callWorkspaceID } ?? false
-        callPreferencesEnabled = callMemoryEnabled && client.sharePreferences
-        seatPreview = nil
-        localChoices = callMemoryEnabled && client.localChoices
-        callNotesEnabled = callMemoryEnabled && client.shareNotes
-        diagnostic = callMemoryEnabled ? client.lastTurnDiagnostic : nil
+        if callMemoryEnabled { client.prepareCallNotes() }
         if !client.canPersonal { onlyPersonal = false }
         hasCallDraft = callMemoryEnabled && client.canWrite && client.pendingCallDraft != nil
     }
 
-    private func setCallMemory(_ enabled: Bool, sharePreferences: Bool, choices: Bool? = nil, notes: Bool? = nil) {
+    private func setCallMemory(_ enabled: Bool) {
         guard !blocked, scene == .active, !accountBusy, let workspace else { return }
         do {
-            try client.setCallMemory(enabled, in: workspace, sharePreferences: sharePreferences, localChoices: choices ?? localChoices,
-                                     shareNotes: notes ?? callNotesEnabled)
+            try client.setCallMemory(enabled, in: workspace)
             problem = nil
         } catch {
             problem = error.localizedDescription
@@ -562,17 +514,6 @@ struct NiuMemoPage: View {
             if readTitles, scene == .active, !blocked, !confirmDisconnect, self.workspace?.id == workspace.id {
                 MemoSpeech.sayTitles(page.memories)
             }
-        }
-    }
-
-    private func previewSeat() {
-        guard let workspace, !blocked, scene == .active, localChoices, work == nil else { return }
-        MemoSpeech.stop()
-        seatPreview = nil
-        request(.fetching, operation: { try await client.seatPreview(in: workspace) }) { choice in
-            guard scene == .active, !blocked, client.localChoices else { return }
-            seatPreview = choice
-            if choice == nil { notice = "No single current seat preference. Try saving one in a call." }
         }
     }
 
@@ -693,7 +634,6 @@ struct NiuMemoPage: View {
     private func clearResults() {
         results = []
         history = []
-        seatPreview = nil
         nextPage = nil
         readMode = nil
         entry = nil

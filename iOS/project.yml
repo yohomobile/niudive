@@ -76,8 +76,8 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         NSLocalNetworkUsageDescription: Pair this iPhone for on-device control while you share your screen with Skydive.
         NSCameraUsageDescription: "The WebRTC library supports camera video. NiuDive shares only your screen and microphone during a session and does not request camera access."
-        NSSpeechRecognitionUsageDescription: NiuDive transcribes requests on this iPhone for local AI and for calls with memory enabled. If you enable call memory, NiuMemo receives relevant text searches.
-        NSMicrophoneUsageDescription: NiuDive uses the microphone for spoken requests. Skydive shares your screen with OpenAI and sends voice audio by default. When you enable call memory, Skydive gets regular commands as text instead.
+        NSSpeechRecognitionUsageDescription: NiuDive uses speech recognition for spoken requests, stop commands and notes you ask to save. If your call uses an online service, that service receives your requests.
+        NSMicrophoneUsageDescription: NiuDive uses the microphone for spoken requests. Skydive sends your voice and your shared screen to OpenAI.
         UIBackgroundModes: [audio, screen-capture]
         NSBonjourServices: ["_remotepairing-pairable-host._tcp", "_remotepairing._tcp"]
         BGTaskSchedulerPermittedIdentifiers: ["$(PRODUCT_BUNDLE_IDENTIFIER).pairing.*", "$(PRODUCT_BUNDLE_IDENTIFIER).mind.*"]

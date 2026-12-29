@@ -299,21 +299,18 @@ import XCTest
         XCTAssertFalse(app.switches["memo.call.enabled"].exists)
         button(app, "memo.workspace").tap()
         button(app, "Lab (lab)").tap()
-        XCTAssertFalse(app.switches["memo.call.preferences"].exists)
+        XCTAssertEqual(memoSwitch(app, "memo.call.enabled").value as? String, "0", "Sharing notes is the owner's choice.")
         turn(app, "memo.call.enabled", on: true)
-        turn(app, "memo.call.preferences", on: true)
 
         button(app, "memo.done").tap()
         button(app, "flight.memo").tap()
         XCTAssertEqual(memoSwitch(app, "memo.call.enabled").value as? String, "1")
-        XCTAssertEqual(memoSwitch(app, "memo.call.preferences").value as? String, "1")
 
         button(app, "memo.done").tap()
         button(app, "flight.memo").tap()
         button(app, "memo.workspace").tap()
         button(app, "Sandbox (sandbox)").tap()
         XCTAssertEqual(memoSwitch(app, "memo.call.enabled").value as? String, "0")
-        XCTAssertFalse(app.switches["memo.call.preferences"].exists)
     }
 
     func testNiuMemoSkydiveNeedsOnlyCallMemoryConsent() {
@@ -321,7 +318,7 @@ import XCTest
         button(app, "flight.memo").tap()
         button(app, "memo.connect").tap()
         turn(app, "memo.call.enabled", on: true)
-        XCTAssertEqual(memoSwitch(app, "memo.call.preferences").value as? String, "0")
+        visible(app, "When this is on, OpenAI may receive some notes from this workspace during Skydive calls.")
     }
 
     func testNiuMemoCallDraftReview() {
@@ -498,7 +495,7 @@ import XCTest
         defer { app.terminate() }
         if app.buttons["flight.skip"].exists { button(app,"flight.skip").tap() }
         connection(app,"flight.check").tap()
-        visible(app,"Connection works")
+        visible(app,"iPhone connected")
         button(app,"flight.start")
         XCTAssertFalse(app.buttons["flight.stop"].exists)
         XCTAssertFalse(app.staticTexts["Share your screen"].exists)

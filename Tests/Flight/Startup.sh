@@ -179,10 +179,11 @@ struct FlightScene {let valid:Bool;var pid:Int32?;var reason:String?}
     var needsPairing=false, installedHere=false,preparing=false,readyForLogin=false,supportStep:SupportStep = .idle
     var retiredReads=[String:Int](),recoveryCount=0
     var ticket=UUID(), tunnel:RecoveryTunnel?, driver:FlightDriver?
-    var ticks=0, taps=0, events=0, switches=0, frames=0, rejected=0, latencies=[Int](), activeSeconds=0
+    var ticks=0, taps=0, events=0, switches=0, frames=0, rejected=0, latencies=[Int](), looking=[Int](), activeSeconds=0
     var launched=0.0, started=0.0, arriving=0.0,tapped=0.0,lastContext=0.0, lastAudit=0.0, revision=0, pid=0
     var watchdog:Task<Void,Never>?, call:Task<Void,Never>?
     var now:Double {ProcessInfo.processInfo.systemUptime}
+    var pace=VoicePace(),told=""
     var status="",fault:FlightFault?,lastAnswer:String?, knownPhase="idle"
     func explain(_ problem:FlightFault?){fault=problem}
     func tick(_ id:UUID){ticks+=1}
@@ -334,7 +335,7 @@ cat >> "$swiftfile" <<'SWIFT'
     }
 }
 SWIFT
-swiftc -swift-version 5 -parse-as-library iOS/App/{Brain,FlightOpening,FlightFault,FlightSupport,FlightConnector,ScreenPose}.swift "$swiftfile" -o "$work/start-check"
+swiftc -swift-version 5 -parse-as-library iOS/App/{Brain,FlightOpening,FlightFault,FlightSupport,FlightConnector,ScreenPose,VoicePace}.swift "$swiftfile" -o "$work/start-check"
 # Most of the time is spent in real waits, so run the scenarios side by side.
 "$work/start-check" --list > "$work/list"
 xargs -P 12 -I{} sh -c '"$1" "$2" 2>&1 || echo "FAIL $2"' _ "$work/start-check" {} < "$work/list" > "$work/results"

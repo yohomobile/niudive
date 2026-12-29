@@ -9,6 +9,13 @@ import Foundation
         notices.answer("The result is 42")
         try await Task.sleep(for: .milliseconds(100))
         precondition(got == [.answer("The result is 42")])
+        // A whole sentence doesn't wait for more.
+        var early = [SessionNotices.Event]()
+        let quick = SessionNotices(delay: .seconds(9)) { early.append($0) }
+        quick.answer("Still going")
+        quick.answer("你的邮箱找到了。")
+        try await Task.sleep(for: .milliseconds(400))
+        precondition(early == [.answer("你的邮箱找到了。")])
         notices.stalled()
         notices.recovered()
         try await Task.sleep(for: .milliseconds(80))
@@ -16,7 +23,8 @@ import Foundation
         notices.stalled()
         notices.stalled()
         try await Task.sleep(for: .milliseconds(100))
-        precondition(got.count == 2)
+        precondition(got.count == 2 &&
+                     got.last == .issue("NiuDive can’t tap or type right now. Check your connection or stop sharing."))
         notices.recovered()
         notices.stalled()
         notices.issue("Repeat")

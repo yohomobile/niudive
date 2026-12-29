@@ -227,7 +227,9 @@ enum SpendWords {
         newest = image
         guard rest == nil else { return }
         rest = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(180))
+            // Always the whole page. Reading only the row under the finger was
+            // faster, but took "Pay now" for "Paynow" and let it through.
+            try? await Task.sleep(for: .milliseconds(120))
             guard let self, !Task.isCancelled, let image = newest else { return }
             let next = await Task.detached(priority: .utility) { ScreenPatch.outline(image) }.value
             guard !Task.isCancelled else { return }

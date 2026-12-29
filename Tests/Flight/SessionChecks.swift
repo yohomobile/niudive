@@ -158,6 +158,28 @@ import zlib
             precondition(point.receipts["tap"]?["status"] as? String==(allowed ? "succeeded":"failed"))
             precondition(hits==(allowed ? 1:0))
         }
+        // Skydive only writes the name of a detail. The phone types and says the real one.
+        for (said,yes) in [("用我的邮箱登录",true),("看看这个网站",true),("看看这个网站",false)] {
+            let known=TestSession()
+            known.card=MemoCard([MemoEntry(id:UUID(),title:"关于我",content:"我的邮箱是 owner@example.test",stale:false,disputed:false,category:"profile")])
+            known.present()
+            known.details.hear(said)
+            var typed=[String](),asked=[String](),answer=""
+            known.perform={if case .text(let text)=$0 {typed.append(text)};return true}
+            known.onAnswer={answer=$0}
+            known.onAsk={request in asked.append(request.text);known.answer(request.id,yes);return true}
+            let mail=["type":"computer.text","text":"{{me.email}}"],reply=["type":"computer.ink","tool":"text1","text":"你的邮箱是 {{me.email}}"]
+            try await known.message(["type":"computer.commands","updates":[command("mail",mail),command("say",reply)]])
+            precondition(typed==(yes ? ["owner@example.test"]:[]) && asked.count==(said.hasPrefix("用") ? 0:1),"\(typed) \(asked)")
+            precondition(answer=="你的邮箱是 "+(said.hasPrefix("用") ? "owner@example.test":"〔邮箱〕") && !known.told.contains("owner@") && !asked.joined().contains("@"),"\(answer) \(asked) \(known.receipts)")
+            try await known.message(["type":"computer.commands","updates":[command("none",["type":"computer.text","text":"{{me.passport}}"])]])
+            precondition(known.receipts["none"]?["status"] as? String=="failed" && typed.count==(yes ? 1:0),"\(known.receipts) \(typed)")
+            // The next page needs its own yes. After a no, nothing asks again.
+            let before=asked.count
+            known.fenceAt=0;known.present()
+            try await known.message(["type":"computer.commands","updates":[command("again",mail),command("more",mail)]])
+            precondition(asked.count==before+(yes ? (said.hasPrefix("用") ? 2:2):0),"\(said) \(yes): \(asked)")
+        }
         // Stopped by the owner: nothing arrives, not even Home, until they ask for something.
         for (label,open) in [("tap",click),("home",["type":"computer.home"])] {
             let held=TestSession()
@@ -181,13 +203,14 @@ import zlib
             let done=try await half.deliver(.tap(0.5,0.5),id:half.ticket)
             precondition(done != stops && half.driver!.attempts==(stops ? 0:1))
         }
-        // The microphone is off while a private answer is read out. A step waits for it.
-        let deaf=TestSession()
-        deaf.frame=fixture
-        deaf.deaf=true
-        Task {try? await Task.sleep(for:.milliseconds(150));precondition(deaf.driver!.attempts==0);deaf.deaf=false}
-        let after=try await deaf.deliver(.tap(0.5,0.5),id:deaf.ticket)
-        precondition(after && deaf.driver!.attempts==1)
+        // A timer for one stop doesn't lift the next.
+        let timed=StopLatch()
+        timed.stop()
+        let first=timed.count
+        timed.release();timed.stop();timed.release(only:first)
+        precondition(timed.stopped)
+        timed.release(only:timed.count)
+        precondition(!timed.blocks)
         // Whoever plans it, a tap that pays waits for the owner, and one yes is one tap.
         for name in ["skydive","router"] {
             let shop=TestSession()
@@ -569,8 +592,12 @@ final class TestDriver {
     var capture:TestSession? {self}
     var driver:TestDriver?=TestDriver()
     let latch=StopLatch()
-    var deaf=false
     let gate=SpendGate()
+    let microphone=(lastLoud:0.0,fixture:true)
+    var pace=VoicePace()
+    lazy var details=MemoDetails { [weak self] in self?.card }
+    var card:MemoCard?
+    var told="",commandedAt=0.0,looking=[Int]()
     lazy var pages=SpendReader { [weak self] _ in self?.words ?? [] }
     nonisolated(unsafe) var words=[SpendWords.Line]()
     var questions=[OwnerAsk]()

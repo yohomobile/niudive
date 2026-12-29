@@ -18,11 +18,11 @@ struct Topic: Identifiable {
     var note = ""
 
     static let talk = [
-        Topic(question: "How do I answer a question?", title: "Answering Skydive", id: "answer", words: "Any of these works, from any app:",
+        Topic(question: "How do I reply?", title: "Reply during a call", id: "answer",
             ways: [("mic", "Say it", "Skydive is still listening."), ("bell", "Tap its notification", "Reply or allow a step right there."),
                    ("keyboard", "Type in NiuDive", "The call goes on while you’re here.")]),
-        Topic(question: "What does OpenAI see?", title: "What OpenAI gets", id: "privacy",
-            words: "During a Skydive call, OpenAI sees your shared screen, including notifications, and hears your voice by default. If you enable call memory, your iPhone transcribes speech, sends regular commands to Skydive as text and sends memory searches to NiuMemo.",
+        Topic(question: "What does Skydive share with OpenAI?", title: "What OpenAI receives", id: "privacy",
+            words: "During a Skydive call, OpenAI receives your voice, typed messages and shared screen, including notifications. If you turn on call memory, OpenAI may also receive some notes from your chosen NiuMemo workspace.",
             note: "Keep private things off screen, or stop the call first."),
     ]
     static let setup = [

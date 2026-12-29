@@ -23,6 +23,7 @@ enum SessionStep: Equatable { case failed, success, review }
     private var reportedOutage = false
     private var lastIssue: TimeInterval?
 
+    static let brief = Duration.milliseconds(120)
     init(delay: Duration = .milliseconds(380), retryDelay: Duration = .seconds(20),
          post: @escaping (Event) -> Void) {
         self.delay = delay
@@ -37,7 +38,9 @@ enum SessionStep: Equatable { case failed, success, review }
         guard value != pending else { return }
         queued?.cancel()
         pending = value
-        queued = Task { [weak self, delay] in
+        // A whole sentence is shown and read out sooner. If more follows, it carries on.
+        let delay = value.last.map { "。！？!?.".contains($0) } == true ? min(delay, Self.brief) : delay
+        queued = Task { [weak self] in
             do { try await Task.sleep(for: delay) } catch { return }
             self?.flush()
         }
@@ -62,7 +65,7 @@ enum SessionStep: Equatable { case failed, success, review }
             do { try await Task.sleep(for: retryDelay) } catch { return }
             guard let self, !Task.isCancelled else {return}
             self.reportedOutage = true
-            self.issue("Controls are still offline. Check your connection or stop sharing.")
+            self.issue("NiuDive can’t tap or type right now. Check your connection or stop sharing.")
         }
     }
     func issue(_ text: String) {
@@ -104,7 +107,7 @@ extension SessionNotices {
             case .answer(let value):
                 key = "answer"
                 let question = value.hasSuffix("?") || value.hasSuffix("？")
-                content.title = question ? "\(Brain.chosen.name) asks" : Brain.chosen.name
+                content.title = question ? "Reply to continue" : Brain.chosen.name
                 content.body = value
                 content.categoryIdentifier = NoticeDesk.reply
                 if question { desk.asked() }
@@ -136,7 +139,7 @@ extension SessionNotices {
         super.init()
         center.delegate = self
         let answer = UNTextInputNotificationAction(identifier: "reply", title: "Reply", options: [.authenticationRequired],
-            textInputButtonTitle: "Send", textInputPlaceholder: "Your answer")
+            textInputButtonTitle: "Send", textInputPlaceholder: "Write a reply")
         center.setNotificationCategories([
             UNNotificationCategory(identifier: Self.reply, actions: [answer], intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.consent, actions: [

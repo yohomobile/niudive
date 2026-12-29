@@ -11,5 +11,5 @@ trap 'rm -rf "$work"' EXIT
     sed -n '/^    @discardableResult private func forget()/,/^    }$/p' iOS/App/RouterCall.swift | sed 's/private func/func/'
     echo '}'
 } > "$work/Client.swift"
-swiftc -swift-version 5 -parse-as-library iOS/App/{TaskBrain,SpendGate,ScreenPatch,OwnerAsk,MemoConversation,MemoPersonal,MemoVoiceIntent,MemoPrivacy,MemoCard}.swift "$work/Client.swift" Tests/Flight/TaskBrainChecks.swift -o "$work/check"
+swiftc -swift-version 5 -parse-as-library iOS/App/{TaskBrain,SpendGate,ScreenPatch,OwnerAsk,MemoConversation,MemoDigest,MemoDetails,MemoPersonal,MemoVoiceIntent,MemoPrivacy,MemoCard}.swift "$work/Client.swift" Tests/Flight/TaskBrainChecks.swift -o "$work/check"
 "$work/check"
