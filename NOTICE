@@ -56,7 +56,7 @@ an optional download from the community mirror at
 https://github.com/doronz88/DeveloperDiskImage/tree/03e4af735b4aed4139404f1ca3ad708033abca5a
 Apple's software terms apply separately to that download.
 
-Spoken replies use FluidAudio by FluidInference and Paradee-8M by Sahil Mahendrakar, distilled from Kokoro-82M by hexgrad, all under the Apache License 2.0. See iOS/App/DiveVoice-LICENSES.txt.
+Spoken replies use FluidAudio by FluidInference and Paradee-8M by Sahil Mahendrakar, distilled from Kokoro-82M by hexgrad, and for Chinese Kokoro-82M-v1.1-zh by hexgrad, all under the Apache License 2.0. See iOS/App/DiveVoice-LICENSES.txt.
 
 Keyboard layouts are adapted from Unicode CLDR release 43, keyboards/osx.
 See iOS/App/Unicode-License.txt for the copyright notice and license.

@@ -12,7 +12,11 @@ public actor ReplyVoice {
     private let manager: ParadeeManager
     private var ready = false
     /// Only for a folder that `VoiceFiles` has filled.
-    public init(_ folder: URL) { manager = ParadeeManager(directory: folder, computeUnits: .cpuOnly) }
+    public init(_ folder: URL) {
+        // FluidAudio fetches what it misses by itself, also after its owner removed it.
+        ModelHub.offlineMode = true
+        manager = ParadeeManager(directory: folder, computeUnits: .cpuOnly)
+    }
 
     public func load() async throws {
         guard !ready else { return }
@@ -20,6 +24,11 @@ public actor ReplyVoice {
         // The first sentence is the slow one. Get it over with.
         _ = try await manager.synthesize(text: "Ready.", voice: .afHeart)
         ready = true
+    }
+    /// How English words sound, for the Chinese voice. It has no reader of its own for them.
+    func phonemes(of words: String) async throws -> String {
+        try await load()
+        return try await manager.phonemes(for: SpokenText.english(words), voice: .afHeart)
     }
     /// Mono sound at `sampleRate`.
     public func sound(for text: String, language: String) async throws -> [Float] {

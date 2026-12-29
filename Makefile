@@ -2,7 +2,7 @@
 prepare:
 	bash Tools/prepare.sh
 # Each part stands alone, so they run side by side.
-parts := Flight/AudioQueue Flight/policy Flight/Session Flight/MemoSkydive Flight/MemoIntent Flight/ChineseReplies Flight/MemoDigest Flight/OwnerEars Flight/MemoPrivacy Flight/TokenQiao Flight/Screens Flight/receipts Flight/Startup Route/run
+parts := Flight/AudioQueue Flight/policy Flight/Session Flight/MemoSkydive Flight/MemoIntent Flight/ChineseReplies Flight/MemoDigest Flight/OwnerEars Flight/MemoPrivacy Flight/TokenQiao Flight/Leftovers Flight/VoiceChoice Flight/VoiceLoad Flight/Spoken Flight/Screens Flight/receipts Flight/Startup Route/run
 test:
 	@$(MAKE) --no-print-directory -j6 $(parts)
 $(parts):

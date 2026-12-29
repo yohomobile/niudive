@@ -707,7 +707,7 @@ import AVFAudio
                 }
                 self.prepareControlLink(id)
             }
-            if SpeechChoice.aloud,BetterVoice.shared.reads("en") {
+            if SpeechChoice.aloud,BetterVoice.shared.reads("en") || BetterVoice.shared.reads("zh") {
                 let prepared=screen.prepareControlPlayback { voice.begin(systemSpeech:false) }
                 link?.mark(prepared ? "voice-output-ready":"voice-output-unavailable")
             }

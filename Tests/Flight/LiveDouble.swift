@@ -50,6 +50,7 @@ struct SelfCheckView: View {
     @ViewBuilder private var inner: some View {
         switch kind {
         case "connection": ConnectionPage(paired: true) { _ in }
+        case "voice": VoicePage(available: true)
         case "tokenqiao": TokenQiaoPage(available: true) {}
         case "keyboard": KeyboardPage(selected: .constant(TypingLayout.defaultID))
         case "ai": YourAIPage(brain: .skydive) { _ in }
