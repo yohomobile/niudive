@@ -109,10 +109,8 @@ struct FlightGuide: View {
 
     var body: some View {
         if device.pairing && device.listed {
-            VStack(spacing: 0) {
-                SetupBar(step: 1, finished: false).padding(.horizontal, 20).padding(.top, 14)
-                Approving(at: $approval, inset: inset)
-            }
+            // These pages count their own four steps, so the setup bar stays away.
+            Approving(at: $approval, inset: inset)
         } else {
             guide.onAppear { approval = .settings }
         }

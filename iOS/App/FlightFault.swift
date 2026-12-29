@@ -16,7 +16,7 @@ struct FlightFault: Error, Equatable, Sendable {
     /// What Skydive answered, if it was Skydive that refused.
     var trouble: ServiceTrouble? = nil
 
-    var label: String { "MD-\(code)" }
+    var label: String { "ND-\(code)" }
     /// Often gone a moment later, so setup tries again by itself first. Nothing
     /// here needs the owner, repeats an input or writes to iOS without a check.
     var passes: Bool { [21, 22, 31, 35, 36, 37, 39, 42, 44, 45, 46, 49, 51, 61, 64].contains(code) }

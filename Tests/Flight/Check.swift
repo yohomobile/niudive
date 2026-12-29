@@ -95,7 +95,7 @@ import XCTest
         visible(app,"Restart to bring back controls")
         XCTAssertTrue(app.descendants(matching:.any).matching(NSPredicate(format:"label BEGINSWITH %@","Step 1. Restart your iPhone")).firstMatch.waitForExistence(timeout:6))
         let details=button(app,"flight.fault.details")
-        XCTAssertTrue(details.label.contains("MD-31"))
+        XCTAssertTrue(details.label.contains("ND-31"))
         XCTAssertGreaterThanOrEqual(details.frame.height,44)
         capture(app,"fault")
         details.tap()

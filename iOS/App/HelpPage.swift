@@ -195,7 +195,7 @@ struct HelpPage: View {
             }
             topics("During a call", Topic.talk)
             topics("Setup", Topic.setup)
-            FlightSection(footer: "Every problem shows a code, such as MD-31. Look it up here.") {
+            FlightSection(footer: "Every problem shows a code, such as ND-31. Look it up here.") {
                 Link(destination: FlightFault.guide) { FlightRow(title: "Fix a problem") { RowArrow(leaves: true) } }.buttonStyle(RowButton())
             }
         }

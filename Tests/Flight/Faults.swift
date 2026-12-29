@@ -83,7 +83,7 @@ import Foundation
             check(!fault.message.isEmpty && fault.message.count<=190,"\(fault.label) message length \(fault.message.count)")
             check(![70,74].contains(fault.code) == !fault.steps.isEmpty,"\(fault.label) says what to do")
             check(fault.steps.allSatisfy{$0.hasSuffix(".") && $0.count<=190},"\(fault.label) steps are sentences")
-            check(fault.link.absoluteString.hasSuffix("Troubleshooting.md#md-\(fault.code)"),"guide link")
+            check(fault.link.absoluteString.hasSuffix("Troubleshooting.md#nd-\(fault.code)"),"guide link")
             check(fault.traced("x").trace=="x" && fault.traced("x")==fault,"a trace never changes identity")
         }
         // Every outcome maps to one explained failure.
@@ -127,7 +127,7 @@ import Foundation
             check(text.contains("\n### \(fault.label)\n"),"\(fault.label) has a section")
             check(text.contains("**\(fault.title)**") || [70].contains(fault.code),"\(fault.label) uses the title on screen")
         }
-        let sections=text.components(separatedBy:"\n### MD-").dropFirst().compactMap{Int($0.prefix(2))}
+        let sections=text.components(separatedBy:"\n### ND-").dropFirst().compactMap{Int($0.prefix(2))}
         check(Set(sections)==Set(FlightFault.all.map(\.code)) && sections.count==FlightFault.all.count,"no stale sections")
     }
 

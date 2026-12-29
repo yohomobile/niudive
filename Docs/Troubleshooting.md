@@ -1,6 +1,6 @@
 # Fix a problem
 
-Every problem in Mobile Dive has a code such as **MD-31**. The app shows what happened and what to do. This page has the same steps with more background. Tap **Details** in the app to copy a report.
+Every problem in Mobile Dive has a code such as **ND-31**. The app shows what happened and what to do. This page has the same steps with more background. Tap **Details** in the app to copy a report.
 
 ## Try these first
 
@@ -61,7 +61,7 @@ Send it with [a new issue](https://github.com/PallavAg/mobile-dive/issues/new) o
 
 ## Pairing
 
-### MD-10
+### ND-10
 
 **Allow Local Network**
 
@@ -73,7 +73,7 @@ iOS blocked Mobile Dive from finding this iPhone.
 
 iOS asks for Local Network once. If you tapped Don’t Allow, only Settings can change it.
 
-### MD-11
+### ND-11
 
 **Join Wi-Fi to pair**
 
@@ -83,7 +83,7 @@ iOS only pairs over Wi-Fi. The network doesn’t need internet access.
 2. If you’re away from Wi-Fi, another phone’s hotspot works.
 3. Tap Pair again.
 
-### MD-12
+### ND-12
 
 **Pairing timed out**
 
@@ -96,7 +96,7 @@ iOS didn’t get a confirmation before Mobile Dive had to stop waiting.
 
 Mobile Dive waits four minutes and shows its progress outside the app. If iOS declines that background time, it can wait only about 30 seconds, so open Settings straight away.
 
-### MD-13
+### ND-13
 
 **Pairing didn’t finish**
 
@@ -105,7 +105,7 @@ iOS opened the connection but didn’t confirm the pairing.
 1. Tap Pair again and choose Mobile Dive in Developer Mode.
 2. If it fails twice, restart your iPhone.
 
-### MD-14
+### ND-14
 
 **Keep your iPhone unlocked**
 
@@ -113,7 +113,7 @@ The phone locked before pairing finished.
 
 1. Unlock your iPhone and tap Pair again.
 
-### MD-15
+### ND-15
 
 **Pair this iPhone again**
 
@@ -121,7 +121,7 @@ Mobile Dive couldn’t read its saved pairing.
 
 1. Unlock your iPhone and tap Pair again.
 
-### MD-16
+### ND-16
 
 **Couldn’t start pairing**
 
@@ -132,7 +132,7 @@ Mobile Dive couldn’t open its pairing service.
 
 ## Local VPN
 
-### MD-20
+### ND-20
 
 **Allow the local VPN**
 
@@ -143,7 +143,7 @@ iOS needs your approval to add Mobile Dive Local. It only connects this iPhone t
 
 The profile routes one private address, `10.7.0.1`, back to this iPhone. It has no server and carries no internet traffic.
 
-### MD-21
+### ND-21
 
 **The local VPN didn’t start**
 
@@ -153,7 +153,7 @@ Another VPN or a VPN rule may be holding the connection. If the iPhone is offlin
 2. Turn off Connect On Demand for any VPN that keeps coming back.
 3. Tap Try again.
 
-### MD-22
+### ND-22
 
 **The local VPN stopped**
 
@@ -164,7 +164,7 @@ Something turned off Mobile Dive Local while it was in use. That’s usually ano
 
 To keep your VPN connected instead, see [Keep your own VPN](#keep-your-own-vpn).
 
-### MD-23
+### ND-23
 
 **Turn off the local VPN**
 
@@ -175,7 +175,7 @@ Mobile Dive couldn’t confirm that Mobile Dive Local is off.
 
 ## Opening controls
 
-### MD-30
+### ND-30
 
 **Start once without cellular**
 
@@ -187,7 +187,7 @@ iOS refuses new control connections while cellular is the only network.
 
 iOS closes its pairing service while cellular is the only network. It is open on Wi-Fi and in Airplane Mode. A connection made then keeps working after cellular returns.
 
-### MD-31
+### ND-31
 
 **Restart to bring back controls**
 
@@ -203,7 +203,7 @@ The app leads with the step that fits your iPhone. Without Wi-Fi it says **Join 
 
 Mobile Dive asked iOS for the service’s port, tried the usual one and then greeted every other high port on this iPhone. None answered as the pairing service.
 
-### MD-32
+### ND-32
 
 **Another VPN is answering**
 
@@ -214,7 +214,7 @@ Something else replied at the address Mobile Dive uses to reach this iPhone.
 
 More than 48 ports accepted a connection without answering, which means a proxy or VPN is replying for the whole address.
 
-### MD-33
+### ND-33
 
 **Pair this iPhone again**
 
@@ -225,7 +225,7 @@ iOS no longer recognizes this pairing. That happens after a passcode change, a r
 
 The old entry stays listed in Developer Mode. You can remove it there.
 
-### MD-34
+### ND-34
 
 **That wasn’t this iPhone**
 
@@ -234,7 +234,7 @@ The device that answered couldn’t prove it’s the iPhone you paired. Mobile D
 1. Disconnect other VPNs and try again.
 2. If you restored or replaced this iPhone, pair it again.
 
-### MD-35
+### ND-35
 
 **The pairing check stalled**
 
@@ -244,7 +244,7 @@ iOS answered, then stopped before confirming the pairing.
 2. If it fails twice, restart your iPhone.
 3. Still stuck? In Mobile Dive’s settings, open Connection and tap Pair again.
 
-### MD-36
+### ND-36
 
 **The control connection stalled**
 
@@ -256,7 +256,7 @@ iOS recognized this iPhone but didn’t finish opening its secure control connec
 
 Other on-device tools report the same stall on iOS 27.2 and 27.2.1. Mobile Dive opens a new route and tries twice more before showing this.
 
-### MD-37
+### ND-37
 
 **iOS controls didn’t respond**
 
@@ -265,7 +265,7 @@ The secure connection opened, but iOS didn’t list its control services.
 1. Wait a few seconds and tap Try again.
 2. If it fails twice, restart your iPhone.
 
-### MD-38
+### ND-38
 
 **Unlock your iPhone**
 
@@ -273,7 +273,7 @@ iOS only opens controls while the phone is unlocked.
 
 1. Unlock your iPhone and tap Try again.
 
-### MD-39
+### ND-39
 
 **Something went wrong in NiuDive**
 
@@ -284,7 +284,7 @@ The connection couldn’t start inside the app.
 
 ## Setting up controls
 
-### MD-40
+### ND-40
 
 **Turn on Developer Mode**
 
@@ -296,7 +296,7 @@ iOS only offers these controls while Developer Mode is on.
 
 Developer Mode normally appears after a phone has been used with Xcode. On iOS 27 it can also appear while an app is waiting to pair. See [No Developer Mode](#no-developer-mode).
 
-### MD-41
+### ND-41
 
 **Join Wi-Fi**
 
@@ -305,7 +305,7 @@ Setup downloads 20.5 MB and needs Wi-Fi once. You can use cellular afterward.
 1. Join a Wi-Fi network with internet access.
 2. Tap Try again.
 
-### MD-42
+### ND-42
 
 **The download didn’t finish**
 
@@ -316,7 +316,7 @@ Mobile Dive couldn’t get Apple’s control files from GitHub or its backup, js
 
 Mobile Dive tries GitHub, then two jsDelivr addresses, twice each. It continues a partial download instead of starting over and checks each file against a digest built into the app.
 
-### MD-43
+### ND-43
 
 **Free up some space**
 
@@ -325,7 +325,7 @@ Mobile Dive couldn’t save the control files. Setup needs about 60 MB.
 1. Check Settings → General → iPhone Storage.
 2. Tap Try again.
 
-### MD-44
+### ND-44
 
 **The files didn’t match**
 
@@ -334,7 +334,7 @@ A downloaded file wasn’t the one Mobile Dive expects, so nothing was installed
 1. Tap Try again to download a fresh copy.
 2. If it repeats, try another network. Some networks replace downloads.
 
-### MD-45
+### ND-45
 
 **iOS didn’t give a signing request**
 
@@ -343,7 +343,7 @@ The phone stopped before Mobile Dive could ask Apple to approve the control file
 1. Keep the phone unlocked and tap Try again.
 2. If it fails twice, restart your iPhone.
 
-### MD-46
+### ND-46
 
 **Couldn’t reach Apple**
 
@@ -355,7 +355,7 @@ Apple has to approve the control files for this iPhone, and its signing server d
 
 The request goes to `gs.apple.com` over HTTPS and contains identifiers for this iPhone. It is the same server Xcode uses.
 
-### MD-47
+### ND-47
 
 **Apple didn’t approve this version**
 
@@ -364,7 +364,7 @@ Apple’s signing server declined these control files for this iPhone.
 1. Check TestFlight for a newer Mobile Dive.
 2. If you’re on an iOS beta, support may arrive after Apple’s next release.
 
-### MD-48
+### ND-48
 
 **iOS didn’t install the controls**
 
@@ -373,7 +373,7 @@ Apple approved the files, but iOS didn’t confirm the installation. Mobile Dive
 1. Tap Try again to check what’s installed.
 2. If it still isn’t ready, restart your iPhone and check once more.
 
-### MD-49
+### ND-49
 
 **iOS is still getting ready**
 
@@ -382,7 +382,7 @@ The controls are installed, and iOS hasn’t started them yet.
 1. Wait 30 seconds, then tap Try again.
 2. If it takes longer, restart your iPhone.
 
-### MD-50
+### ND-50
 
 **Restart your iPhone**
 
@@ -392,7 +392,7 @@ Apple’s control files are installed, but the controls aren’t running.
 2. Tap Try again.
 3. If you use Xcode with this iPhone, connecting it once also updates the files.
 
-### MD-51
+### ND-51
 
 **Couldn’t check what’s installed**
 
@@ -401,7 +401,7 @@ iOS didn’t say whether the control files are already there, so Mobile Dive lef
 1. Keep the phone unlocked, stay on Wi-Fi and tap Try again.
 2. If it fails twice, restart your iPhone.
 
-### MD-52
+### ND-52
 
 **Setup paused**
 
@@ -411,7 +411,7 @@ Mobile Dive left the screen before setup finished.
 
 ## Screen and network
 
-### MD-60
+### ND-60
 
 **Your iPhone needs a restart**
 
@@ -422,7 +422,7 @@ Controls opened, but the part of iOS that knows which app is in front (`axauditd
 
 From 1.0 (41) the app restarts that part by itself first, so this only shows when that didn’t help. The report then has `helper-restarted`, or `helper-stays` if iOS refused. If the AI on this iPhone is being set up, wait for it: a restart starts that over.
 
-### MD-61
+### ND-61
 
 **Come back to NiuDive**
 
@@ -430,7 +430,7 @@ A system panel stayed open, so setup stopped.
 
 1. Close the panel, keep Mobile Dive on screen and tap Try again.
 
-### MD-62
+### ND-62
 
 **The network didn’t change in time**
 
@@ -439,7 +439,7 @@ Mobile Dive was waiting for you to change Airplane Mode or Cellular Data.
 1. Turn cellular back on if you still need it.
 2. Tap Try again when you’re ready.
 
-### MD-63
+### ND-63
 
 **The Home Screen didn’t open**
 
@@ -447,7 +447,7 @@ Mobile Dive couldn’t confirm a safe place to start.
 
 1. Keep the phone unlocked and upright, then start again.
 
-### MD-64
+### ND-64
 
 **Setup took too long**
 
@@ -456,7 +456,7 @@ Mobile Dive stopped so the local VPN wouldn’t stay on.
 1. Tap Try again.
 2. If it repeats, restart your iPhone.
 
-### MD-65
+### ND-65
 
 **Turn cellular back on**
 
@@ -474,7 +474,7 @@ This is about Local only, the AI on the iPhone. iOS prepared the AI, but doesn�
 
 ## During a session
 
-### MD-70
+### ND-70
 
 **Session ended**
 
@@ -482,7 +482,7 @@ The message says what ended the call. Start again when you’re ready.
 
 “Turn your iPhone upright” on an iPhone Duo is a bug up to build 20. It appeared even when the phone was upright. Update to build 21.
 
-### MD-71
+### ND-71
 
 **Microphone is off**
 
@@ -490,7 +490,7 @@ Skydive can’t hear you without the microphone.
 
 1. Tap Open Settings and turn on Microphone.
 
-### MD-72
+### ND-72
 
 **Skydive isn’t getting your screen**
 
@@ -501,7 +501,7 @@ The screen or microphone stopped reaching OpenAI.
 
 To use a VPN during a call, see [Keep your own VPN](#keep-your-own-vpn).
 
-### MD-73
+### ND-73
 
 **Couldn’t reach Skydive**
 
@@ -510,9 +510,9 @@ Mobile Dive couldn’t start or keep a session with OpenAI. The app shows the re
 1. Check your internet connection and try again.
 2. If you normally use a VPN, Mobile Dive Local replaced it for this call. Open the guide from Details to share one VPN instead.
 
-The integration is unofficial, so OpenAI can change it at any time. A declined account is [MD-76](#md-76) from build 21.
+The integration is unofficial, so OpenAI can change it at any time. A declined account is [ND-76](#nd-76) from build 21.
 
-### MD-74
+### ND-74
 
 **ChatGPT needs attention**
 
@@ -520,7 +520,7 @@ Your sign-in expired or wasn’t approved. The app shows the reason.
 
 Connect ChatGPT again. Pairing and setup stay as they are.
 
-### MD-75
+### ND-75
 
 **Skydive stopped the call**
 
@@ -529,9 +529,9 @@ Skydive reported a problem that ended the call, or refused to start it. The app 
 1. If the message mentions a limit, check your Skydive usage in ChatGPT and start again after it resets.
 2. Otherwise tap Try again. If it keeps happening, send the report from Details.
 
-Up to build 19, any error from Skydive ended the call and showed MD-73 with “Check your plan and usage”, even when the plan was fine. From build 20 a call carries on after an error that only turned down one step.
+Up to build 19, any error from Skydive ended the call and showed ND-73 with “Check your plan and usage”, even when the plan was fine. From build 20 a call carries on after an error that only turned down one step.
 
-### MD-76
+### ND-76
 
 **This account can’t use Skydive**
 
@@ -541,4 +541,4 @@ OpenAI turned down the ChatGPT account you connected (HTTP 401 or 403). This is 
 2. In the EEA, the UK and Switzerland, only Business Premium includes it.
 3. If you have more than one account or workspace, sign out in Mobile Dive and connect the right one.
 
-Plans and regions change. [OpenAI’s Skydive page](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac) has the current list. Up to build 20 this appeared as MD-73.
+Plans and regions change. [OpenAI’s Skydive page](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac) has the current list. Up to build 20 this appeared as ND-73.
