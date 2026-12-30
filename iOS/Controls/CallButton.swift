@@ -25,7 +25,7 @@ struct CallButton: ControlWidget {
                 case .stopping: Label("Ending Call…", systemImage: "hourglass")
                 }
             }
-            .tint(phase == .stopping ? .orange : phase == .live ? .red : Color(red: 0.04, green: 0.42, blue: 0.84))
+            .tint(phase == .stopping ? .orange : phase == .live ? .red : CallColor.blue)
         }
         .displayName("NiuDive")
         .description("Start or end a NiuDive call.")

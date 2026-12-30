@@ -14,9 +14,11 @@ struct CallSight {
 
 /// The colors of the app, with one meaning each: blue is at work, gold waits for
 /// the owner, green is done, red stops. Black glass needs lighter ones than paper.
-private enum CallColor {
+enum CallColor {
+    /// The logo's own blue, as in the app.
+    static let blue = shade(0x0678D8)
     static let ink = shade(0x111114), gold = shade(0xFFC014), stop = shade(0xD70015)
-    static func work(_ dark: Bool) -> Color { shade(dark ? 0x2FC1FF : 0x0A6CD6) }
+    static func work(_ dark: Bool) -> Color { dark ? shade(0x2FC1FF) : blue }
     static func good(_ dark: Bool) -> Color { shade(dark ? 0x3DDC76 : 0x1B7F3F) }
     static func bad(_ dark: Bool) -> Color { shade(dark ? 0xFF6961 : 0xD70015) }
     private static func shade(_ hex: UInt32) -> Color {

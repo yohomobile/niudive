@@ -1,7 +1,9 @@
 import SwiftUI
 
-/// Apple's own colors, so pages look and adapt like the rest of iOS. Gold is
-/// the logo's and only ever marks the owner's turn in the water and pictures.
+/// Apple's own colors, so pages look and adapt like the rest of iOS, except two
+/// that come from the logo: blue for whatever can be tapped (AccentColor in the
+/// assets is the same one), and gold, which only ever marks the owner's turn in
+/// the water and pictures.
 enum FlightPalette {
     static let ground = Color(.systemBackground)
     /// The quiet part of a bar or track.
@@ -9,7 +11,7 @@ enum FlightPalette {
     static let line = Color(.separator)
     static let ink = Color(.label)
     static let detail = Color(.secondaryLabel)
-    static let blue = Color.blue
+    static let blue = shade(0x0678D8)
     static let gold = shade(0xFFC014)
     static let good = Color.green
     static let stop = Color.red

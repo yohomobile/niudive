@@ -36,7 +36,7 @@ targets:
         # Apple's model package names functions that early betas of iOS 27 lack. The app never calls them, so it still opens there.
         OTHER_LDFLAGS: "$(inherited) -weak_framework FoundationModels"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         # For the one script below, which removes a file from the app.
         ENABLE_USER_SCRIPT_SANDBOXING: NO
     postBuildScripts:

@@ -1,5 +1,5 @@
 /* NiuDive. White, the system font, blue for what you can press, gold only in the water, the pictures and the full stop. */
-:root { --ink: #111114; --grey: #67676D; --blue: #0A6CD6; --sea: #08519F; --gold: #FFC014; --side: max(24px, min(160px, 11.1vw)); color-scheme: light; }
+:root { --ink: #111114; --grey: #67676D; --blue: #0678D8; --sea: #08519F; --gold: #FFC014; --side: max(24px, min(160px, 11.1vw)); color-scheme: light; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { background: #fff; color: var(--ink); font: 400 17px/25px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif; -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
@@ -83,7 +83,7 @@ h3 + p { margin-top: 8px; color: var(--grey); }
 .view .signal { right: 28px; top: 21px; width: 72px; height: 14px; }
 .i { width: 21px; height: 21px; flex: none; }
 .bar { left: 128px; bottom: 8px; width: 134px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .9); }
-.tools { right: 16px; top: 62px; display: flex; padding: 0 6px; height: 44px; align-items: center; border-radius: 22px; background: rgba(255, 255, 255, .82); box-shadow: 0 0 0 .5px rgba(17, 17, 19, .08), 0 2px 6px rgba(17, 17, 19, .05), 0 10px 28px rgba(17, 17, 19, .09); color: #0088FF; }
+.tools { right: 16px; top: 62px; display: flex; padding: 0 6px; height: 44px; align-items: center; border-radius: 22px; background: rgba(255, 255, 255, .82); box-shadow: 0 0 0 .5px rgba(17, 17, 19, .08), 0 2px 6px rgba(17, 17, 19, .05), 0 10px 28px rgba(17, 17, 19, .09); color: var(--blue); }
 .tools .i { margin: 0 11px; }
 .timer { right: 16px; top: 62px; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 18px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 .5px rgba(17, 17, 19, .08), 0 2px 6px rgba(17, 17, 19, .05), 0 10px 28px rgba(17, 17, 19, .09); }
 .timer::before { content: ""; width: 8px; height: 8px; border-radius: 4px; background: #FF3B30; }
@@ -112,9 +112,9 @@ h3 + p { margin-top: 8px; color: var(--grey); }
 .key.end { left: 20px; right: 20px; bottom: 30px; color: #D70015; }
 .pair { left: 20px; right: 20px; bottom: 92px; display: flex; gap: 10px; }
 .pair .key { flex: 1; min-width: 0; }
-.key.yes { background: #0088FF; color: #fff; }
+.key.yes { background: var(--blue); color: #fff; }
 .field { left: 20px; right: 20px; bottom: 90px; display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 6px 0 18px; border-radius: 26px; background: rgba(255, 255, 255, .86); color: rgba(17, 17, 20, .6); }
-.field i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 20px; background: #0088FF; color: #fff; }
+.field i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 20px; background: var(--blue); color: #fff; }
 
 /* Three ways to start */
 .art { position: relative; width: 350px; height: 238px; overflow: hidden; text-align: start; }
