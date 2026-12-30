@@ -636,6 +636,5 @@ private struct SpeakButton: View {
 }
 
 enum Maker {
-    static let coffee = URL(string: "https://buy.stripe.com/28EeVdgx83lS7Z64haeZ201")!
     static let site = URL(string: "https://niudive.com")!
 }
