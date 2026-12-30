@@ -24,7 +24,7 @@ LINKS = {"openai": "https://openai.com/policies/privacy-policy/", "apple": "http
     "fix": CODE + "/blob/main/Docs/Troubleshooting.md", "coffee": "https://buy.stripe.com/28EeVdgx83lS7Z64haeZ201"}
 # Lines in src/ that begin with {{?store}}, {{?soon}} or {{?mail}} stay only while that is so.
 STORE = ""   # The App Store address, once the app is there.
-MAIL = ""    # Where people write for help. The support page leaves that part out until there is one.
+MAIL = "support@niudive.com"   # Where people write for help. The support page leaves that part out until there is one.
 LINKS |= {"store": STORE, "mail": "mailto:" + MAIL}
 SHOWN = {"store": bool(STORE), "soon": not STORE, "mail": bool(MAIL)}
 PAGES = {"home": "index.html", "privacy": "privacy.html", "support": "support.html", "missing": "404.html"}
