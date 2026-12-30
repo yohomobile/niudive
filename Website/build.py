@@ -21,7 +21,7 @@ LINKS = {"openai": "https://openai.com/policies/privacy-policy/", "apple": "http
     "github": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement", "jsdelivr": "https://www.jsdelivr.com/terms/privacy-policy",
     "openrouter": "https://openrouter.ai/privacy", "elevenlabs": "https://elevenlabs.io/privacy-policy",
     "code": CODE, "compare": CODE + "#without-a-chatgpt-plan",
-    "fix": CODE + "/blob/main/Docs/Troubleshooting.md", "coffee": "https://buy.stripe.com/28EeVdgx83lS7Z64haeZ201"}
+    "fix": CODE + "/blob/main/Docs/Troubleshooting.md"}
 # Lines in src/ that begin with {{?store}}, {{?soon}} or {{?mail}} stay only while that is so.
 STORE = ""   # The App Store address, once the app is there.
 MAIL = "support@niudive.com"   # Where people write for help. The support page leaves that part out until there is one.
