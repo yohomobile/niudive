@@ -79,7 +79,7 @@ struct FlightGuide: View {
         }
         return Page(title: "Check your iPhone", words: "NiuDive checks that it can tap and type on this iPhone.",
             steps: ["If iOS asks to add a VPN, tap **Allow** and enter your passcode.", "Keep NiuDive open until it’s done."],
-            note: "The local VPN may disconnect yours. Setup may download 20.5 MB and send device details to Apple.")
+            note: "Uses a local VPN, which may disconnect yours.")
     }
 
     /// Everything about getting the AI on this iPhone, on the page itself.

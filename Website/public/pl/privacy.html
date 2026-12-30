@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Prywatność · NiuDive</title>
-<meta name="description" content="NiuDive to niezależna aplikacja na iPhone’a. Ta strona dotyczy samodzielnej wersji beta.">
+<meta name="description" content="NiuDive to niezależna aplikacja na iPhone’a. Ta strona mówi, z czego aplikacja korzysta, kto to otrzymuje i jak to usunąć.">
 <link rel="canonical" href="https://niudive.com/pl/privacy">
 <link rel="alternate" hreflang="en" href="https://niudive.com/privacy">
 <link rel="alternate" hreflang="cs" href="https://niudive.com/cs/privacy">
@@ -41,7 +41,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NiuDive">
 <meta property="og:title" content="Prywatność · NiuDive">
-<meta property="og:description" content="NiuDive to niezależna aplikacja na iPhone’a. Ta strona dotyczy samodzielnej wersji beta.">
+<meta property="og:description" content="NiuDive to niezależna aplikacja na iPhone’a. Ta strona mówi, z czego aplikacja korzysta, kto to otrzymuje i jak to usunąć.">
 <meta property="og:url" content="https://niudive.com/pl/privacy">
 <meta property="og:image" content="https://niudive.com/card.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -79,12 +79,11 @@
 <a href="/pl/#questions">Pytania</a>
 <a href="https://github.com/yohomobile/niudive">GitHub</a>
 </nav>
-<a class="button" href="https://github.com/yohomobile/niudive">Pobierz betę</a>
 </header>
 <main id="main">
 <div class="title">
 <h1>Prywatność</h1>
-<p class="lead">NiuDive to niezależna aplikacja na iPhone’a. Ta strona dotyczy samodzielnej wersji beta.</p>
+<p class="lead">NiuDive to niezależna aplikacja na iPhone’a. Ta strona mówi, z czego aplikacja korzysta, kto to otrzymuje i jak to usunąć.</p>
 </div>
 <div class="reading">
 <nav class="toc" aria-label="Prywatność">
@@ -100,16 +99,18 @@
 <article>
 <h2 id="before">Zanim udostępnisz</h2>
 <p>Aplikacja przechowuje dane parowania i logowania w pęku kluczy iPhone’a. Lokalny VPN łączy się z usługami programistycznymi na tym iPhonie i może rozłączyć inny VPN. Test stuknięcia działa bez logowania i bez wysyłania ekranu lub głosu do OpenAI.</p>
-<p>Jeśli brakuje plików wsparcia programisty, aplikacja pobiera je podczas konfiguracji ze społecznościowego serwera lustrzanego na GitHub. Ekran konfiguracji informuje o tym przed rozpoczęciem. GitHub otrzymuje żądanie pobrania. Jeśli GitHub jest niedostępny, otrzymuje je zamiast niego kopia tego samego lustra w jsDelivr. Aplikacja sprawdza pliki i wysyła do Apple identyfikatory urządzenia, aby autoryzować instalację.</p>
+<p>VPN służy tylko do tego, żeby aplikacja mogła połączyć się z usługami programistycznymi tego iPhone’a. Nie przesyła Twojego przeglądania ani ruchu innych aplikacji. NiuDive nie sprzedaje, nie wykorzystuje ani nie ujawnia stronom trzecim żadnych danych z VPN, w żadnym celu.</p>
+<p>Jeśli brakuje obsługi programisty, aplikacja zapyta, zanim pobierze ją z serwera lustrzanego społeczności na GitHubie. GitHub otrzymuje żądanie pobrania. Jeśli GitHub jest niedostępny, otrzymuje je zamiast niego kopia tego samego lustra w jsDelivr. Aplikacja sprawdza pliki i wysyła do Apple identyfikatory urządzenia, aby autoryzować instalację.</p>
 <p>Gdy opcja „Czytaj odpowiedzi” jest włączona, odpowiedzi czyta własny głos iPhone’a. Jeśli wybierzesz inny głos, aplikacja jednorazowo pobierze go z Hugging Face, które otrzyma żądanie pobrania. Potem działa on na Twoim iPhonie, a to, co mówi, nie jest do nikogo wysyłane.</p>
 <h2 id="during">Podczas sesji</h2>
+<p>Przed pierwszą rozmową z każdą AI aplikacja pokazuje, kto otrzymuje Twój głos i ekran. Żadna rozmowa nie rozpocznie się, dopóki się nie zgodzisz.</p>
 <p>Gdy zgodzisz się na udostępnianie, OpenAI otrzymuje Twój głos, każdą odpowiedź napisaną do NiuDive i cały udostępniany ekran, w tym powiadomienia i wszystko, na co się przełączysz. Udostępnianie trwa także po otwarciu NiuDive, dopóki go nie zatrzymasz. Aplikacja wysyła informacje o sesji i działaniach, a instrukcje i odpowiedzi otrzymuje bezpośrednio. NiuDive nie prowadzi przekaźnika multimediów. Model może popełniać błędy. Bądź obecny, unikaj wrażliwych ekranów i zatrzymaj udostępnianie wskaźnikiem, zanim wpiszesz prywatne dane.</p>
 <p>Niezależne logowanie może być opisane jako Codex. Twoje konto i korzystanie z usługi podlegają <a href="https://openai.com/policies/privacy-policy/">polityce prywatności OpenAI</a>. Zobacz też <a href="https://www.apple.com/legal/privacy/">politykę prywatności Apple</a>, <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">oświadczenie o prywatności GitHub</a> i <a href="https://www.jsdelivr.com/terms/privacy-policy">politykę prywatności jsDelivr</a>.</p>
 <h2 id="openrouter">Z OpenRouter</h2>
 <p>Zamiast ChatGPT możesz używać OpenRouter. Wtedy podczas rozmowy Twój głos trafia do ElevenLabs, a obrazy całego ekranu do firmy obsługującej wybrany model, na przykład Anthropic, gdy pracuje nad prośbą. Razem z nimi trafiają Twoje słowa i wykonane kroki. Wszystko przechodzi przez OpenRouter. NiuDive prosi OpenRouter, by dla modelu korzystał tylko z usług, które nie przechowują Twoich danych, chyba że zmienisz to w „Zaawansowane”. Ta prośba nie obejmuje mowy. Twój klucz OpenRouter pozostaje w pęku kluczy iPhone’a i jest wysyłany tylko do OpenRouter. Zobacz <a href="https://openrouter.ai/privacy">politykę prywatności OpenRouter</a> i <a href="https://elevenlabs.io/privacy-policy">ElevenLabs</a>.</p>
-<p>TokenQiao to eksperyment w Ustawieniach, domyślnie wyłączony. Gdy jest włączony, iPhone zamienia twoją mowę na tekst, po jednym języku naraz. TokenQiao i dostawca modelu dostają ten tekst, to, co piszesz do NiuDive, wykonane kroki i obrazy całego ekranu, gdy pracują nad prośbą. Nigdy nie dostają twojego głosu ani notatek NiuMemo. Twój klucz TokenQiao zostaje w pęku kluczy iPhone’a i jest wysyłany tylko do TokenQiao.</p>
+<p>TokenQiao to opcja w Ustawieniach, domyślnie wyłączona. Gdy jest włączony, iPhone zamienia twoją mowę na tekst, po jednym języku naraz. TokenQiao i dostawca modelu dostają ten tekst, to, co piszesz do NiuDive, wykonane kroki i obrazy całego ekranu, gdy pracują nad prośbą. Nigdy nie dostają twojego głosu ani notatek NiuMemo. Twój klucz TokenQiao zostaje w pęku kluczy iPhone’a i jest wysyłany tylko do TokenQiao.</p>
 <h2 id="local">Z opcją Lokalna</h2>
-<p>Możesz używać opcji Lokalna – eksperymentalnej AI działającej na Twoim iPhonie. Podczas rozmowy Twój głos, ekran i jej działania zostają na iPhonie. Jeśli poprosisz o stronę lub wyszukiwanie, Safari otworzy je jak zwykle. Model jest pobierany raz z GitHub, który otrzymuje żądanie pobrania. NiuDive prowadzi na Twoim iPhonie dziennik tego, co ta AI usłyszała, wybrała i wpisała, abyś mógł zbadać problem. Nie jest on do nikogo wysyłany. Możesz go skopiować jako raport diagnostyczny w Ustawienia › Twoja AI › Lokalna.</p>
+<p>Możesz używać opcji Lokalna – AI działającej na Twoim iPhonie. Podczas rozmowy Twój głos, ekran i jej działania zostają na iPhonie. Jeśli poprosisz o stronę lub wyszukiwanie, Safari otworzy je jak zwykle. Model jest pobierany raz z GitHub, który otrzymuje żądanie pobrania. NiuDive prowadzi na Twoim iPhonie dziennik tego, co ta AI usłyszała, wybrała i wpisała, abyś mógł zbadać problem. Nie jest on do nikogo wysyłany. Możesz go skopiować jako raport diagnostyczny w Ustawienia › Twoja AI › Lokalna.</p>
 <h2 id="memo">Z NiuMemo</h2>
 <p>NiuMemo otrzymuje wyszukiwania i notatki, które prosisz zapisać. Pamięć rozmów jest domyślnie wyłączona. Gdy pamięć rozmów jest włączona, podczas rozmów Skydive OpenAI może otrzymać część notatek z wybranego obszaru roboczego. Od kompilacji 58 rozmowy z inną AI nie korzystają z NiuMemo. NiuDive stara się pomijać dane wrażliwe przy udostępnianiu notatek. Wszystko, co jest wyświetlane lub wpisywane na udostępnianym ekranie, pozostaje widoczne dla dostawcy rozmowy. Pamięć rozmów możesz wyłączyć w NiuMemo.</p>
 <h2 id="notifications">Powiadomienia</h2>
@@ -117,8 +118,7 @@
 <h2 id="phone">W Twoim telefonie</h2>
 <p>NiuDive przechowuje lokalnie dane diagnostyczne, takie jak stan połączenia, czasy i liczby działań. Te zapisy nie obejmują nagrań z mikrofonu, zrzutów ekranu ani – poza opisanym wyżej dziennikiem opcji Lokalna – wpisanego tekstu. Wyloguj się w Ustawieniach, aby usunąć zapisaną sesję. Aby wyczyścić parowanie, otwórz Ustawienia › Połączenie i wybierz „Usuń parowanie”. Zaufanie cofnij osobno w Trybie dewelopera, a VPN usuń w Ustawieniach iPhone’a.</p>
 <h2 id="website">Witryna i opinie</h2>
-<p>Ta witryna jest hostowana w Cloudflare Pages i korzysta z Google Analytics do mierzenia odwiedzin oraz źródeł wejść. Nie ma skryptów reklamowych. Jeśli wcześniej zapisano Cię na listę oczekujących, Twój adres e-mail i czas zapisu pozostają w Firebase, aby informować o dostępności bety. Odpowiedz na zaproszenie, aby poprosić o usunięcie. W sprawach prywatności lub usunięcia danych skorzystaj z kontaktu do programisty w TestFlight. Nigdy nie podawaj kodów logowania ani danych parowania.</p>
-<p>O poprzedniej aplikacji towarzyszącej przeczytasz we <a href="https://github.com/yohomobile/niudive/blob/eaf5c9b/Website/public/privacy.html">wcześniejszej informacji o prywatności</a>.</p>
+<p>Ta witryna jest hostowana w Cloudflare Pages i korzysta z Google Analytics do mierzenia odwiedzin oraz źródeł wejść. Nie ma skryptów reklamowych. W sprawach prywatności lub usunięcia danych napisz do nas ze strony Wsparcie. Nigdy nie podawaj kodów logowania ani danych parowania.</p>
 </article>
 </div>
 </main>
@@ -128,11 +128,12 @@
 <div class="floor">
 <div class="ready">
 <h2>Możemy zaczynać.</h2>
-<p class="go"><a class="button white" href="https://github.com/yohomobile/niudive">Pobierz betę</a><a class="more" href="https://github.com/yohomobile/niudive">Zobacz kod</a></p>
+<p class="go"><a class="button white" href="/pl/#setup">Zobacz, jak to działa</a><a class="more" href="https://github.com/yohomobile/niudive">Zobacz kod</a></p>
 </div>
 <ul class="links">
 <li><a href="/pl/#setup">Instalacja</a></li>
 <li><a href="/pl/#questions">Pytania</a></li>
+<li><a href="/pl/support">Wsparcie</a></li>
 <li><a href="/pl/privacy">Prywatność</a></li>
 <li><a href="https://github.com/yohomobile/niudive/blob/main/Docs/Troubleshooting.md">Rozwiąż problem</a></li>
 <li><a href="https://github.com/yohomobile/niudive">GitHub</a></li>

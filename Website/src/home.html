@@ -2,8 +2,10 @@
 <div class="words">
 <h1 class="big{{#hero_title}}">{{!hero_title}}</h1>
 <p class="lead">{{hero_body}}</p>
-<p class="go"><a class="button" href="{{/code}}">{{get_beta}}</a><a class="more" href="{{/code}}">{{view_github}}</a></p>
-<p class="note">{{free_note}}</p>
+{{?store}}<p class="go"><a class="button" href="{{/store}}">{{get_app}}</a><a class="more" href="{{/code}}">{{view_github}}</a></p>
+{{?store}}<p class="note">{{free_note}}</p>
+{{?soon}}<p class="go"><a class="button" href="#setup">{{see_how}}</a><a class="more" href="{{/code}}">{{view_github}}</a></p>
+{{?soon}}<p class="note">{{soon_note}}</p>
 </div>
 <div class="phone big home-screen" aria-hidden="true"><div class="glass"><div class="view"><span class="island"></span><span class="clock">9:41</span><svg class="i signal"><use href="#status"/></svg>
 <span class="tools"><svg class="i "><use href="#share"/></svg><svg class="i "><use href="#books"/></svg><svg class="i "><use href="#help"/></svg><svg class="i "><use href="#gear"/></svg></span>

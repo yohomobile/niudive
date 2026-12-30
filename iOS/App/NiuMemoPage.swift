@@ -38,7 +38,7 @@ struct NiuMemoPage: View {
     private var searchTerm: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
-        ChoicePage(title: "NiuMemo Beta") {
+        ChoicePage(title: "NiuMemo") {
             if blocked {
                 FlightRow(title: "Stop sharing to open NiuMemo.", icon: "lock")
             } else if scene == .active {
@@ -117,7 +117,7 @@ struct NiuMemoPage: View {
 
     private var connection: some View {
         Group {
-            Text("Connect NiuMemo to use your saved notes in NiuDive. You’ll review the beta terms in your browser.")
+            Text("Connect NiuMemo to use your saved notes in NiuDive. You’ll review the terms in your browser.")
                 .foregroundStyle(FlightPalette.detail).wordsOnPage()
             if client.connected {
                 Button("Retry connection", action: restore).buttonStyle(FlightButton()).disabled(accountBusy).onPage()

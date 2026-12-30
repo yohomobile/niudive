@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Quyền riêng tư · NiuDive</title>
-<meta name="description" content="NiuDive là ứng dụng iPhone độc lập. Trang này áp dụng cho bản beta độc lập.">
+<meta name="description" content="NiuDive là ứng dụng iPhone độc lập. Trang này cho biết ứng dụng dùng gì, ai nhận được và cách xóa.">
 <link rel="canonical" href="https://niudive.com/vi/privacy">
 <link rel="alternate" hreflang="en" href="https://niudive.com/privacy">
 <link rel="alternate" hreflang="cs" href="https://niudive.com/cs/privacy">
@@ -41,7 +41,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NiuDive">
 <meta property="og:title" content="Quyền riêng tư · NiuDive">
-<meta property="og:description" content="NiuDive là ứng dụng iPhone độc lập. Trang này áp dụng cho bản beta độc lập.">
+<meta property="og:description" content="NiuDive là ứng dụng iPhone độc lập. Trang này cho biết ứng dụng dùng gì, ai nhận được và cách xóa.">
 <meta property="og:url" content="https://niudive.com/vi/privacy">
 <meta property="og:image" content="https://niudive.com/card.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -79,12 +79,11 @@
 <a href="/vi/#questions">Câu hỏi</a>
 <a href="https://github.com/yohomobile/niudive">GitHub</a>
 </nav>
-<a class="button" href="https://github.com/yohomobile/niudive">Tải bản beta</a>
 </header>
 <main id="main">
 <div class="title">
 <h1>Quyền riêng tư</h1>
-<p class="lead">NiuDive là ứng dụng iPhone độc lập. Trang này áp dụng cho bản beta độc lập.</p>
+<p class="lead">NiuDive là ứng dụng iPhone độc lập. Trang này cho biết ứng dụng dùng gì, ai nhận được và cách xóa.</p>
 </div>
 <div class="reading">
 <nav class="toc" aria-label="Quyền riêng tư">
@@ -100,16 +99,18 @@
 <article>
 <h2 id="before">Trước khi chia sẻ</h2>
 <p>Ứng dụng lưu thông tin ghép đôi và đăng nhập trong Chuỗi khóa của iPhone. VPN cục bộ kết nối với dịch vụ nhà phát triển trên iPhone này và có thể ngắt một VPN khác. Bài thử chạm hoạt động mà không cần đăng nhập hay gửi màn hình, giọng nói của bạn cho OpenAI.</p>
-<p>Nếu thiếu tệp hỗ trợ nhà phát triển, ứng dụng tải về từ một máy chủ sao chép của cộng đồng trên GitHub trong lúc thiết lập. Màn hình thiết lập báo trước khi bạn bắt đầu. GitHub nhận được yêu cầu tải. Nếu không kết nối được GitHub, bản sao của cùng máy chủ đó trên jsDelivr sẽ nhận thay. Ứng dụng kiểm tra các tệp và gửi mã định danh thiết bị cho Apple để cấp phép cài đặt.</p>
+<p>VPN chỉ có để ứng dụng truy cập được các dịch vụ dành cho nhà phát triển trên chính iPhone này. VPN không chuyển hoạt động duyệt web của bạn hay lưu lượng của ứng dụng khác. NiuDive không bán, sử dụng hoặc tiết lộ bất kỳ dữ liệu nào từ VPN cho bên thứ ba, vì bất kỳ mục đích gì.</p>
+<p>Nếu thiếu phần hỗ trợ nhà phát triển, ứng dụng sẽ hỏi trước khi tải về từ một máy chủ phản chiếu của cộng đồng trên GitHub. GitHub nhận được yêu cầu tải. Nếu không kết nối được GitHub, bản sao của cùng máy chủ đó trên jsDelivr sẽ nhận thay. Ứng dụng kiểm tra các tệp và gửi mã định danh thiết bị cho Apple để cấp phép cài đặt.</p>
 <p>Khi bật Đọc câu trả lời, giọng sẵn có của iPhone đọc câu trả lời. Nếu bạn chọn giọng khác, ứng dụng tải giọng đó một lần từ Hugging Face, nơi nhận yêu cầu tải. Sau đó giọng đọc chạy trên iPhone của bạn và nội dung đọc không được gửi cho ai.</p>
 <h2 id="during">Trong phiên sử dụng</h2>
+<p>Trước cuộc gọi đầu tiên với mỗi AI, ứng dụng cho biết ai nhận được giọng nói và màn hình của bạn. Không cuộc gọi nào bắt đầu cho đến khi bạn đồng ý.</p>
 <p>Khi bạn đồng ý chia sẻ, OpenAI nhận giọng nói của bạn, mọi câu bạn viết trả lời NiuDive và toàn bộ màn hình được chia sẻ, gồm cả thông báo và mọi thứ bạn chuyển sang. Việc chia sẻ vẫn tiếp tục khi bạn mở NiuDive, cho đến khi bạn dừng. Ứng dụng gửi phản hồi về phiên và thao tác, đồng thời nhận chỉ dẫn và câu trả lời trực tiếp. NiuDive không vận hành máy chủ trung chuyển âm thanh, hình ảnh. Mô hình có thể sai. Hãy theo dõi, tránh màn hình nhạy cảm và dừng bằng chỉ báo chia sẻ trước khi nhập thông tin riêng tư.</p>
 <p>Trang đăng nhập độc lập có thể hiện là Codex. Tài khoản và việc sử dụng dịch vụ của bạn tuân theo <a href="https://openai.com/policies/privacy-policy/">chính sách quyền riêng tư của OpenAI</a>. Xem thêm <a href="https://www.apple.com/legal/privacy/">chính sách quyền riêng tư của Apple</a>, <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">tuyên bố quyền riêng tư của GitHub</a> và <a href="https://www.jsdelivr.com/terms/privacy-policy">chính sách quyền riêng tư của jsDelivr</a>.</p>
 <h2 id="openrouter">Với OpenRouter</h2>
 <p>Bạn có thể dùng OpenRouter thay cho ChatGPT. Khi đó trong cuộc gọi, giọng nói của bạn được gửi đến ElevenLabs, còn ảnh toàn bộ màn hình được gửi đến công ty vận hành mô hình bạn chọn, chẳng hạn Anthropic, trong lúc xử lý yêu cầu. Lời bạn nói và các bước đã làm cũng đi kèm. Tất cả đi qua OpenRouter. NiuDive đề nghị OpenRouter chỉ dùng cho mô hình những dịch vụ không lưu dữ liệu của bạn, trừ khi bạn đổi trong Nâng cao. Đề nghị đó không bao gồm giọng nói. Khóa OpenRouter của bạn nằm trong Chuỗi khóa của iPhone và chỉ được gửi đến OpenRouter. Xem <a href="https://openrouter.ai/privacy">chính sách quyền riêng tư của OpenRouter</a> và <a href="https://elevenlabs.io/privacy-policy">của ElevenLabs</a>.</p>
-<p>TokenQiao là một thử nghiệm trong Cài đặt và mặc định đang tắt. Khi đang bật, iPhone của bạn chuyển lời nói thành văn bản, mỗi lần một ngôn ngữ. TokenQiao và nhà cung cấp mô hình nhận văn bản đó, nội dung bạn gõ cho NiuDive, các bước đã thực hiện và hình ảnh toàn bộ màn hình của bạn trong lúc xử lý yêu cầu. Họ không bao giờ nhận giọng nói hay ghi chú NiuMemo của bạn. Khóa TokenQiao của bạn được giữ trong Chuỗi khóa của iPhone và chỉ gửi đến TokenQiao.</p>
+<p>TokenQiao là một tùy chọn trong Cài đặt và mặc định đang tắt. Khi đang bật, iPhone của bạn chuyển lời nói thành văn bản, mỗi lần một ngôn ngữ. TokenQiao và nhà cung cấp mô hình nhận văn bản đó, nội dung bạn gõ cho NiuDive, các bước đã thực hiện và hình ảnh toàn bộ màn hình của bạn trong lúc xử lý yêu cầu. Họ không bao giờ nhận giọng nói hay ghi chú NiuMemo của bạn. Khóa TokenQiao của bạn được giữ trong Chuỗi khóa của iPhone và chỉ gửi đến TokenQiao.</p>
 <h2 id="local">Khi dùng Trên máy</h2>
-<p>Bạn có thể dùng Trên máy, một AI thử nghiệm chạy ngay trên iPhone. Trong cuộc gọi, giọng nói, màn hình và thao tác của AI đều ở lại trên iPhone. Nếu bạn yêu cầu mở trang web hoặc tìm kiếm, Safari mở như bình thường. Mô hình được tải một lần từ GitHub, nơi nhận yêu cầu tải. NiuDive lưu trên iPhone nhật ký những gì AI này đã nghe, chọn và gõ, để bạn có thể tìm hiểu sự cố. Nhật ký không được gửi cho ai. Bạn có thể sao chép thành báo cáo gỡ lỗi trong Cài đặt › AI của bạn › Trên máy.</p>
+<p>Bạn có thể dùng Trên máy, một AI chạy ngay trên iPhone. Trong cuộc gọi, giọng nói, màn hình và thao tác của AI đều ở lại trên iPhone. Nếu bạn yêu cầu mở trang web hoặc tìm kiếm, Safari mở như bình thường. Mô hình được tải một lần từ GitHub, nơi nhận yêu cầu tải. NiuDive lưu trên iPhone nhật ký những gì AI này đã nghe, chọn và gõ, để bạn có thể tìm hiểu sự cố. Nhật ký không được gửi cho ai. Bạn có thể sao chép thành báo cáo gỡ lỗi trong Cài đặt › AI của bạn › Trên máy.</p>
 <h2 id="memo">Khi dùng với NiuMemo</h2>
 <p>NiuMemo nhận các lượt tìm kiếm và những ghi chú bạn yêu cầu lưu. Bộ nhớ cuộc gọi tắt theo mặc định. Khi bộ nhớ cuộc gọi được bật, OpenAI có thể nhận một số ghi chú từ không gian làm việc bạn đã chọn trong các cuộc gọi Skydive. Từ bản dựng 58, cuộc gọi với AI khác không dùng NiuMemo. NiuDive cố gắng loại bỏ thông tin nhạy cảm khi chia sẻ ghi chú. Mọi thứ hiển thị hoặc được nhập trên màn hình đang chia sẻ vẫn hiển thị với nhà cung cấp cuộc gọi. Bạn có thể tắt bộ nhớ cuộc gọi trong NiuMemo.</p>
 <h2 id="notifications">Thông báo</h2>
@@ -117,8 +118,7 @@
 <h2 id="phone">Trên điện thoại của bạn</h2>
 <p>NiuDive lưu trên máy dữ liệu chẩn đoán như trạng thái kết nối, thời gian và số thao tác. Các bản ghi này không gồm âm thanh từ micrô, ảnh chụp màn hình và, trừ nhật ký Trên máy nêu trên, văn bản đã gõ. Đăng xuất trong Cài đặt để xóa phiên đã lưu. Để xóa ghép đôi, mở Cài đặt › Kết nối và chọn Xóa ghép đôi. Thu hồi tin cậy riêng trong Chế độ nhà phát triển và xóa VPN trong Cài đặt iPhone.</p>
 <h2 id="website">Trang web và góp ý</h2>
-<p>Trang web này được lưu trữ trên Cloudflare Pages và dùng Google Analytics để đo lượt truy cập và nguồn giới thiệu. Trang không có mã quảng cáo. Nếu trước đây bạn đã ghi tên vào danh sách chờ, địa chỉ email và thời điểm đăng ký của bạn vẫn nằm trong Firebase để báo khi có bản beta. Trả lời thư mời để yêu cầu xóa. Với câu hỏi về quyền riêng tư hoặc yêu cầu xóa, hãy dùng liên hệ nhà phát triển trong TestFlight. Đừng bao giờ gửi kèm mã đăng nhập hay thông tin ghép đôi.</p>
-<p>Với ứng dụng đồng hành trước đây, xem <a href="https://github.com/yohomobile/niudive/blob/eaf5c9b/Website/public/privacy.html">thông báo quyền riêng tư cũ</a>.</p>
+<p>Trang web này được lưu trữ trên Cloudflare Pages và dùng Google Analytics để đo lượt truy cập và nguồn giới thiệu. Trang không có mã quảng cáo. Nếu có câu hỏi về quyền riêng tư hoặc yêu cầu xóa dữ liệu, hãy viết cho chúng tôi từ trang Hỗ trợ. Đừng bao giờ gửi kèm mã đăng nhập hay thông tin ghép đôi.</p>
 </article>
 </div>
 </main>
@@ -128,11 +128,12 @@
 <div class="floor">
 <div class="ready">
 <h2>Sẵn sàng khi bạn sẵn sàng.</h2>
-<p class="go"><a class="button white" href="https://github.com/yohomobile/niudive">Tải bản beta</a><a class="more" href="https://github.com/yohomobile/niudive">Xem mã nguồn</a></p>
+<p class="go"><a class="button white" href="/vi/#setup">Xem cách hoạt động</a><a class="more" href="https://github.com/yohomobile/niudive">Xem mã nguồn</a></p>
 </div>
 <ul class="links">
 <li><a href="/vi/#setup">Cài đặt ban đầu</a></li>
 <li><a href="/vi/#questions">Câu hỏi</a></li>
+<li><a href="/vi/support">Hỗ trợ</a></li>
 <li><a href="/vi/privacy">Quyền riêng tư</a></li>
 <li><a href="https://github.com/yohomobile/niudive/blob/main/Docs/Troubleshooting.md">Khắc phục sự cố</a></li>
 <li><a href="https://github.com/yohomobile/niudive">GitHub</a></li>

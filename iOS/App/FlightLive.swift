@@ -41,10 +41,11 @@ import AVFAudio
     @Published private(set) var needsPairing=false
     @Published private(set) var installedHere=false
     private var preparing=false
-    /// What happens by itself once the last try has closed.
-    private enum Follow {case retry, prepare, start}
-    private var follow:Follow?
-    private var tries=0, prepared=false, resume=false
+    /// The next call goes to someone its owner hasn't said yes to yet.
+    @Published var asksAgreement=false
+    /// Whether another try begins by itself once the last one has closed.
+    private var retrying=false
+    private var tries=0
     /// A process iOS named as in front while this app was active.
     private var stranger:Int32?
     private var rejoins=0, spoken=0
@@ -301,6 +302,7 @@ import AVFAudio
         guard signedIn,phase == .idle,!signingIn,app.applicationState == .active,app.isProtectedDataAvailable else {return}
         guard PairStore.present else {explain(.pairSaved);return}
         guard AVAudioApplication.shared.recordPermission != .denied else {explain(.microphone);return}
+        guard recipient?.agreed != false else {asksAgreement=true;return}
         fresh()
         begin(test:false)
     }
@@ -309,7 +311,9 @@ import AVFAudio
         fresh()
         begin(test:true)
     }
-    private func fresh(){tries=0;prepared=false;resume=false;follow=nil}
+    /// Who receives the next call, or nobody when the AI is on this iPhone.
+    var recipient:Recipient? {Recipient.next(brain:brain,tokenQiao:usesTokenQiao)}
+    private func fresh(){tries=0;retrying=false}
     /// The owner came back after sorting out what stopped setup.
     private func again(_ fault:FlightFault){
         guard app.isProtectedDataAvailable,PairStore.present else {return}
@@ -320,7 +324,7 @@ import AVFAudio
     func prepareControls(){
         guard supportStep == .offer,phase == .idle,!signingIn,
               app.applicationState == .active,app.isProtectedDataAvailable,PairStore.present else {return}
-        fresh();prepared=true
+        fresh()
         begin(test:true,prepare:true)
     }
     private func begin(test:Bool,prepare:Bool=false,fromControl:Bool=false,path initialPath:FlightPath?=nil){
@@ -377,7 +381,6 @@ import AVFAudio
                 if test {
                     if prepare {FlightAssets.discard()} // iOS has the image now.
                     checked=true;readyForLogin=true
-                    if resume && signedIn {resume=false;follow = .start}
                     finish(nil,code:"check-passed")
                 } else {
                     guard signedIn else {throw CancellationError()}
@@ -397,9 +400,8 @@ import AVFAudio
             catch is SupportOffer {
                 guard ticket==id else {return}
                 readyForLogin=false
-                // Carry on into the download. The setup screen said so before.
-                if prepared {supportStep = .offer}
-                else {prepared=true;resume = !test;supportStep = .checking;follow = .prepare}
+                // Nothing downloads before its owner says so on the setup screen.
+                supportStep = .offer
                 finish(nil,code:"setup-needed")
             }
             catch {
@@ -410,7 +412,7 @@ import AVFAudio
                 if problem == .pairingRejected {needsPairing=true;path.mark("pairing-rejected")}
                 let setup=preparing || (40...59).contains(problem.code)
                 if setup || problem.fix != .retry {readyForLogin=false}
-                if problem.passes,tries<3,app.applicationState == .active {tries+=1;follow = .retry}
+                if problem.passes,tries<3,app.applicationState == .active {tries+=1;retrying=true}
                 finish(problem,code:setup ? "setup-stopped" : (knownPhase=="connected" ? "context-unavailable":"connection-failed"))
             }
         }
@@ -1131,7 +1133,7 @@ import AVFAudio
         service.changeView(revision,after:moved ? issued : capture.lastFrameAt-0.001)
         return true
     }
-    func stop(){follow=nil;tries=9;finish(nil,code:"stopped")}
+    func stop(){retrying=false;tries=9;finish(nil,code:"stopped")}
     private func finish(_ reason:FlightFault?,code:String){
         guard phase != .idle && phase != .stopping else {return}
         let reason=usesTokenQiao && reason == .noMedia ? TokenQiaoCall.noMedia : reason
@@ -1158,9 +1160,9 @@ import AVFAudio
         path?.mark(code,note:reason?.label)
         let restore=restoreData
         let oldDriver=driver,route=tunnel,screen=capture
-        let next=follow,test=checking,install=preparing
-        follow=nil
-        status=next==nil ? "":"Trying again…";todo=[]
+        let retry=retrying,test=checking,install=preparing
+        retrying=false
+        status=retry ? "Trying again…":"";todo=[]
         ask=nil;desk.withdraw()
         oldDriver?.stop()
         retiredReads.merge(oldDriver?.readFailures ?? [:],uniquingKeysWith:+)
@@ -1170,7 +1172,7 @@ import AVFAudio
         audit(code)
         if local {MindLog.add("closing: \(code) \(reason?.label ?? "") \(reason?.message ?? "")")}
         session?.close();session=nil;tokenQiao=nil
-        if next != .retry {PhoneMind.shared.sleep()}
+        if !retry {PhoneMind.shared.sleep()}
         screen?.onReady=nil;screen?.onEnd=nil
         let cleanup = Task { @MainActor in
             defer {
@@ -1201,12 +1203,12 @@ import AVFAudio
                 if problem?.steps.contains(FlightFault.restoreStep)==false {problem?.steps.insert(FlightFault.restoreStep,at:0)}
             }
             let kept=path
-            if let next,off,!offline,problem==nil || next == .retry,app.applicationState == .active,app.isProtectedDataAvailable {
-                if next == .retry {try? await Task.sleep(for:.milliseconds(700*tries))}
+            if retry,off,!offline,app.applicationState == .active,app.isProtectedDataAvailable {
+                try? await Task.sleep(for:.milliseconds(700*tries))
                 if phase == .stopping,app.applicationState == .active,tries<9 {
                     kept?.mark("again",note:problem?.label);kept?.close()
                     link=nil;level=0;pending=false;phase = .idle
-                    begin(test:next == .start ? false:next == .prepare ? true:test,prepare:next == .prepare || (next == .retry && install))
+                    begin(test:test,prepare:install)
                     return
                 }
             }
@@ -1284,6 +1286,7 @@ extension FlightLive {
         account.restoreIfNeeded();usesTokenQiao=TokenQiao.active;signedIn=connected
         guard PairStore.present,!needsPairing else {return .pairSaved}
         guard signedIn,supportStep == .idle,UserDefaults.standard.bool(forKey:"flight.completedSetup") else {return .session("Finish setup first.")}
+        guard recipient?.agreed != false else {return .session("Finish setup first.")}
         return AVAudioApplication.shared.recordPermission == .granted ? nil:.microphone
     }
     fileprivate func startFromControl(received:Double) async throws {

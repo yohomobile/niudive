@@ -12,9 +12,9 @@ struct YourAIPage: View {
             FlightSection(footer: brain == .skydive ? "OpenAI hears you and sees your screen. Changes apply from the next call." : "Changes apply from the next call.") {
                 Pick(title: "Skydive", note: "With your ChatGPT plan. Easiest.", icon: "sparkles", chosen: brain == .skydive) { use(.skydive) }.accessibilityIdentifier("ai.skydive")
                 if PhoneMind.shared.present {
-                    Pick(title: "Local", note: "On this iPhone. Free and private, experimental", icon: "iphone", chosen: brain == .phone) { use(.phone) }.accessibilityIdentifier("ai.phone")
+                    Pick(title: "Local", note: "On this iPhone. Free and private", icon: "iphone", chosen: brain == .phone) { use(.phone) }.accessibilityIdentifier("ai.phone")
                 }
-                Pick(title: "OpenRouter", note: "Models you choose, experimental", icon: "point.topleft.down.to.point.bottomright.curvepath", chosen: brain == .mix) { use(.mix) }.accessibilityIdentifier("ai.mix")
+                Pick(title: "OpenRouter", note: "Models you choose", icon: "point.topleft.down.to.point.bottomright.curvepath", chosen: brain == .mix) { use(.mix) }.accessibilityIdentifier("ai.mix")
             }
             if brain == .mix { MixSections(setup: $setup) }
             if brain == .phone { MindSections() }

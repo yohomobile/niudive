@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>プライバシー · NiuDive</title>
-<meta name="description" content="NiuDiveは独立したiPhoneアプリです。このページは単体ベータ版を対象としています。">
+<meta name="description" content="NiuDiveは独立したiPhoneアプリです。このページでは、アプリが何を使うか、誰が受け取るか、削除する方法を説明します。">
 <link rel="canonical" href="https://niudive.com/ja/privacy">
 <link rel="alternate" hreflang="en" href="https://niudive.com/privacy">
 <link rel="alternate" hreflang="cs" href="https://niudive.com/cs/privacy">
@@ -41,7 +41,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NiuDive">
 <meta property="og:title" content="プライバシー · NiuDive">
-<meta property="og:description" content="NiuDiveは独立したiPhoneアプリです。このページは単体ベータ版を対象としています。">
+<meta property="og:description" content="NiuDiveは独立したiPhoneアプリです。このページでは、アプリが何を使うか、誰が受け取るか、削除する方法を説明します。">
 <meta property="og:url" content="https://niudive.com/ja/privacy">
 <meta property="og:image" content="https://niudive.com/card.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -79,12 +79,11 @@
 <a href="/ja/#questions">よくある質問</a>
 <a href="https://github.com/yohomobile/niudive">GitHub</a>
 </nav>
-<a class="button" href="https://github.com/yohomobile/niudive">ベータ版を入手</a>
 </header>
 <main id="main">
 <div class="title">
 <h1>プライバシー</h1>
-<p class="lead">NiuDiveは独立したiPhoneアプリです。このページは単体ベータ版を対象としています。</p>
+<p class="lead">NiuDiveは独立したiPhoneアプリです。このページでは、アプリが何を使うか、誰が受け取るか、削除する方法を説明します。</p>
 </div>
 <div class="reading">
 <nav class="toc" aria-label="プライバシー">
@@ -100,16 +99,18 @@
 <article>
 <h2 id="before">共有を始める前に</h2>
 <p>アプリはペアリングとサインインの認証情報をiPhoneのキーチェーンに保存します。ローカルVPNはこのiPhone上のデベロッパサービスに接続し、別のVPNを切断することがあります。タップのテストは、サインインしなくても、画面や音声をOpenAIに送らなくても実行できます。</p>
-<p>デベロッパサポートがない場合、アプリは設定中にGitHub上のコミュニティミラーからダウンロードします。設定画面で、開始前にそのことをお知らせします。GitHubはダウンロードのリクエストを受け取ります。GitHubに接続できない場合は、代わりにjsDelivr上の同じミラーのコピーがリクエストを受け取ります。アプリはファイルを確認し、インストールの認証のためにデバイス識別子をAppleに送信します。</p>
+<p>VPNは、アプリがこのiPhone自体のデベロッパサービスに接続するためだけにあります。ブラウジングやほかのアプリの通信は通りません。NiuDiveは、いかなる目的でも、VPNから得たデータを第三者に販売、利用、開示することはありません。</p>
+<p>デベロッパサポートがない場合、アプリはGitHub上のコミュニティミラーからダウンロードする前に確認します。GitHubはダウンロードのリクエストを受け取ります。GitHubに接続できない場合は、代わりにjsDelivr上の同じミラーのコピーがリクエストを受け取ります。アプリはファイルを確認し、インストールの認証のためにデバイス識別子をAppleに送信します。</p>
 <p>「返答を読み上げる」がオンの場合、iPhone本体の声が回答を読み上げます。別の声を選ぶと、アプリはそれをHugging Faceから一度だけダウンロードし、Hugging Faceはそのリクエストを受け取ります。その後、その声はiPhone上で動作し、読み上げる内容はどこにも送信されません。</p>
 <h2 id="during">使用中</h2>
+<p>各AIとの初めての通話の前に、あなたの声と画面を誰が受け取るかをアプリが表示します。同意するまで通話は始まりません。</p>
 <p>共有を承認すると、OpenAIはあなたの声、NiuDiveに書いた返信、そして通知や切り替えた先の画面を含む共有中の画面全体を受け取ります。NiuDiveを開いても、停止するまで共有は続きます。アプリはセッションと操作の結果を送り、指示と回答を直接受け取ります。NiuDiveはメディアの中継サーバーを運営していません。モデルは間違えることがあります。そばで見守り、機密性の高い画面は避け、個人情報を入力する前に共有インジケータから停止してください。</p>
 <p>独立したサインイン画面には「Codex」と表示されることがあります。アカウントとサービスの利用には、<a href="https://openai.com/policies/privacy-policy/">OpenAIのプライバシーポリシー</a>が適用されます。<a href="https://www.apple.com/legal/privacy/">Appleのプライバシーポリシー</a>、<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHubのプライバシーに関する声明</a>、<a href="https://www.jsdelivr.com/terms/privacy-policy">jsDelivrのプライバシーポリシー</a>もご覧ください。</p>
 <h2 id="openrouter">OpenRouterを使う</h2>
 <p>ChatGPTの代わりにOpenRouterを使うこともできます。その場合、通話中の音声はElevenLabsに送られ、依頼の処理中は画面全体の画像が、選んだモデルを運営する会社（Anthropicなど）に送られます。あなたの言葉と実行した手順も一緒に送られます。これらはすべてOpenRouterを経由します。NiuDiveは、「詳細設定」で変更しない限り、データを保持しないサービスだけをそのモデルに使うようOpenRouterに依頼します。この依頼は音声には適用されません。OpenRouterのキーはiPhoneのキーチェーンに保存され、OpenRouterにのみ送信されます。<a href="https://openrouter.ai/privacy">OpenRouterのプライバシーポリシー</a>と<a href="https://elevenlabs.io/privacy-policy">ElevenLabsのプライバシーポリシー</a>をご覧ください。</p>
-<p>TokenQiaoは「設定」にある試験中の機能で、最初はオフです。オンの間は、iPhoneが話した言葉を1言語ずつ文字にします。TokenQiaoとモデルの提供元は、依頼を処理している間、その文字、NiuDiveに入力した内容、実行した操作、画面全体の画像を受け取ります。声やNiuMemoのメモを受け取ることはありません。TokenQiaoのキーはiPhoneのキーチェーンに保管され、TokenQiaoにだけ送られます。</p>
+<p>TokenQiaoは「設定」にあるオプションで、最初はオフです。オンの間は、iPhoneが話した言葉を1言語ずつ文字にします。TokenQiaoとモデルの提供元は、依頼を処理している間、その文字、NiuDiveに入力した内容、実行した操作、画面全体の画像を受け取ります。声やNiuMemoのメモを受け取ることはありません。TokenQiaoのキーはiPhoneのキーチェーンに保管され、TokenQiaoにだけ送られます。</p>
 <h2 id="local">ローカルを使う場合</h2>
-<p>iPhone上で動作する実験的なAI「ローカル」も使えます。通話中、あなたの声、画面、AIの操作はiPhoneの外に出ません。ウェブサイトや検索を頼むと、Safariが通常どおり開きます。モデルはGitHubから一度だけダウンロードし、GitHubはそのリクエストを受け取ります。問題を調べられるように、NiuDiveはこのAIが聞き取った内容、選んだ操作、入力した内容の記録をiPhoneに残します。この記録はどこにも送信されません。「設定 › 使用するAI › ローカル」からデバッグレポートとしてコピーできます。</p>
+<p>iPhone上で動作するAI「ローカル」も使えます。通話中、あなたの声、画面、AIの操作はiPhoneの外に出ません。ウェブサイトや検索を頼むと、Safariが通常どおり開きます。モデルはGitHubから一度だけダウンロードし、GitHubはそのリクエストを受け取ります。問題を調べられるように、NiuDiveはこのAIが聞き取った内容、選んだ操作、入力した内容の記録をiPhoneに残します。この記録はどこにも送信されません。「設定 › 使用するAI › ローカル」からデバッグレポートとしてコピーできます。</p>
 <h2 id="memo">NiuMemoと併用する場合</h2>
 <p>NiuMemoは、検索内容と、あなたが保存を依頼したメモを受け取ります。通話メモリはデフォルトでオフです。通話メモリがオンの場合、Skydive通話中に、選択したワークスペースのメモの一部をOpenAIが受け取ることがあります。ビルド58以降、ほかのAIとの通話ではNiuMemoを使いません。NiuDiveは、メモを共有するときに機密性の高い情報を除くよう努めます。共有中の画面に表示または入力した内容は、引き続き通話の提供元に見えます。通話メモリはNiuMemoでオフにできます。</p>
 <h2 id="notifications">通知</h2>
@@ -117,8 +118,7 @@
 <h2 id="phone">お使いのiPhoneに保存されるもの</h2>
 <p>NiuDiveは接続状態、所要時間、操作回数などの診断データをiPhone内に保存します。この記録には、マイクの録音、スクリーンショット、（上記のローカルの記録を除き）入力した文字は含まれません。保存されたセッションを削除するには「設定」でサインアウトしてください。ペアリングを消去するには、「設定 › 接続」を開いて「ペアリングを削除」を選びます。信頼の取り消しは「デベロッパモード」で別途行い、VPNはiPhoneの「設定」で削除してください。</p>
 <h2 id="website">ウェブサイトとフィードバック</h2>
-<p>このサイトはCloudflare Pagesでホスティングされており、訪問数と参照元を測定するためにGoogle Analyticsを使用しています。広告スクリプトはありません。以前にウェイトリストに登録した場合、メールアドレスと登録日時はベータ版の案内のためにFirebaseに残っています。削除を希望する場合は招待メールに返信してください。プライバシーに関する質問や削除の依頼は、TestFlightに記載のデベロッパ連絡先をご利用ください。サインインコードやペアリング情報は絶対に含めないでください。</p>
-<p>以前のコンパニオンアプリについては、<a href="https://github.com/yohomobile/niudive/blob/eaf5c9b/Website/public/privacy.html">以前のプライバシーに関するお知らせ</a>をご覧ください。</p>
+<p>このサイトはCloudflare Pagesでホスティングされており、訪問数と参照元を測定するためにGoogle Analyticsを使用しています。広告スクリプトはありません。プライバシーに関する質問や削除のご依頼は、サポートページからご連絡ください。サインインコードやペアリング情報は絶対に含めないでください。</p>
 </article>
 </div>
 </main>
@@ -128,11 +128,12 @@
 <div class="floor">
 <div class="ready">
 <h2>いつでもどうぞ。</h2>
-<p class="go"><a class="button white" href="https://github.com/yohomobile/niudive">ベータ版を入手</a><a class="more" href="https://github.com/yohomobile/niudive">コードを見る</a></p>
+<p class="go"><a class="button white" href="/ja/#setup">使い方を見る</a><a class="more" href="https://github.com/yohomobile/niudive">コードを見る</a></p>
 </div>
 <ul class="links">
 <li><a href="/ja/#setup">セットアップ</a></li>
 <li><a href="/ja/#questions">よくある質問</a></li>
+<li><a href="/ja/support">サポート</a></li>
 <li><a href="/ja/privacy">プライバシー</a></li>
 <li><a href="https://github.com/yohomobile/niudive/blob/main/Docs/Troubleshooting.md">問題を解決</a></li>
 <li><a href="https://github.com/yohomobile/niudive">GitHub</a></li>

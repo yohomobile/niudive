@@ -39,6 +39,8 @@ struct SelfCheckView: View {
         switch kind {
         case "report": FaultSheet(fault: .notFound, report: FlightPath.sample(.notFound))
         case "help": HelpPage {}
+        case "agree": AgreementPage(recipient: .openAI, agree: {}, close: {})
+        case "agree-mix": AgreementPage(recipient: .openRouter, agree: {}, close: {})
         case "router": RouterPage(connect: {}, paste: { _ in nil }, close: {})
         case "settings", "settings-new":
             SettingsPage(paired: kind == "settings", signedIn: kind == "settings", canSignIn: false, brain: .skydive, use: { _ in }, hasAccount: kind == "settings", go: { _ in }, signOut: {}, close: {})
@@ -135,6 +137,8 @@ enum MindLog { static func add(_ words: String) {}; static func woke() {} }
     @Published var signedIn = ProcessInfo.processInfo.arguments.contains("--test-signed-in")
     var hasAccount: Bool { signedIn }
     let usesTokenQiao = false
+    @Published var asksAgreement = false
+    var recipient: Recipient? { Recipient.next(brain: brain, tokenQiao: usesTokenQiao) }
     func tokenQiaoChanged() {}
     @Published var signingIn = false
     @Published var fault: FlightFault? = ProcessInfo.processInfo.arguments.contains("--test-error") ? .vpnLost : nil
@@ -247,9 +251,7 @@ enum MindLog { static func add(_ words: String) {}; static func woke() {} }
         } else if !didFail && ProcessInfo.processInfo.arguments.contains("--test-not-found") {
             didFail=true;fault = .notFound
         } else if ProcessInfo.processInfo.arguments.contains("--test-missing"){
-            // The real app carries on into the download by itself.
             supportStep = .offer
-            prepareControls()
         }else{
             checked=true; readyForLogin=true
         }
@@ -266,6 +268,7 @@ enum MindLog { static func add(_ words: String) {}; static func woke() {} }
     func locked() { stop() }
     func start() {
         precondition(signedIn && !signingIn && phase == .idle)
+        guard recipient?.agreed != false else { asksAgreement = true; return }
         phase = .sharing
     }
     func stop() { phase = .idle;checking=false;supportStep = .idle;todo=[] }

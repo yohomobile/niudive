@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>隱私權 · NiuDive</title>
-<meta name="description" content="NiuDive 是獨立的 iPhone App。本頁適用於獨立測試版。">
+<meta name="description" content="NiuDive 是獨立的 iPhone App。本頁說明 App 使用什麼、誰會收到，以及如何移除。">
 <link rel="canonical" href="https://niudive.com/zh-hant/privacy">
 <link rel="alternate" hreflang="en" href="https://niudive.com/privacy">
 <link rel="alternate" hreflang="cs" href="https://niudive.com/cs/privacy">
@@ -41,7 +41,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NiuDive">
 <meta property="og:title" content="隱私權 · NiuDive">
-<meta property="og:description" content="NiuDive 是獨立的 iPhone App。本頁適用於獨立測試版。">
+<meta property="og:description" content="NiuDive 是獨立的 iPhone App。本頁說明 App 使用什麼、誰會收到，以及如何移除。">
 <meta property="og:url" content="https://niudive.com/zh-hant/privacy">
 <meta property="og:image" content="https://niudive.com/card.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -79,12 +79,11 @@
 <a href="/zh-hant/#questions">常見問題</a>
 <a href="https://github.com/yohomobile/niudive">GitHub</a>
 </nav>
-<a class="button" href="https://github.com/yohomobile/niudive">取得測試版</a>
 </header>
 <main id="main">
 <div class="title">
 <h1>隱私權</h1>
-<p class="lead">NiuDive 是獨立的 iPhone App。本頁適用於獨立測試版。</p>
+<p class="lead">NiuDive 是獨立的 iPhone App。本頁說明 App 使用什麼、誰會收到，以及如何移除。</p>
 </div>
 <div class="reading">
 <nav class="toc" aria-label="隱私權">
@@ -100,16 +99,18 @@
 <article>
 <h2 id="before">開始分享之前</h2>
 <p>App 會將配對與登入憑證儲存在 iPhone 鑰匙圈中。本機 VPN 會連接這支 iPhone 上的開發者服務，並可能中斷其他 VPN。點按測試不需登入，也不會將你的畫面或聲音傳送給 OpenAI。</p>
-<p>若缺少開發者支援檔案，App 會在設定過程中從 GitHub 上的社群鏡像下載。設定畫面會在開始前告知你。GitHub 會收到下載要求。若無法連上 GitHub，則改由 jsDelivr 上同一鏡像的複本接收要求。App 會檢查檔案，並將裝置識別碼傳送給 Apple 以授權安裝。</p>
+<p>VPN 的唯一用途是讓 App 能存取這支 iPhone 本身的開發者服務。它不會傳輸你的網頁瀏覽或其他 App 的流量。NiuDive 不會基於任何目的，將來自 VPN 的任何資料出售、使用或揭露給第三方。</p>
+<p>如果缺少開發者支援檔案，App 會先詢問你，再從 GitHub 上的社群鏡像下載。GitHub 會收到下載要求。若無法連上 GitHub，則改由 jsDelivr 上同一鏡像的複本接收要求。App 會檢查檔案，並將裝置識別碼傳送給 Apple 以授權安裝。</p>
 <p>開啟「朗讀回覆」後，由 iPhone 本身的語音朗讀回答。如果你選擇其他語音，App 會從 Hugging Face 下載一次，Hugging Face 會收到下載要求。之後它就在你的 iPhone 上運作，朗讀的內容不會傳送給任何人。</p>
 <h2 id="during">使用過程中</h2>
+<p>第一次與每個 AI 通話之前，App 會顯示誰會收到你的聲音和螢幕。在你同意之前，通話不會開始。</p>
 <p>當你同意分享後，OpenAI 會收到你的聲音、你寫給 NiuDive 的任何回覆，以及整個分享中的畫面，包括通知和你切換到的任何內容。開啟 NiuDive 時分享仍會繼續，直到你停止為止。App 會傳送工作階段與動作回饋，並直接接收指示與答覆。NiuDive 不經營任何媒體中繼伺服器。模型可能出錯。請留在裝置旁、避開敏感畫面，並在輸入私人資訊前透過分享指示器停止。</p>
 <p>獨立登入頁面可能顯示為 Codex。你的帳號與服務使用適用 <a href="https://openai.com/policies/privacy-policy/">OpenAI 的隱私權政策</a>。另請參閱 <a href="https://www.apple.com/legal/privacy/">Apple 的隱私權政策</a>、<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub 的隱私權聲明</a>及 <a href="https://www.jsdelivr.com/terms/privacy-policy">jsDelivr 的隱私權政策</a>。</p>
 <h2 id="openrouter">用 OpenRouter</h2>
 <p>你可以用 OpenRouter 取代 ChatGPT。此時通話中你的聲音會傳給 ElevenLabs，而在處理要求期間，整個畫面的圖片會傳給你所選模型的營運公司（例如 Anthropic）。你說的話和已執行的步驟也會一併傳送。所有資料都經由 OpenRouter。NiuDive 會要求 OpenRouter 只使用不保留你資料的模型服務，除非你在「進階」中更改。此要求不涵蓋語音。你的 OpenRouter 金鑰保存在 iPhone 鑰匙圈中，且只會傳送給 OpenRouter。請參閱 <a href="https://openrouter.ai/privacy">OpenRouter 的隱私權政策</a>與 <a href="https://elevenlabs.io/privacy-policy">ElevenLabs 的隱私權政策</a>。</p>
-<p>TokenQiao 是「設定」裡的一項實驗功能，預設關閉。開啟後，你的 iPhone 會把你說的話轉成文字，一次只辨識一種語言。TokenQiao 和模型供應商在處理你的要求時，會收到這些文字、你打給 NiuDive 的內容、已執行的步驟，以及你整個螢幕的畫面。它們絕不會收到你的聲音或 NiuMemo 筆記。你的 TokenQiao 金鑰只存在 iPhone 的鑰匙圈裡，而且只會傳給 TokenQiao。</p>
+<p>TokenQiao 是「設定」裡的一個選項，預設關閉。開啟後，你的 iPhone 會把你說的話轉成文字，一次只辨識一種語言。TokenQiao 和模型供應商在處理你的要求時，會收到這些文字、你打給 NiuDive 的內容、已執行的步驟，以及你整個螢幕的畫面。它們絕不會收到你的聲音或 NiuMemo 筆記。你的 TokenQiao 金鑰只存在 iPhone 的鑰匙圈裡，而且只會傳給 TokenQiao。</p>
 <h2 id="local">使用本機模式時</h2>
-<p>你可以使用「本機」，這是在你 iPhone 上執行的實驗性 AI。通話期間，你的聲音、畫面和它的操作都留在 iPhone 上。如果你要求開啟網站或搜尋，Safari 會照常開啟。模型會從 GitHub 下載一次，GitHub 會收到下載要求。NiuDive 會在你的 iPhone 上記錄這個 AI 聽到、選擇和輸入的內容，方便你查找問題。這份記錄不會傳送給任何人。你可以在「設定 › 您的 AI › 本機」中將它拷貝為除錯報告。</p>
+<p>你可以使用「本機」，這是在你 iPhone 上執行的 AI。通話期間，你的聲音、畫面和它的操作都留在 iPhone 上。如果你要求開啟網站或搜尋，Safari 會照常開啟。模型會從 GitHub 下載一次，GitHub 會收到下載要求。NiuDive 會在你的 iPhone 上記錄這個 AI 聽到、選擇和輸入的內容，方便你查找問題。這份記錄不會傳送給任何人。你可以在「設定 › 您的 AI › 本機」中將它拷貝為除錯報告。</p>
 <h2 id="memo">搭配 NiuMemo</h2>
 <p>NiuMemo 會收到你的搜尋內容，以及你要求儲存的筆記。通話記憶預設為關閉。開啟通話記憶後，在 Skydive 通話期間，OpenAI 可能會收到你所選工作區中的部分筆記。從版本 58 起，使用其他 AI 通話時不會用到 NiuMemo。分享筆記時，NiuDive 會盡量略去敏感內容。在分享的螢幕上顯示或輸入的任何內容，你的通話服務供應商仍然看得到。你可以在 NiuMemo 中關閉通話記憶。</p>
 <h2 id="notifications">通知</h2>
@@ -117,8 +118,7 @@
 <h2 id="phone">保存在你手機上的內容</h2>
 <p>NiuDive 會在本機保留診斷資料，例如連線狀態、時間與動作次數。這些記錄不包含麥克風錄音、截圖，以及（除上述本機記錄外）你輸入的文字。在「設定」中登出即可移除已儲存的工作階段。若要清除配對，請開啟「設定 › 連線」並選擇「移除配對」。另請在「開發者模式」中撤銷信任，並在 iPhone 的「設定」中移除 VPN。</p>
 <h2 id="website">網站與意見回饋</h2>
-<p>本網站架設在 Cloudflare Pages 上，並使用 Google Analytics 統計造訪次數與來源。網站沒有廣告程式碼。如果你先前加入過候補名單，你的電子郵件地址和登記時間仍保存在 Firebase，用於通知測試版開放。要求移除請回覆你收到的邀請信。隱私問題或刪除要求，請使用 TestFlight 中的開發者聯絡方式。請勿附上登入驗證碼或配對資訊。</p>
-<p>舊版輔助工具請參閱<a href="https://github.com/yohomobile/niudive/blob/eaf5c9b/Website/public/privacy.html">先前的隱私權聲明</a>。</p>
+<p>本網站架設在 Cloudflare Pages 上，並使用 Google Analytics 統計造訪次數與來源。網站沒有廣告程式碼。如有隱私權問題或刪除要求，請從「支援服務」頁面寫信給我們。請勿附上登入驗證碼或配對資訊。</p>
 </article>
 </div>
 </main>
@@ -128,11 +128,12 @@
 <div class="floor">
 <div class="ready">
 <h2>準備好就開始吧。</h2>
-<p class="go"><a class="button white" href="https://github.com/yohomobile/niudive">取得測試版</a><a class="more" href="https://github.com/yohomobile/niudive">查看原始碼</a></p>
+<p class="go"><a class="button white" href="/zh-hant/#setup">看看如何運作</a><a class="more" href="https://github.com/yohomobile/niudive">查看原始碼</a></p>
 </div>
 <ul class="links">
 <li><a href="/zh-hant/#setup">安裝設定</a></li>
 <li><a href="/zh-hant/#questions">常見問題</a></li>
+<li><a href="/zh-hant/support">支援服務</a></li>
 <li><a href="/zh-hant/privacy">隱私權</a></li>
 <li><a href="https://github.com/yohomobile/niudive/blob/main/Docs/Troubleshooting.md">解決問題</a></li>
 <li><a href="https://github.com/yohomobile/niudive">GitHub</a></li>

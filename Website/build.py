@@ -20,20 +20,29 @@ HREFLANG = {"es": "es-ES", "es-419": "es"}
 LINKS = {"openai": "https://openai.com/policies/privacy-policy/", "apple": "https://www.apple.com/legal/privacy/",
     "github": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement", "jsdelivr": "https://www.jsdelivr.com/terms/privacy-policy",
     "openrouter": "https://openrouter.ai/privacy", "elevenlabs": "https://elevenlabs.io/privacy-policy",
-    "previous": CODE + "/blob/eaf5c9b/Website/public/privacy.html", "code": CODE, "compare": CODE + "#without-a-chatgpt-plan",
+    "code": CODE, "compare": CODE + "#without-a-chatgpt-plan",
     "fix": CODE + "/blob/main/Docs/Troubleshooting.md", "coffee": "https://buy.stripe.com/28EeVdgx83lS7Z64haeZ201"}
-PAGES = {"home": "index.html", "privacy": "privacy.html", "missing": "404.html"}
+# Lines in src/ that begin with {{?store}}, {{?soon}} or {{?mail}} stay only while that is so.
+STORE = ""   # The App Store address, once the app is there.
+MAIL = ""    # Where people write for help. The support page leaves that part out until there is one.
+LINKS |= {"store": STORE, "mail": "mailto:" + MAIL}
+SHOWN = {"store": bool(STORE), "soon": not STORE, "mail": bool(MAIL)}
+PAGES = {"home": "index.html", "privacy": "privacy.html", "support": "support.html", "missing": "404.html"}
 # The phones on the page say what the app says.
 APP = json.loads((HERE.parent / "iOS/App/Localizable.xcstrings").read_text())["strings"]
 
 def folder(code): return "" if code == "en" else "/" + code.lower()
-def address(code, page): return folder(code) + {"home": "/", "privacy": "/privacy", "missing": "/404"}[page]
+def address(code, page): return folder(code) + {"home": "/", "privacy": "/privacy", "support": "/support", "missing": "/404"}[page]
 def width(text): return sum(2 if unicodedata.east_asian_width(c) in "WF" else 0 if unicodedata.combining(c) else 1 for c in text)
 
 def rich(text):
     text = html.escape(text, quote=False).replace("\n", "<br>")
     text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
     return re.sub(r"\[(.+?)\]\((\w+)\)", lambda m: f'<a href="{LINKS[m[2]]}">{m[1]}</a>', text)
+
+def source(name):
+    lines = [re.match(r"(?:\{\{\?(\w+)\}\})?(.*)", line) for line in (HERE / "src" / name).read_text().split("\n")]
+    return "\n".join(m[2] for m in lines if not m[1] or SHOWN[m[1]])
 
 def page(code, name):
     text = json.loads((HERE / f"text/{code}.json").read_text())
@@ -42,7 +51,7 @@ def page(code, name):
         return APP[key]["localizations"][code]["stringUnit"]["value"]
     def fill(match):
         kind, key = match[1] or "", match[2].strip()
-        if kind == "+": return re.sub(PATTERN, fill, (HERE / "src" / key).read_text().strip())
+        if kind == "+": return re.sub(PATTERN, fill, source(key).strip())
         if kind == "@": return app(key.replace("\\n", "\n")) if key in ("Try “%@”",) else rich(app(key.replace("\\n", "\n")))
         if kind == "=": return html.escape(values[key] if key in values else text[key])
         if kind == "/": return address(code, key) if key in PAGES else LINKS[key]
@@ -55,18 +64,18 @@ def page(code, name):
             return " long" if width(words) > 26 or (longest > 11 and longest == width(max(words.split(), key=width)) and not re.search("[\u3040-\u9fff]", words)) else ""
         return values[key] if key in values else rich(text[key])
     text["hero_plain"] = text["hero_title"].replace("用\n", "用 ").replace("\n", "")
-    title = {"home": "NiuDive · " + text["hero_plain"].rstrip(".。।"), "privacy": text["privacy"] + " · NiuDive", "missing": text["not_found"].rstrip(".。।") + " · NiuDive"}[name]
-    about = {"home": text["hero_body"], "privacy": text["p_intro"], "missing": text["not_found"]}[name]
+    title = {"home": "NiuDive · " + text["hero_plain"].rstrip(".。।"), "privacy": text["privacy"] + " · NiuDive", "support": text["support"] + " · NiuDive", "missing": text["not_found"].rstrip(".。।") + " · NiuDive"}[name]
+    about = {"home": text["hero_body"], "privacy": text["p_intro"], "support": text["s_intro"], "missing": text["not_found"]}[name]
     others = "".join(f'<link rel="alternate" hreflang="{HREFLANG.get(c, c)}" href="{SITE}{address(c, name)}">\n' for c, _ in LANGUAGES)
     others += f'<link rel="alternate" hreflang="x-default" href="{SITE}{address("en", name)}">'
     choices = "".join(f'<li><a href="{address(c, "home" if name == "missing" else name)}" lang="{c}" hreflang="{c}"{" aria-current=true" if c == code else ""}>{n}</a></li>' for c, n in LANGUAGES)
-    values = {"lang": code, "title": title, "about": about, "url": SITE + address(code, name), "page": name, "languages": choices, "own": dict(LANGUAGES)[code],
+    values = {"lang": code, "title": title, "about": about, "url": SITE + address(code, name), "mail": MAIL, "page": name, "languages": choices, "own": dict(LANGUAGES)[code],
         "alternates": '<meta name="robots" content="noindex">' if name == "missing" else f'<link rel="canonical" href="{SITE}{address(code, name)}">\n{others}',
         "first": '<script src="/lang.js"></script>\n' if code == "en" and name != "missing" else "",
         "example": rich(app("Try “%@”").replace("%@", text["help.example1"].strip("“”„«»「」\"  "))),
         "main": f"{{{{+{name}.html}}}}"}
     PATTERN = r"\{\{([+@=/!#]?)(.+?)\}\}"
-    out = (HERE / "src/frame.html").read_text()
+    out = source("frame.html")
     out = out.replace("{{main}}", values["main"])
     return re.sub(PATTERN, fill, out)
 
@@ -74,7 +83,7 @@ def build():
     made = {}
     for code, _ in LANGUAGES:
         for name, file in PAGES.items(): made[(folder(code) + "/" + file).lstrip("/")] = page(code, name)
-    rows = "".join(f"  <url><loc>{SITE}{address(c, p)}</loc></url>\n" for c, _ in LANGUAGES for p in ("home", "privacy"))
+    rows = "".join(f"  <url><loc>{SITE}{address(c, p)}</loc></url>\n" for c, _ in LANGUAGES for p in ("home", "privacy", "support"))
     made["sitemap.xml"] = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}</urlset>\n'
     return made
 

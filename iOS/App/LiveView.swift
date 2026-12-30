@@ -26,7 +26,7 @@ struct LiveView: View {
     @State private var micDenied = AVAudioApplication.shared.recordPermission == .denied
 
     private enum Panel: Identifiable {
-        case settings, help, options, router, mind, memo
+        case settings, help, options, router, mind, memo, agree
         var id: Self { self }
     }
 
@@ -82,6 +82,9 @@ struct LiveView: View {
             .onChange(of: PhoneMind.shared.state) { model.mindChanged() }
             .onChange(of: model.supportStep) { _, step in
                 if step == .offer { completedSetup = false }
+            }
+            .onChange(of: model.asksAgreement) { _, asks in
+                if asks { sheet = .agree }
             }
             .onChange(of: scene) { _, phase in
                 if phase == .active { model.readNotes() }
@@ -173,6 +176,14 @@ struct LiveView: View {
                         sheet = nil
                     }, connect: connectRouter, paste: pasteKey, close: { sheet = nil })
                 case .router: RouterPage(connect: connectRouter, paste: pasteKey, close: { sheet = nil })
+                case .agree:
+                    if let recipient = model.recipient {
+                        AgreementPage(recipient: recipient, agree: {
+                            recipient.agree()
+                            afterSheet = .call
+                            sheet = nil
+                        }, close: { sheet = nil })
+                    }
                 case .memo:
                     NavigationStack {
                         NiuMemoPage(available: idle, close: { sheet = nil })
@@ -536,12 +547,7 @@ struct LiveView: View {
     }
     /// What the selected service receives during a call.
     private var who: String {
-        if model.usesTokenQiao { return "This iPhone writes down what you say. TokenQiao and the model’s provider receive that text and your shared screen." }
-        return switch model.brain {
-        case .skydive: "OpenAI receives your voice and shared screen. With call memory on, it may also receive some NiuMemo notes."
-        case .mix: "OpenRouter and your chosen model provider receive your screen and requests. ElevenLabs may receive your voice."
-        case .phone: "Your screen and voice stay on this iPhone."
-        }
+        model.recipient?.receives ?? "Your screen and voice stay on this iPhone."
     }
     /// Only while the voice for spoken replies is on its way.
     private var voiceNote: String? {
@@ -569,6 +575,7 @@ struct LiveView: View {
     private func finishSheet() {
         let action = afterSheet
         afterSheet = nil
+        model.asksAgreement = false
         guard scene == .active, UIApplication.shared.isProtectedDataAvailable,
             idle, !showTest, page == nil
         else { return }
@@ -582,6 +589,7 @@ struct LiveView: View {
             completedSetup = false
         case .check: model.checkConnection()
         case .test: showTest = true
+        case .call: model.start()
         case .forget: setup.forget()
         case nil: break
         }

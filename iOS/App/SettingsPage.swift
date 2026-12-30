@@ -3,7 +3,7 @@ import SwiftUI
 import UserNotifications
 
 /// What to do once the page has closed. Setup needs the screen to itself.
-enum SettingsStep { case signIn, router, pair, test, check, guide, forget }
+enum SettingsStep { case signIn, router, pair, test, check, guide, forget, call }
 
 /// How answers sound. Kept on this phone.
 enum SpeechChoice {
@@ -61,7 +61,7 @@ struct SettingsPage: View {
                 }
                 .accessibilityIdentifier("settings.brain")
                 NavigationLink { NiuMemoPage(available: canOpenMemo) } label: {
-                    FlightRow(title: "NiuMemo", icon: "books.vertical") { RowValue(value: "Beta") }
+                    FlightRow(title: "NiuMemo", icon: "books.vertical") { RowValue() }
                 }
                 .disabled(!canOpenMemo).accessibilityIdentifier("settings.memo")
                 NavigationLink { TokenQiaoPage(available: canOpenMemo, changed: tokenQiaoChanged) } label: {

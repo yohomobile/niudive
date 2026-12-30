@@ -1,0 +1,30 @@
+<div class="title">
+<h1>{{support}}</h1>
+<p class="lead">{{s_intro}}</p>
+</div>
+<div class="reading">
+<nav class="toc" aria-label="{{=support}}">
+<a href="#first">{{s_first}}</a>
+<a href="#code">{{s_code}}</a>
+{{?mail}}<a href="#write">{{s_write}}</a>
+<a href="#remove">{{s_remove}}</a>
+<a href="{{/home}}#questions">{{nav_questions}}</a>
+</nav>
+<article>
+<h2 id="first">{{s_first}}</h2>
+<ol>
+<li>{{s_first_1}}</li>
+<li>{{s_first_2}}</li>
+<li>{{s_first_3}}</li>
+<li>{{s_first_4}}</li>
+</ol>
+<h2 id="code">{{s_code}}</h2>
+<p>{{s_code_1}}</p>
+{{?mail}}<h2 id="write">{{s_write}}</h2>
+{{?mail}}<p><a href="{{/mail}}">{{=mail}}</a></p>
+{{?mail}}<p>{{s_write_1}}</p>
+{{?mail}}<p>{{s_write_2}}</p>
+<h2 id="remove">{{s_remove}}</h2>
+<p>{{s_remove_1}}</p>
+</article>
+</div>

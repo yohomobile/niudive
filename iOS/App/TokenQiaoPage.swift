@@ -21,7 +21,7 @@ import SwiftUI
 
     var body: some View {
         ChoicePage(title: "TokenQiao") {
-            FlightSection(footer: "An experiment. While it’s on, calls use TokenQiao instead of the AI you picked under Your AI. Picking one there turns this off.") {
+            FlightSection(footer: "While it’s on, calls use TokenQiao instead of the AI you picked under Your AI. Picking one there turns this off.") {
                 Switch(title: "Use for calls", icon: "phone", on: Binding(get: { on }, set: use))
                     .disabled(!saved || !available || testing).accessibilityIdentifier("tokenqiao.on")
             }

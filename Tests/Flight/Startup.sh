@@ -9,7 +9,7 @@ swiftfile="$work/Start.swift"
 cat >"$swiftfile" <<'SWIFT'
 import Foundation
 import CoreGraphics
-enum Scenario:CaseIterable { case staleFront, signedOut, unpaired, micDenied, locked, routeFails, departed, refused, unknownContext, wrongApp, good, changing, startsOffline, stillBlocked, delayed, stale, rejectedPair, failureAfterVerify, goodCheck, routeLost, cancelBeforeRetry, lostAfterRestore, missing, staleImage, ambiguousImage, approved, preinstalled, unknownAfter, changedLater, ticketDenied, cancelledDownload, authMissing, installFailure, noSecondWrite, wrongAppAfter, wifiRequired, assetsFailed, cancelAfterTicket, otherInstall, inventoryFail, devOff, lostReply, refusedWrite, lateService, invisibleImage, developerOff, silentPort, movedPort, stalledOnce, cellularCheck, readerStalled, helperHangs, cellularRetry, joinWiFi }
+enum Scenario:CaseIterable { case staleFront, signedOut, notAgreed, unpaired, micDenied, locked, routeFails, departed, refused, unknownContext, wrongApp, good, changing, startsOffline, stillBlocked, delayed, stale, rejectedPair, failureAfterVerify, goodCheck, routeLost, cancelBeforeRetry, lostAfterRestore, missing, staleImage, ambiguousImage, approved, preinstalled, unknownAfter, changedLater, ticketDenied, cancelledDownload, authMissing, installFailure, noSecondWrite, wrongAppAfter, wifiRequired, assetsFailed, cancelAfterTicket, otherInstall, inventoryFail, devOff, lostReply, refusedWrite, lateService, invisibleImage, developerOff, silentPort, movedPort, stalledOnce, cellularCheck, readerStalled, helperHangs, cellularRetry, joinWiFi }
 @MainActor var scenario=Scenario.good
 @MainActor var trace:[String]=[]
 enum AirplaneChange {case on,off}
@@ -171,11 +171,13 @@ struct FlightScene {let valid:Bool;var pid:Int32?;var reason:String?}
         if scenario == .routeFails {throw FlightFault.vpnStart}
     }
 }
+enum Recipient {case ai
+    static func next(brain:Brain,tokenQiao:Bool)->Self? {.ai}
+    @MainActor var agreed:Bool {scenario != .notAgreed}}
 @MainActor final class Startup {
     var app=MockApp(), phase:State = .idle, signedIn = scenario != .signedOut, brain=Brain.skydive, local=false, usesTokenQiao=false, signingIn=false, pending=false
     var airplane:AirplaneChange?;var checking=false,checked=false,restoreData=false,link:FlightPath?,connector:FlightConnector?
-    enum Follow {case retry, prepare, start}
-    var todo=[String](),todoNow=0,follow:Follow?,tries=0,prepared=false,resume=false,stranger:Int32?,stuck=false,rejoins=0,spoken=0,lastApp:String?,outside:Int32=0,ask:Int?
+    var todo=[String](),todoNow=0,retrying=false,asksAgreement=false,tries=0,stranger:Int32?,stuck=false,rejoins=0,spoken=0,lastApp:String?,outside:Int32=0,ask:Int?
     var needsPairing=false, installedHere=false,preparing=false,readyForLogin=false,supportStep:SupportStep = .idle
     var retiredReads=[String:Int](),recoveryCount=0
     var ticket=UUID(), tunnel:RecoveryTunnel?, driver:FlightDriver?
@@ -236,8 +238,9 @@ cat >> "$swiftfile" <<'SWIFT'
             // what needs the owner, and not after it was cancelled.
             let again:Set<Scenario>=[.refused,.stillBlocked,.failureAfterVerify,.routeFails,.routeLost]
             let never:Set<Scenario>=[.unknownContext,.lostAfterRestore,.helperHangs,.rejectedPair,.wifiRequired,.ticketDenied,.departed,.cancelBeforeRetry,.cancelledDownload,.developerOff,.stale,.good,.goodCheck,.locked,.signedOut,.unpaired,.micDenied]
-            if again.contains(s) {precondition(c.follow == .retry && c.tries==1,"\(s) \(String(describing:c.follow))")}
-            if never.contains(s) {precondition(c.follow == nil && c.tries==0,"\(s) \(String(describing:c.follow))")}
+            if again.contains(s) {precondition(c.retrying && c.tries==1,"\(s) \(c.retrying)")}
+            if never.contains(s) {precondition(!c.retrying && c.tries==0,"\(s) \(c.retrying)")}
+            precondition(c.asksAgreement == (s == .notAgreed))
             if let url=FlightAssets.downloaded {
                 // Kept for another try, and removed once iOS has the image.
                 precondition(FileManager.default.fileExists(atPath:url.path) != c.checked)
@@ -308,9 +311,9 @@ cat >> "$swiftfile" <<'SWIFT'
             } else {
                 precondition(!trace.contains("present"))
                 switch s {
-                case .missing,.changedLater:precondition(c.supportStep == .checking && c.follow == .prepare && c.prepared && c.resume == (s == .changedLater) && !trace.contains("download") && trace.last=="setup-needed")
+                case .missing,.changedLater:precondition(c.supportStep == .offer && !c.retrying && !trace.contains("download") && trace.last=="setup-needed")
                 case .devOff,.inventoryFail,.ambiguousImage,.staleImage:precondition(c.supportStep == .idle && !trace.contains("download") && trace.last=="setup-stopped")
-                case .locked,.signedOut,.unpaired,.micDenied: precondition(trace.isEmpty)
+                case .locked,.signedOut,.unpaired,.micDenied,.notAgreed: precondition(trace.isEmpty)
                 case .refused:
                     precondition(trace == ["opening","pairing","route","open","open","search","connection-failed"])
                     precondition(c.fault==FlightFault.notFound && c.fault?.trace?.contains("refused")==true)

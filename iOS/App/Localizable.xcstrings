@@ -10447,6 +10447,179 @@
         }
       }
     },
+    "Agree and start" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Souhlasit a začít"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accepter og start"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zustimmen und starten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptar y empezar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptar y empezar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyväksy ja aloita"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accepter et commencer"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accepter et commencer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सहमत होकर शुरू करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setuju dan mulai"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accetta e inizia"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同意して開始"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동의하고 시작"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setuju dan mula"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godta og start"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akkoord en starten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zgadzam się i zaczynam"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concordar e começar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceitar e começar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Согласиться и начать"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godkänn och starta"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยอมรับและเริ่ม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kabul Et ve Başla"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Погодитися й почати"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đồng ý và bắt đầu"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同意並開始"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同意并开始"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同意並開始"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "Airplane Mode change" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13302,179 +13475,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "留在你 iPhone 上的 AI"
-          }
-        }
-      }
-    },
-    "An experiment. While it’s on, calls use TokenQiao instead of the AI you picked under Your AI. Picking one there turns this off." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pokus. Dokud je zapnutý, hovory používají TokenQiao místo AI, kterou jste vybrali v části Vaše AI. Když tam nějakou vyberete, pokus se vypne."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Et forsøg. Mens det er slået til, bruger opkald TokenQiao i stedet for den AI, du valgte under Din AI. Vælger du en dér, slås det fra."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein Versuch. Solange er an ist, nutzen Anrufe TokenQiao statt der KI, die du unter „Deine KI“ gewählt hast. Wählst du dort eine aus, geht er aus."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Es un experimento. Mientras esté activado, las llamadas usan TokenQiao en lugar de la IA que elegiste en Tu IA. Si eliges una allí, esto se desactiva."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Es un experimento. Mientras esté activado, las llamadas usan TokenQiao en lugar de la IA que elegiste en Tu IA. Si eliges una allí, esto se desactiva."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kokeilu. Kun se on päällä, puhelut käyttävät TokenQiaoa kohdassa Tekoälysi valitsemasi tekoälyn sijaan. Jos valitset siellä tekoälyn, tämä menee pois päältä."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C’est un essai. Tant que c’est activé, les appels utilisent TokenQiao au lieu de l’IA choisie dans Votre IA. Y choisir une IA désactive cette option."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C’est un essai. Tant que c’est activé, les appels utilisent TokenQiao au lieu de l’IA choisie dans Votre IA. Y choisir une IA désactive cette option."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "यह एक प्रयोग है। इसके चालू रहने पर कॉल में ‘आपका AI’ में चुने गए AI की जगह TokenQiao इस्तेमाल होता है। वहाँ कोई AI चुनने पर यह बंद हो जाता है।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ini uji coba. Selama nyala, panggilan memakai TokenQiao, bukan AI yang Anda pilih di AI Anda. Memilih AI di sana akan mematikannya."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "È un esperimento. Mentre è attivo, le chiamate usano TokenQiao invece dell’IA scelta in La tua IA. Se ne scegli una lì, questa opzione si disattiva."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "試験中の機能です。オンの間、通話では「使用するAI」で選んだAIの代わりにTokenQiaoを使います。そこでAIを選ぶと、これはオフになります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "실험 기능이에요. 켜져 있는 동안 통화에는 ‘내 AI’에서 고른 AI 대신 TokenQiao를 사용해요. 거기에서 AI를 고르면 이 기능은 꺼져요."
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ini satu percubaan. Semasa dihidupkan, panggilan menggunakan TokenQiao dan bukannya AI yang anda pilih di AI anda. Memilih AI di situ akan mematikannya."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Et forsøk. Mens det er på, bruker samtaler TokenQiao i stedet for KI-en du valgte under Din KI. Velger du en der, slås dette av."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Een experiment. Zolang het aan staat, gebruiken gesprekken TokenQiao in plaats van de AI die je bij Jouw AI koos. Kies je daar een AI, dan gaat dit uit."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To eksperyment. Gdy jest włączony, rozmowy korzystają z TokenQiao zamiast AI wybranej w sekcji Twoja AI. Wybranie tam AI go wyłącza."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "É um experimento. Enquanto estiver ativado, as chamadas usam o TokenQiao em vez da IA escolhida em Sua IA. Escolher uma lá desativa esta opção."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "É uma experiência. Enquanto estiver ativada, as chamadas usam o TokenQiao em vez da IA escolhida em A sua IA. Escolher uma aí desativa esta opção."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Это эксперимент. Пока он включён, в звонках вместо ИИ, выбранного в разделе «Ваш ИИ», работает TokenQiao. Если выбрать там ИИ, эксперимент выключится."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ett experiment. Medan det är på använder samtalen TokenQiao i stället för den AI du valt under Din AI. Väljer du en där stängs det av."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "เป็นการทดลอง ขณะเปิดอยู่ การโทรจะใช้ TokenQiao แทน AI ที่คุณเลือกไว้ใน AI ของคุณ ถ้าเลือก AI ที่นั่น การทดลองนี้จะปิด"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu bir deneme. Açıkken aramalar, Yapay zekânız bölümünde seçtiğiniz yapay zekâ yerine TokenQiao’yu kullanır. Orada birini seçmek bunu kapatır."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Це експеримент. Поки він увімкнений, у викликах замість ШІ, вибраного в розділі «Ваш ШІ», працює TokenQiao. Якщо вибрати там ШІ, експеримент вимкнеться."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đây là thử nghiệm. Khi đang bật, cuộc gọi dùng TokenQiao thay cho AI bạn đã chọn trong AI của bạn. Chọn một AI ở đó sẽ tắt mục này."
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這是一項實驗功能。開啟後，通話會使用 TokenQiao，而不是你在「你的 AI」中選的 AI。在那裡重新選一個，就會關閉它。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这是一项试验功能。打开后，通话会用 TokenQiao，而不是你在“你的 AI”里选的 AI。在那里重新选一个，就会关掉它。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這是一項實驗功能。開啟後，通話會使用 TokenQiao，而不是您在「您的 AI」中選的 AI。在那裡重新選一個，就會關閉它。"
           }
         }
       }
@@ -17977,178 +17977,178 @@
         }
       }
     },
-    "Beta" : {
-      "extractionState" : "manual",
+    "Before your first call" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beta"
+            "value" : "Před prvním hovorem"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beta"
+            "value" : "Før dit første opkald"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beta"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beta"
+            "value" : "Vor deinem ersten Anruf"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beta"
+            "value" : "Antes de tu primera llamada"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de tu primera llamada"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beta"
+            "value" : "Ennen ensimmäistä puhelua"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bêta"
+            "value" : "Avant votre premier appel"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bêta"
+            "value" : "Avant votre premier appel"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "बीटा"
+            "value" : "आपकी पहली कॉल से पहले"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beta"
+            "value" : "Sebelum panggilan pertama Anda"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beta"
+            "value" : "Prima della prima chiamata"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ベータ版"
+            "value" : "初めての通話の前に"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "베타"
+            "value" : "첫 통화 전에"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beta"
+            "value" : "Sebelum panggilan pertama anda"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beta"
+            "value" : "Før den første samtalen"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bèta"
+            "value" : "Voor je eerste gesprek"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beta"
+            "value" : "Przed pierwszą rozmową"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beta"
+            "value" : "Antes da sua primeira chamada"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beta"
+            "value" : "Antes da primeira chamada"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Бета"
+            "value" : "Перед первым звонком"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beta"
+            "value" : "Före ditt första samtal"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เบต้า"
+            "value" : "ก่อนการโทรครั้งแรก"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beta"
+            "value" : "İlk aramanızdan önce"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Бета"
+            "value" : "Перед першим дзвінком"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beta"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "测试版"
+            "value" : "Trước cuộc gọi đầu tiên"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "測試版"
+            "value" : "第一次通話之前"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第一次通话之前"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "測試版"
+            "value" : "第一次通話之前"
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Bigger tasks. It’s slower and can lose its way." : {
       "extractionState" : "manual",
@@ -29222,178 +29222,178 @@
         }
       }
     },
-    "Connect NiuMemo to use your saved notes in NiuDive. You’ll review the beta terms in your browser." : {
-      "extractionState" : "manual",
+    "Connect NiuMemo to use your saved notes in NiuDive. You’ll review the terms in your browser." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Připojte NiuMemo a používejte uložené poznámky v NiuDive. Podmínky beta verze uvidíte v prohlížeči."
+            "value" : "Připojte NiuMemo a používejte uložené poznámky v NiuDive. Podmínky uvidíte v prohlížeči."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forbind NiuMemo for at bruge dine noter i NiuDive. Betavilkårene vises i browseren."
+            "value" : "Forbind NiuMemo for at bruge dine noter i NiuDive. Vilkårene vises i browseren."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbinde NiuMemo, um deine Notizen in NiuDive zu nutzen. Die Beta-Bedingungen siehst du im Browser."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conecta NiuMemo para usar tus notas guardadas en NiuDive. Verás las condiciones de la versión beta en el navegador."
+            "value" : "Verbinde NiuMemo, um deine Notizen in NiuDive zu nutzen. Die Bedingungen siehst du im Browser."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conecta NiuMemo para usar tus notas guardadas en NiuDive. Verás las condiciones de la versión beta en el navegador."
+            "value" : "Conecta NiuMemo para usar tus notas guardadas en NiuDive. Verás las condiciones en el navegador."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conecta NiuMemo para usar tus notas guardadas en NiuDive. Verás las condiciones en el navegador."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yhdistä NiuMemo, niin voit käyttää muistiinpanojasi NiuDivessa. Beta-ehdot näkyvät selaimessa."
+            "value" : "Yhdistä NiuMemo, niin voit käyttää muistiinpanojasi NiuDivessa. Ehdot näkyvät selaimessa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connectez NiuMemo pour utiliser vos notes dans NiuDive. Vous lirez les conditions de la bêta dans le navigateur."
+            "value" : "Connectez NiuMemo pour utiliser vos notes dans NiuDive. Vous lirez les conditions dans le navigateur."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connectez NiuMemo pour utiliser vos notes dans NiuDive. Vous lirez les conditions de la bêta dans le navigateur."
+            "value" : "Connectez NiuMemo pour utiliser vos notes dans NiuDive. Vous lirez les conditions dans le navigateur."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NiuDive में अपने सहेजे नोट इस्तेमाल करने के लिए NiuMemo जोड़ें। बीटा की शर्तें ब्राउज़र में दिखेंगी।"
+            "value" : "NiuDive में अपने सहेजे नोट इस्तेमाल करने के लिए NiuMemo जोड़ें। शर्तें ब्राउज़र में दिखेंगी।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sambungkan NiuMemo untuk memakai catatan tersimpan di NiuDive. Ketentuan beta tampil di browser."
+            "value" : "Sambungkan NiuMemo untuk memakai catatan tersimpan di NiuDive. Ketentuan tampil di browser."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Collega NiuMemo per usare in NiuDive le note salvate. Vedrai le condizioni della beta nel browser."
+            "value" : "Collega NiuMemo per usare in NiuDive le note salvate. Vedrai le condizioni nel browser."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NiuMemoを接続すると、保存したメモをNiuDiveで使えます。ベータ版の利用条件はブラウザで確認します。"
+            "value" : "NiuMemoを接続すると、保存したメモをNiuDiveで使えます。利用条件はブラウザで確認します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NiuMemo를 연결하면 저장한 메모를 NiuDive에서 쓸 수 있어요. 베타 약관은 브라우저에서 확인해요."
+            "value" : "NiuMemo를 연결하면 저장한 메모를 NiuDive에서 쓸 수 있어요. 약관은 브라우저에서 확인해요."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sambungkan NiuMemo untuk guna nota tersimpan dalam NiuDive. Terma beta dipaparkan dalam pelayar."
+            "value" : "Sambungkan NiuMemo untuk guna nota tersimpan dalam NiuDive. Terma dipaparkan dalam pelayar."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Koble til NiuMemo for å bruke notatene dine i NiuDive. Betavilkårene vises i nettleseren."
+            "value" : "Koble til NiuMemo for å bruke notatene dine i NiuDive. Vilkårene vises i nettleseren."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbind NiuMemo om je bewaarde notities in NiuDive te gebruiken. De bètavoorwaarden zie je in de browser."
+            "value" : "Verbind NiuMemo om je bewaarde notities in NiuDive te gebruiken. De voorwaarden zie je in de browser."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Połącz NiuMemo, aby używać zapisanych notatek w NiuDive. Warunki wersji beta zobaczysz w przeglądarce."
+            "value" : "Połącz NiuMemo, aby używać zapisanych notatek w NiuDive. Warunki zobaczysz w przeglądarce."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conecte o NiuMemo para usar suas notas salvas no NiuDive. Você verá os termos da versão beta no navegador."
+            "value" : "Conecte o NiuMemo para usar suas notas salvas no NiuDive. Você verá os termos no navegador."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligue o NiuMemo para usar as suas notas guardadas no NiuDive. Verá os termos da versão beta no navegador."
+            "value" : "Ligue o NiuMemo para usar as suas notas guardadas no NiuDive. Verá os termos no navegador."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подключите NiuMemo, чтобы пользоваться заметками в NiuDive. Условия бета-версии откроются в браузере."
+            "value" : "Подключите NiuMemo, чтобы пользоваться заметками в NiuDive. Условия откроются в браузере."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anslut NiuMemo för att använda dina anteckningar i NiuDive. Betavillkoren visas i webbläsaren."
+            "value" : "Anslut NiuMemo för att använda dina anteckningar i NiuDive. Villkoren visas i webbläsaren."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เชื่อมต่อ NiuMemo เพื่อใช้โน้ตที่บันทึกไว้ใน NiuDive ข้อกำหนดรุ่นเบต้าจะแสดงในเบราว์เซอร์"
+            "value" : "เชื่อมต่อ NiuMemo เพื่อใช้โน้ตที่บันทึกไว้ใน NiuDive ข้อกำหนดจะแสดงในเบราว์เซอร์"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kayıtlı notlarınızı NiuDive’da kullanmak için NiuMemo’yu bağlayın. Beta koşullarını tarayıcıda göreceksiniz."
+            "value" : "Kayıtlı notlarınızı NiuDive’da kullanmak için NiuMemo’yu bağlayın. Koşulları tarayıcıda göreceksiniz."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Під’єднайте NiuMemo, щоб користуватися нотатками в NiuDive. Умови бета-версії відкриються в браузері."
+            "value" : "Під’єднайте NiuMemo, щоб користуватися нотатками в NiuDive. Умови відкриються в браузері."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kết nối NiuMemo để dùng ghi chú đã lưu trong NiuDive. Điều khoản beta hiện trong trình duyệt."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "连接 NiuMemo，就能在 NiuDive 里使用你保存的笔记。测试版条款会在浏览器里请你查看。"
+            "value" : "Kết nối NiuMemo để dùng ghi chú đã lưu trong NiuDive. Điều khoản hiện trong trình duyệt."
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "連接 NiuMemo，即可在 NiuDive 中使用你儲存的筆記。你會在瀏覽器中查看測試版條款。"
+            "value" : "連接 NiuMemo，即可在 NiuDive 中使用你儲存的筆記。你會在瀏覽器中查看條款。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接 NiuMemo，就能在 NiuDive 里使用你保存的笔记。条款会在浏览器里请你查看。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "連接 NiuMemo，即可在 NiuDive 中使用您儲存的筆記。您會在瀏覽器中查看測試版條款。"
+            "value" : "連接 NiuMemo，即可在 NiuDive 中使用您儲存的筆記。您會在瀏覽器中查看條款。"
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Connect OpenRouter" : {
       "extractionState" : "manual",
@@ -45409,6 +45409,179 @@
         }
       }
     },
+    "End the call and sharing stops." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukončete hovor a sdílení skončí."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afslut opkaldet, så stopper delingen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beende den Anruf, und die Übertragung stoppt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina la llamada y se deja de compartir."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina la llamada y se deja de compartir."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Päätä puhelu, niin jakaminen loppuu."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raccrochez et le partage s’arrête."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raccrochez et le partage s’arrête."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कॉल खत्म करें और साझा करना रुक जाता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akhiri panggilan dan berbagi pun berhenti."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina la chiamata e la condivisione si ferma."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通話を終了すると、共有も止まります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "통화를 종료하면 공유도 멈춰요."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamatkan panggilan dan perkongsian pun berhenti."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avslutt samtalen, så stopper delingen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beëindig het gesprek en het delen stopt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ rozmowę, a udostępnianie się zatrzyma."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerre a chamada e o compartilhamento para."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termine a chamada e a partilha para."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершите звонок, и показ экрана прекратится."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avsluta samtalet så upphör delningen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "วางสายแล้วการแชร์จะหยุดทันที"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aramayı bitirin, paylaşım dursun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершіть дзвінок, і показ екрана припиниться."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết thúc cuộc gọi là việc chia sẻ dừng lại."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結束通話，分享便會停止。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结束通话，共享即停止。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結束通話，分享就會停止。"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "Ending the call…" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -47139,178 +47312,178 @@
         }
       }
     },
-    "Female voice · Beta" : {
-      "extractionState" : "manual",
+    "Female voice" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ženský hlas · Beta"
+            "value" : "Ženský hlas"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kvindestemme · Beta"
+            "value" : "Kvindestemme"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weibliche Stimme · Beta"
+            "value" : "Weibliche Stimme"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voz femenina · Beta"
+            "value" : "Voz femenina"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voz femenina · Beta"
+            "value" : "Voz femenina"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Naisääni · Beta"
+            "value" : "Naisääni"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voix féminine · Bêta"
+            "value" : "Voix féminine"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voix féminine · Bêta"
+            "value" : "Voix féminine"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "महिला आवाज़ · बीटा"
+            "value" : "महिला आवाज़"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suara wanita · Beta"
+            "value" : "Suara wanita"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voce femminile · Beta"
+            "value" : "Voce femminile"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "女性の声・ベータ版"
+            "value" : "女性の声"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "여성 음성 · 베타"
+            "value" : "여성 음성"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suara wanita · Beta"
+            "value" : "Suara wanita"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kvinnestemme · Beta"
+            "value" : "Kvinnestemme"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vrouwenstem · Bèta"
+            "value" : "Vrouwenstem"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Głos żeński · Beta"
+            "value" : "Głos żeński"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voz feminina · Beta"
+            "value" : "Voz feminina"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voz feminina · Beta"
+            "value" : "Voz feminina"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Женский голос · Бета"
+            "value" : "Женский голос"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kvinnoröst · Beta"
+            "value" : "Kvinnoröst"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เสียงผู้หญิง · เบต้า"
+            "value" : "เสียงผู้หญิง"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kadın sesi · Beta"
+            "value" : "Kadın sesi"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Жіночий голос · Бета"
+            "value" : "Жіночий голос"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Giọng nữ · Beta"
+            "value" : "Giọng nữ"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "女聲 · 測試版"
+            "value" : "女聲"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "女声 · 测试版"
+            "value" : "女声"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "女聲 · 測試版"
+            "value" : "女聲"
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Find a coffee shop open near me" : {
       "extractionState" : "manual",
@@ -50426,178 +50599,178 @@
         }
       }
     },
-    "Free, without an account. Experimental." : {
-      "extractionState" : "manual",
+    "Free, without an account." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zdarma, bez účtu. Experimentální."
+            "value" : "Zdarma, bez účtu."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis, uden konto. Eksperimentel."
+            "value" : "Gratis, uden konto."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kostenlos, ohne Konto. Experimentell."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gratis, sin cuenta. Experimental."
+            "value" : "Kostenlos, ohne Konto."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis, sin cuenta. Experimental."
+            "value" : "Gratis, sin cuenta."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratis, sin cuenta."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maksuton, ilman tiliä. Kokeellinen."
+            "value" : "Maksuton, ilman tiliä."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratuite, sans compte. Expérimental."
+            "value" : "Gratuite, sans compte."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratuite, sans compte. Expérimental."
+            "value" : "Gratuite, sans compte."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "मुफ़्त, बिना खाते के। प्रयोग के तौर पर।"
+            "value" : "मुफ़्त, बिना खाते के।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis, tanpa akun. Eksperimental."
+            "value" : "Gratis, tanpa akun."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis, senza account. Sperimentale."
+            "value" : "Gratis, senza account."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無料でアカウント不要。試験的な機能です。"
+            "value" : "無料でアカウント不要。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "계정 없이 무료. 실험 기능이에요."
+            "value" : "계정 없이 무료."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Percuma, tanpa akaun. Percubaan."
+            "value" : "Percuma, tanpa akaun."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis, uten konto. Eksperimentell."
+            "value" : "Gratis, uten konto."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis, zonder account. Experimenteel."
+            "value" : "Gratis, zonder account."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za darmo, bez konta. Eksperymentalne."
+            "value" : "Za darmo, bez konta."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grátis, sem conta. Experimental."
+            "value" : "Grátis, sem conta."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grátis, sem conta. Experimental."
+            "value" : "Grátis, sem conta."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Бесплатно, без учётной записи. Экспериментально."
+            "value" : "Бесплатно, без учётной записи."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis, utan konto. Experimentell."
+            "value" : "Gratis, utan konto."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ฟรี ไม่ต้องมีบัญชี อยู่ในขั้นทดลอง"
+            "value" : "ฟรี ไม่ต้องมีบัญชี"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ücretsiz, hesap gerekmez. Deneysel."
+            "value" : "Ücretsiz, hesap gerekmez."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Безкоштовно, без облікового запису. Експериментально."
+            "value" : "Безкоштовно, без облікового запису."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Miễn phí, không cần tài khoản. Thử nghiệm."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "免费，无需账号。试验功能。"
+            "value" : "Miễn phí, không cần tài khoản."
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "免費，毋須帳户。實驗功能。"
+            "value" : "免費，毋須帳户。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费，无需账号。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "免費，不用帳號。實驗性功能。"
+            "value" : "免費，不用帳號。"
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Frees the storage" : {
       "extractionState" : "manual",
@@ -57518,6 +57691,179 @@
           }
         }
       }
+    },
+    "If the male or female voice stops working, the iPhone voice reads again.\n\nThe iPhone voice is the best one you have. You can get better ones for free in the iPhone’s own settings, under Accessibility." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokud mužský nebo ženský hlas přestane fungovat, bude znovu číst hlas iPhonu.\n\nHlas iPhonu je nejlepší, který máte. Lepší si můžete zdarma stáhnout v nastavení samotného iPhonu v části Zpřístupnění."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvis mandestemmen eller kvindestemmen holder op med at virke, læser iPhone-stemmen op igen.\n\niPhone-stemmen er den bedste, du har. Du kan få bedre stemmer gratis i iPhones egne indstillinger under Tilgængelighed."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn die männliche oder weibliche Stimme nicht mehr funktioniert, liest wieder die iPhone-Stimme vor.\n\nDie iPhone-Stimme ist die beste, die du hast. Bessere bekommst du kostenlos in den Einstellungen des iPhone unter „Bedienungshilfen“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si la voz masculina o femenina deja de funcionar, vuelve a leer la voz del iPhone.\n\nLa voz del iPhone es la mejor que tienes. Puedes conseguir otras mejores gratis en los ajustes del propio iPhone, en Accesibilidad."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si la voz masculina o femenina deja de funcionar, vuelve a leer la voz del iPhone.\n\nLa voz del iPhone es la mejor que tienes. Puedes obtener otras mejores gratis en la configuración del propio iPhone, en Accesibilidad."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jos miesääni tai naisääni lakkaa toimimasta, iPhonen ääni lukee taas.\n\niPhonen ääni on paras, joka sinulla on. Parempia saat maksutta iPhonen omista asetuksista kohdasta Käyttöapu."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si la voix masculine ou féminine cesse de fonctionner, la voix de l’iPhone reprend la lecture.\n\nLa voix de l’iPhone est la meilleure que vous ayez. Vous pouvez en obtenir de meilleures gratuitement dans les réglages de l’iPhone, sous Accessibilité."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si la voix masculine ou féminine cesse de fonctionner, la voix de l’iPhone reprend la lecture.\n\nLa voix de l’iPhone est la meilleure que vous avez. Vous pouvez en obtenir de meilleures gratuitement dans les réglages de l’iPhone, sous Accessibilité."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगर पुरुष या महिला आवाज़ काम करना बंद कर दे, तो iPhone की आवाज़ फिर से पढ़ने लगती है।\n\niPhone की यह आवाज़ आपके पास मौजूद सबसे अच्छी आवाज़ है। इससे बेहतर आवाज़ें आप iPhone की अपनी सेटिंग्ज़ में, ऐक्सेसिबिलिटी के तहत मुफ़्त पा सकते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jika suara pria atau wanita berhenti berfungsi, suara iPhone akan membaca lagi.\n\nSuara iPhone ini yang terbaik yang Anda punya. Anda bisa mendapat yang lebih bagus secara gratis di pengaturan iPhone sendiri, di bagian Aksesibilitas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se la voce maschile o femminile smette di funzionare, torna a leggere la voce dell’iPhone.\n\nLa voce di iPhone è la migliore che hai. Puoi ottenerne di migliori gratis nelle impostazioni di iPhone, in Accessibilità."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "男性または女性の声が使えなくなった場合は、iPhoneの声の読み上げに戻ります。\n\nこのiPhoneの声は、お使いのiPhoneにある中でいちばん良いものです。さらに良い声は、iPhone本体の設定の「アクセシビリティ」で無料で入手できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "남성 음성이나 여성 음성이 작동하지 않으면 iPhone 음성이 다시 읽어요.\n\n지금의 iPhone 음성은 휴대전화에 있는 것 중 가장 좋은 음성입니다. 더 좋은 음성은 iPhone 자체 설정의 손쉬운 사용에서 무료로 받을 수 있습니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jika suara lelaki atau wanita berhenti berfungsi, suara iPhone akan membaca semula.\n\nSuara iPhone ini yang terbaik yang anda ada. Anda boleh mendapatkan yang lebih baik secara percuma dalam seting iPhone sendiri, di bawah Kebolehcapaian."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvis mannsstemmen eller kvinnestemmen slutter å virke, leser iPhone-stemmen igjen.\n\niPhone-stemmen er den beste du har. Du kan få bedre stemmer gratis i iPhonens egne innstillinger, under Tilgjengelighet."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als de mannen- of vrouwenstem niet meer werkt, leest de iPhone-stem weer voor.\n\nDe iPhone-stem is de beste die je hebt. Je kunt gratis betere stemmen krijgen in de instellingen van de iPhone zelf, onder Toegankelijkheid."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli głos męski lub żeński przestanie działać, znów będzie czytał głos iPhone’a.\n\nGłos iPhone’a to najlepszy, jaki masz. Lepsze możesz pobrać za darmo w ustawieniach samego iPhone’a, w sekcji Dostępność."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se a voz masculina ou feminina parar de funcionar, a voz do iPhone volta a ler.\n\nA voz do iPhone é a melhor que você tem. Você pode obter vozes melhores de graça nos ajustes do próprio iPhone, em Acessibilidade."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se a voz masculina ou feminina deixar de funcionar, a voz do iPhone volta a ler.\n\nA voz do iPhone é a melhor que tem. Pode obter vozes melhores gratuitamente nas definições do próprio iPhone, em Acessibilidade."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если мужской или женский голос перестанет работать, снова будет читать голос iPhone.\n\nГолос iPhone — лучший из имеющихся у вас. Более качественные можно бесплатно загрузить в настройках самого iPhone, в разделе «Универсальный доступ»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om mans- eller kvinnorösten slutar fungera läser iPhone-rösten igen.\n\niPhone-rösten är den bästa du har. Du kan få bättre röster gratis i iPhones egna inställningar, under Hjälpmedel."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หากเสียงผู้ชายหรือเสียงผู้หญิงหยุดทำงาน เสียง iPhone จะกลับมาอ่านแทน\n\nเสียง iPhone นี้คือเสียงที่ดีที่สุดที่คุณมี คุณรับเสียงที่ดีกว่านี้ได้ฟรีในการตั้งค่าของ iPhone เอง ที่การช่วยการเข้าถึง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erkek veya kadın sesi çalışmayı bırakırsa yine iPhone sesi okur.\n\niPhone sesi, sahip olduğunuz en iyi ses. iPhone’un kendi ayarlarında, Erişilebilirlik bölümünden daha iyilerini ücretsiz indirebilirsiniz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо чоловічий або жіночий голос перестане працювати, знову читатиме голос iPhone.\n\nГолос iPhone — найкращий із наявних у вас. Кращі можна безкоштовно завантажити в налаштуваннях самого iPhone, у розділі «Доступність»."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nếu giọng nam hoặc giọng nữ ngừng hoạt động, giọng iPhone sẽ đọc trở lại.\n\nGiọng iPhone này là giọng tốt nhất bạn đang có. Bạn có thể tải miễn phí giọng hay hơn trong phần cài đặt của chính iPhone, tại Trợ năng."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果男聲或女聲無法正常運作，會改回用 iPhone 語音朗讀。\n\n這裡的 iPhone 語音已是你手機上最好的一個。你可以到 iPhone 本身的設定，在「輔助使用」中免費下載更好的語音。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果男声或女声无法正常工作，会改回用 iPhone 声音朗读。\n\n这里的 iPhone 声音已经是你手机上最好的一个。你可以在 iPhone 自己的设置里，到“辅助功能”中免费下载更好的。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果男聲或女聲無法正常運作，會改回用 iPhone 語音朗讀。\n\n這裡的 iPhone 語音已經是你手機上最好的一個。你可以到 iPhone 本身的設定，在「輔助使用」裡免費取得更好的語音。"
+          }
+        }
+      },
+      "extractionState" : "manual"
     },
     "If you turned **Airplane Mode** on, turn it off when asked." : {
       "extractionState" : "manual",
@@ -68937,179 +69283,6 @@
         }
       }
     },
-    "Local and OpenRouter are experimental." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Místní a OpenRouter jsou experimentální."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lokal og OpenRouter er eksperimentelle."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lokal und OpenRouter sind experimentell."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local y OpenRouter son experimentales."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local y OpenRouter son experimentales."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paikallinen ja OpenRouter ovat kokeellisia."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local et OpenRouter sont expérimentaux."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local et OpenRouter sont expérimentaux."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "लोकल और OpenRouter अभी प्रयोगात्मक हैं।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lokal dan OpenRouter masih eksperimental."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Locale e OpenRouter sono sperimentali."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「ローカル」とOpenRouterは試験的な機能です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘로컬’과 OpenRouter는 실험 단계예요."
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Setempat dan OpenRouter masih eksperimen."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lokal og OpenRouter er eksperimentelle."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lokaal en OpenRouter zijn experimenteel."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lokalna i OpenRouter są eksperymentalne."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local e OpenRouter são experimentais."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Local e o OpenRouter são experimentais."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Локальный и OpenRouter — экспериментальные."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lokal och OpenRouter är experimentella."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "บนเครื่อง และ OpenRouter ยังอยู่ในขั้นทดลอง"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yerel ve OpenRouter deneyseldir."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Локальна та OpenRouter — експериментальні."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trên máy và OpenRouter còn đang thử nghiệm."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "本机模式和 OpenRouter 是试验功能。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「本機」和 OpenRouter 仍屬實驗性質。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「本機」和 OpenRouter 仍屬實驗性質。"
-          }
-        }
-      }
-    },
     "Local touch target" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -70494,178 +70667,178 @@
         }
       }
     },
-    "Male voice · Beta" : {
-      "extractionState" : "manual",
+    "Male voice" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mužský hlas · Beta"
+            "value" : "Mužský hlas"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mandestemme · Beta"
+            "value" : "Mandestemme"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Männliche Stimme · Beta"
+            "value" : "Männliche Stimme"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voz masculina · Beta"
+            "value" : "Voz masculina"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voz masculina · Beta"
+            "value" : "Voz masculina"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Miesääni · Beta"
+            "value" : "Miesääni"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voix masculine · Bêta"
+            "value" : "Voix masculine"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voix masculine · Bêta"
+            "value" : "Voix masculine"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "पुरुष आवाज़ · बीटा"
+            "value" : "पुरुष आवाज़"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suara pria · Beta"
+            "value" : "Suara pria"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voce maschile · Beta"
+            "value" : "Voce maschile"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "男性の声・ベータ版"
+            "value" : "男性の声"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "남성 음성 · 베타"
+            "value" : "남성 음성"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suara lelaki · Beta"
+            "value" : "Suara lelaki"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mannsstemme · Beta"
+            "value" : "Mannsstemme"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mannenstem · Bèta"
+            "value" : "Mannenstem"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Głos męski · Beta"
+            "value" : "Głos męski"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voz masculina · Beta"
+            "value" : "Voz masculina"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voz masculina · Beta"
+            "value" : "Voz masculina"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Мужской голос · Бета"
+            "value" : "Мужской голос"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mansröst · Beta"
+            "value" : "Mansröst"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เสียงผู้ชาย · เบต้า"
+            "value" : "เสียงผู้ชาย"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erkek sesi · Beta"
+            "value" : "Erkek sesi"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чоловічий голос · Бета"
+            "value" : "Чоловічий голос"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Giọng nam · Beta"
+            "value" : "Giọng nam"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "男聲 · 測試版"
+            "value" : "男聲"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "男声 · 测试版"
+            "value" : "男声"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "男聲 · 測試版"
+            "value" : "男聲"
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "Manage memories and call access." : {
       "extractionState" : "manual",
@@ -72743,178 +72916,178 @@
         }
       }
     },
-    "Models you choose, experimental" : {
-      "extractionState" : "manual",
+    "Models you choose" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modely podle výběru, experimentální"
+            "value" : "Modely podle výběru"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modeller efter eget valg, eksperimentelt"
+            "value" : "Modeller efter eget valg"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modelle deiner Wahl, experimentell"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modelos que tú eliges, experimental"
+            "value" : "Modelle deiner Wahl"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modelos que eliges tú, experimental"
+            "value" : "Modelos que eliges tú"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos que tú eliges"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Itse valitsemasi mallit, kokeellinen"
+            "value" : "Itse valitsemasi mallit"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modèles au choix, expérimental"
+            "value" : "Modèles au choix"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modèles au choix, expérimental"
+            "value" : "Modèles au choix"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपके चुने हुए मॉडल, प्रायोगिक"
+            "value" : "आपके चुने हुए मॉडल"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Model pilihan Anda, eksperimental"
+            "value" : "Model pilihan Anda"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modelli a tua scelta, sperimentale"
+            "value" : "Modelli a tua scelta"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "モデルを自分で選択、実験的な機能"
+            "value" : "モデルを自分で選択"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "직접 고른 모델, 실험 단계"
+            "value" : "직접 고른 모델"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Model pilihan anda, percubaan"
+            "value" : "Model pilihan anda"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modeller du velger selv, eksperimentelt"
+            "value" : "Modeller du velger selv"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modellen naar keuze, experimenteel"
+            "value" : "Modellen naar keuze"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modele do wyboru, eksperymentalne"
+            "value" : "Modele do wyboru"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modelos à sua escolha, experimental"
+            "value" : "Modelos à sua escolha"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modelos à sua escolha, experimental"
+            "value" : "Modelos à sua escolha"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Модели на ваш выбор, экспериментально"
+            "value" : "Модели на ваш выбор"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modeller du väljer, experimentellt"
+            "value" : "Modeller du väljer"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "โมเดลที่คุณเลือกเอง อยู่ระหว่างทดลอง"
+            "value" : "โมเดลที่คุณเลือกเอง"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seçtiğiniz modeller, deneysel"
+            "value" : "Seçtiğiniz modeller"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Моделі на ваш вибір, експериментально"
+            "value" : "Моделі на ваш вибір"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mô hình bạn chọn, đang thử nghiệm"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自选模型，试验功能"
+            "value" : "Mô hình bạn chọn"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自選模型，實驗性質"
+            "value" : "自選模型"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自选模型"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自選模型，實驗性質"
+            "value" : "自選模型"
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "More accurate" : {
       "extractionState" : "manual",
@@ -78106,179 +78279,6 @@
         }
       }
     },
-    "NiuMemo Beta" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo Beta"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo Beta"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo Beta"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo Beta"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo Beta"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo Beta"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo bêta"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo bêta"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo बीटा"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo Beta"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo Beta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemoベータ版"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo 베타"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo Beta"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo Beta"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo Beta"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo Beta"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo Beta"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo Beta"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo Beta"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo Beta"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo เบต้า"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo Beta"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo Beta"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo Beta"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo 测试版"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo 測試版"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NiuMemo 測試版"
-          }
-        }
-      }
-    },
     "NiuMemo access has ended. Connect again to search." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -79317,178 +79317,178 @@
         }
       }
     },
-    "No ChatGPT plan needed. Experimental." : {
-      "extractionState" : "manual",
+    "No ChatGPT plan needed." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bez tarifu ChatGPT. Experimentální."
+            "value" : "Bez tarifu ChatGPT."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Intet ChatGPT-abonnement nødvendigt. Eksperimentelt."
+            "value" : "Intet ChatGPT-abonnement nødvendigt."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kein ChatGPT-Abo nötig. Experimentell."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No necesitas un plan de ChatGPT. Experimental."
+            "value" : "Kein ChatGPT-Abo nötig."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No necesitas un plan de ChatGPT. Experimental."
+            "value" : "No necesitas un plan de ChatGPT."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No necesitas un plan de ChatGPT."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ChatGPT-tilausta ei tarvita. Kokeellinen."
+            "value" : "ChatGPT-tilausta ei tarvita."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun forfait ChatGPT requis. Expérimental."
+            "value" : "Aucun forfait ChatGPT requis."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun forfait ChatGPT requis. Expérimental."
+            "value" : "Aucun forfait ChatGPT requis."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ChatGPT प्लान ज़रूरी नहीं। प्रयोगात्मक।"
+            "value" : "ChatGPT प्लान ज़रूरी नहीं।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tanpa paket ChatGPT. Eksperimental."
+            "value" : "Tanpa paket ChatGPT."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nessun piano ChatGPT richiesto. Sperimentale."
+            "value" : "Nessun piano ChatGPT richiesto."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ChatGPTプランは不要です。試験的な機能です。"
+            "value" : "ChatGPTプランは不要です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ChatGPT 요금제가 필요 없어요. 실험 단계예요."
+            "value" : "ChatGPT 요금제가 필요 없어요."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tanpa pelan ChatGPT. Eksperimen."
+            "value" : "Tanpa pelan ChatGPT."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ikke behov for ChatGPT-abonnement. Eksperimentelt."
+            "value" : "Ikke behov for ChatGPT-abonnement."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geen ChatGPT-abonnement nodig. Experimenteel."
+            "value" : "Geen ChatGPT-abonnement nodig."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bez planu ChatGPT. Eksperymentalne."
+            "value" : "Bez planu ChatGPT."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sem plano do ChatGPT. Experimental."
+            "value" : "Sem plano do ChatGPT."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sem plano do ChatGPT. Experimental."
+            "value" : "Sem plano do ChatGPT."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тариф ChatGPT не нужен. Экспериментально."
+            "value" : "Тариф ChatGPT не нужен."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingen ChatGPT-plan behövs. Experimentellt."
+            "value" : "Ingen ChatGPT-plan behövs."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ไม่ต้องมีแพ็กเกจ ChatGPT อยู่ในขั้นทดลอง"
+            "value" : "ไม่ต้องมีแพ็กเกจ ChatGPT"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ChatGPT planı gerekmez. Deneysel."
+            "value" : "ChatGPT planı gerekmez."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "План ChatGPT не потрібен. Експериментально."
+            "value" : "План ChatGPT не потрібен."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Không cần gói ChatGPT. Thử nghiệm."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不需要 ChatGPT 套餐。试验功能。"
+            "value" : "Không cần gói ChatGPT."
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "毋須 ChatGPT 計劃。實驗性質。"
+            "value" : "毋須 ChatGPT 計劃。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不需要 ChatGPT 套餐。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不需要 ChatGPT 方案。實驗性質。"
+            "value" : "不需要 ChatGPT 方案。"
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "No Developer Mode?" : {
       "extractionState" : "manual",
@@ -82084,6 +82084,179 @@
           }
         }
       }
+    },
+    "Not now" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teď ne"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke nu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht jetzt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei nyt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus tard"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas maintenant"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी नहीं"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jangan Sekarang"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今はしない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 안 함"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bukan Sekarang"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke nå"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet nu"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie teraz"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora Não"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora não"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не сейчас"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte nu"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไว้ภายหลัง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi Değil"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не зараз"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Để sau"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫時不要"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以后"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稍後再說"
+          }
+        }
+      },
+      "extractionState" : "manual"
     },
     "Not saved. After the call, allow saving in NiuMemo." : {
       "extractionState" : "manual",
@@ -85545,178 +85718,178 @@
         }
       }
     },
-    "On this iPhone. Free and private, experimental" : {
-      "extractionState" : "manual",
+    "On this iPhone. Free and private" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "V tomto iPhonu. Zdarma a soukromá, experimentální"
+            "value" : "V tomto iPhonu. Zdarma a soukromá"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "På denne iPhone. Gratis og privat, eksperimentel"
+            "value" : "På denne iPhone. Gratis og privat"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auf diesem iPhone. Kostenlos und privat, experimentell"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En este iPhone. Gratis y privada, experimental"
+            "value" : "Auf diesem iPhone. Kostenlos und privat"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En este iPhone. Gratis y privada, experimental"
+            "value" : "En este iPhone. Gratis y privada"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En este iPhone. Gratis y privada"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tässä iPhonessa. Maksuton ja yksityinen, kokeellinen"
+            "value" : "Tässä iPhonessa. Maksuton ja yksityinen"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sur cet iPhone. Gratuit et privé, expérimental"
+            "value" : "Sur cet iPhone. Gratuit et privé"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sur cet iPhone. Gratuit et privé, expérimental"
+            "value" : "Sur cet iPhone. Gratuit et privé"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इसी iPhone पर। मुफ़्त और निजी, प्रायोगिक"
+            "value" : "इसी iPhone पर। मुफ़्त और निजी"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di iPhone ini. Gratis dan privat, eksperimental"
+            "value" : "Di iPhone ini. Gratis dan privat"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Su questo iPhone. Gratis e privata, sperimentale"
+            "value" : "Su questo iPhone. Gratis e privata"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このiPhone上で動作。無料でプライベート、実験的な機能"
+            "value" : "このiPhone上で動作。無料でプライベート"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 iPhone에서 실행. 무료이고 비공개, 실험 단계"
+            "value" : "이 iPhone에서 실행. 무료이고 비공개"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pada iPhone ini. Percuma dan peribadi, percubaan"
+            "value" : "Pada iPhone ini. Percuma dan peribadi"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "På denne iPhonen. Gratis og privat, eksperimentell"
+            "value" : "På denne iPhonen. Gratis og privat"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Op deze iPhone. Gratis en privé, experimenteel"
+            "value" : "Op deze iPhone. Gratis en privé"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na tym iPhonie. Darmowa i prywatna, eksperymentalna"
+            "value" : "Na tym iPhonie. Darmowa i prywatna"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neste iPhone. Grátis e privada, experimental"
+            "value" : "Neste iPhone. Grátis e privada"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neste iPhone. Gratuita e privada, experimental"
+            "value" : "Neste iPhone. Gratuita e privada"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На этом iPhone. Бесплатно и приватно, экспериментально"
+            "value" : "На этом iPhone. Бесплатно и приватно"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "På den här iPhonen. Gratis och privat, experimentell"
+            "value" : "På den här iPhonen. Gratis och privat"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ทำงานบน iPhone เครื่องนี้ ฟรีและเป็นส่วนตัว อยู่ระหว่างทดลอง"
+            "value" : "ทำงานบน iPhone เครื่องนี้ ฟรีและเป็นส่วนตัว"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu iPhone’da. Ücretsiz ve gizli, deneysel"
+            "value" : "Bu iPhone’da. Ücretsiz ve gizli"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На цьому iPhone. Безкоштовно й приватно, експериментально"
+            "value" : "На цьому iPhone. Безкоштовно й приватно"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chạy trên iPhone này. Miễn phí, riêng tư, đang thử nghiệm"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在这部 iPhone 上运行。免费、私密，试验功能"
+            "value" : "Chạy trên iPhone này. Miễn phí, riêng tư"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在這部 iPhone 上運行。免費而私密，實驗性質"
+            "value" : "在這部 iPhone 上運行。免費而私密"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在这部 iPhone 上运行。免费、私密"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在這支 iPhone 上執行。免費且私密，實驗性質"
+            "value" : "在這支 iPhone 上執行。免費且私密"
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "On-screen keyboard" : {
       "extractionState" : "manual",
@@ -86393,19 +86566,19 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一个小下载"
+            "value" : "先下载一个小文件"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一個小型下載"
+            "value" : "先下載一個小檔案"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一個小下載"
+            "value" : "先下載一個小檔案"
           }
         }
       }
@@ -133384,6 +133557,179 @@
         }
       }
     },
+    "Stop anytime" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kdykoli to ukončíte"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop når som helst"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jederzeit beenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detén cuando quieras"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detén cuando quieras"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lopeta milloin vain"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêtez quand vous voulez"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêtez quand vous voulez"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कभी भी रोकें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berhenti kapan saja"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interrompi quando vuoi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いつでも停止"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언제든 중지"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berhenti bila-bila masa"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopp når som helst"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop wanneer je wilt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ w każdej chwili"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pare quando quiser"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pare quando quiser"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановить в любой момент"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sluta när du vill"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หยุดได้ทุกเมื่อ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İstediğiniz an durdurun"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зупинити будь-коли"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dừng bất cứ lúc nào"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隨時停止"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "随时停止"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隨時停止"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "Stop sharing to open NiuMemo." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -143937,6 +144283,179 @@
         }
       }
     },
+    "That includes messages, photos and notifications that show up during the call." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To zahrnuje i zprávy, fotky a oznámení, které se během hovoru zobrazí."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det omfatter beskeder, billeder og notifikationer, der dukker op under opkaldet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dazu gehören auch Nachrichten, Fotos und Mitteilungen, die während des Anrufs erscheinen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso incluye los mensajes, las fotos y las notificaciones que aparezcan durante la llamada."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso incluye los mensajes, las fotos y las notificaciones que aparezcan durante la llamada."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siihen kuuluvat myös viestit, kuvat ja ilmoitukset, jotka näkyvät puhelun aikana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela comprend les messages, les photos et les notifications qui apparaissent pendant l’appel."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela comprend les messages, les photos et les notifications qui apparaissent pendant l’appel."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसमें कॉल के दौरान दिखने वाले संदेश, फ़ोटो और सूचनाएँ भी शामिल हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Itu termasuk pesan, foto, dan pemberitahuan yang muncul selama panggilan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compresi messaggi, foto e notifiche che appaiono durante la chiamata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通話中に表示されるメッセージ、写真、通知も含まれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "통화 중에 나타나는 메시지, 사진, 알림도 포함돼요."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Itu termasuk mesej, foto dan pemberitahuan yang muncul semasa panggilan."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det omfatter meldinger, bilder og varslinger som dukker opp under samtalen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dat geldt ook voor berichten, foto’s en meldingen die tijdens het gesprek verschijnen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obejmuje to wiadomości, zdjęcia i powiadomienia, które pojawią się w trakcie rozmowy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso inclui mensagens, fotos e notificações que aparecerem durante a chamada."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso inclui mensagens, fotografias e notificações que apareçam durante a chamada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это относится и к сообщениям, фото и уведомлениям, которые появятся во время звонка."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det omfattar meddelanden, bilder och notiser som visas under samtalet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รวมถึงข้อความ รูปภาพ และการแจ้งเตือนที่ปรากฏระหว่างการโทร"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arama sırasında görünen mesajlar, fotoğraflar ve bildirimler de buna dahildir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це стосується й повідомлень, фото та сповіщень, які з’являться під час дзвінка."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bao gồm cả tin nhắn, ảnh và thông báo hiện ra trong lúc gọi."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包括通話期間出現的訊息、相片和通知。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包括通话期间出现的信息、照片和通知。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包括通話期間出現的訊息、照片和通知。"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "That isn’t an OpenRouter key." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -150347,179 +150866,6 @@
         }
       }
     },
-    "The local VPN may disconnect yours. Setup may download 20.5 MB and send device details to Apple." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Místní VPN může odpojit tu vaši. Nastavení může stáhnout 20,5 MB a poslat údaje o zařízení Applu."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Den lokale VPN kan afbryde din. Opsætningen kan hente 20,5 MB og sende enhedsoplysninger til Apple."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das lokale VPN kann deines trennen. Die Einrichtung lädt eventuell 20,5 MB und sendet Gerätedaten an Apple."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La VPN local puede desconectar la tuya. La configuración puede descargar 20.5 MB y enviar datos del dispositivo a Apple."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La VPN local puede desconectar la tuya. La configuración puede descargar 20,5 MB y enviar datos del dispositivo a Apple."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paikallinen VPN voi katkaista omasi. Käyttöönotto voi ladata 20,5 Mt ja lähettää laitetietoja Applelle."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le VPN local peut déconnecter le vôtre. La configuration peut télécharger 20,5 Mo et envoyer des données de l’appareil à Apple."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le VPN local peut déconnecter le vôtre. La configuration peut télécharger 20,5 Mo et transmettre des données de l’appareil à Apple."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "लोकल VPN आपका VPN डिस्कनेक्ट कर सकता है। सेटअप में 20.5 MB डाउनलोड हो सकता है और डिवाइस की जानकारी Apple को भेजी जा सकती है।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VPN lokal dapat memutus VPN Anda. Penyiapan mungkin mengunduh 20,5 MB dan mengirim detail perangkat ke Apple."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La VPN locale può disconnettere la tua. La configurazione può scaricare 20,5 MB e inviare dati del dispositivo ad Apple."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ローカルVPNは、お使いのVPNを切断することがあります。設定で20.5 MBをダウンロードし、デバイス情報をAppleに送る場合があります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "로컬 VPN 때문에 사용 중인 VPN이 끊길 수 있어요. 설정 중에 20.5 MB를 다운로드하고 기기 정보를 Apple에 보낼 수 있어요."
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VPN setempat mungkin memutuskan VPN anda. Persediaan mungkin memuat turun 20.5 MB dan menghantar butiran peranti kepada Apple."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Den lokale VPN-en kan koble fra din. Oppsettet kan laste ned 20,5 MB og sende enhetsopplysninger til Apple."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De lokale VPN kan de jouwe verbreken. De configuratie downloadt mogelijk 20,5 MB en stuurt apparaatgegevens naar Apple."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lokalny VPN może rozłączyć Twój. Konfiguracja może pobrać 20,5 MB i wysłać dane urządzenia do Apple."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A VPN local pode desconectar a sua. A configuração pode baixar 20,5 MB e enviar dados do aparelho à Apple."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A VPN local pode desligar a sua. A configuração pode descarregar 20,5 MB e enviar dados do dispositivo à Apple."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Локальный VPN может отключить ваш. При настройке может скачаться 20,5 МБ, а данные устройства — отправиться в Apple."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Den lokala VPN-anslutningen kan koppla från din. Konfigureringen kan hämta 20,5 MB och skicka enhetsuppgifter till Apple."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VPN ในเครื่องอาจตัดการเชื่อมต่อ VPN ของคุณ การตั้งค่าอาจดาวน์โหลด 20.5 MB และส่งข้อมูลอุปกรณ์ให้ Apple"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yerel VPN sizinkinin bağlantısını kesebilir. Kurulum 20,5 MB indirebilir ve aygıt bilgilerini Apple’a gönderebilir."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Локальний VPN може від’єднати ваш. Під час налаштування може завантажитися 20,5 МБ, а дані пристрою — надіслатися в Apple."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VPN cục bộ có thể ngắt VPN của bạn. Quá trình thiết lập có thể tải 20,5 MB và gửi thông tin thiết bị cho Apple."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "本机 VPN 可能会断开你原有的 VPN。设置过程可能下载 20.5 MB，并把设备信息发给苹果。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "本機 VPN 可能會中斷你的 VPN。設定過程可能下載 20.5 MB，並將裝置資料傳送給 Apple。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "本機 VPN 可能會中斷你的 VPN。設定過程可能下載 20.5 MB，並將裝置資訊傳給 Apple。"
-          }
-        }
-      }
-    },
     "The local VPN stopped" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -150689,179 +151035,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "本機 VPN 已停止"
-          }
-        }
-      }
-    },
-    "The male and female voices are in beta. If one takes the app down, the iPhone voice reads again.\n\nThe iPhone voice is the best one you have. You can get better ones for free in the iPhone’s own settings, under Accessibility." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mužský a ženský hlas jsou v beta verzi. Pokud některý z nich způsobí pád aplikace, čte znovu hlas iPhonu.\n\nHlas iPhonu je nejlepší, který máte. Lepší si můžete zdarma stáhnout v nastavení samotného iPhonu v části Zpřístupnění."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mande- og kvindestemmen er i beta. Hvis en af dem får appen til at gå ned, læser iPhone-stemmen op igen.\n\niPhone-stemmen er den bedste, du har. Du kan få bedre stemmer gratis i iPhones egne indstillinger under Tilgængelighed."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die männliche und die weibliche Stimme sind in der Beta. Falls eine davon die App zum Absturz bringt, liest wieder die iPhone-Stimme vor.\n\nDie iPhone-Stimme ist die beste, die du hast. Bessere bekommst du kostenlos in den Einstellungen des iPhone unter „Bedienungshilfen“."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las voces masculina y femenina están en beta. Si alguna hace que la app se cierre, vuelve a leer la voz del iPhone.\n\nLa voz del iPhone es la mejor que tienes. Puedes conseguir otras mejores gratis en los ajustes del propio iPhone, en Accesibilidad."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las voces masculina y femenina están en beta. Si alguna hace que la app se cierre, vuelve a leer la voz del iPhone.\n\nLa voz del iPhone es la mejor que tienes. Puedes obtener otras mejores gratis en la configuración del propio iPhone, en Accesibilidad."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mies- ja naisääni ovat beetavaiheessa. Jos jompikumpi kaataa apin, iPhonen ääni lukee taas.\n\niPhonen ääni on paras, joka sinulla on. Parempia saat maksutta iPhonen omista asetuksista kohdasta Käyttöapu."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les voix masculine et féminine sont en bêta. Si l’une d’elles fait planter l’app, la voix de l’iPhone reprend la lecture.\n\nLa voix de l’iPhone est la meilleure que vous ayez. Vous pouvez en obtenir de meilleures gratuitement dans les réglages de l’iPhone, sous Accessibilité."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les voix masculine et féminine sont en bêta. Si l’une d’elles fait planter l’app, la voix de l’iPhone reprend la lecture.\n\nLa voix de l’iPhone est la meilleure que vous avez. Vous pouvez en obtenir de meilleures gratuitement dans les réglages de l’iPhone, sous Accessibilité."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "पुरुष और महिला आवाज़ें बीटा में हैं। अगर इनमें से किसी से ऐप बंद हो जाए, तो iPhone की आवाज़ फिर से पढ़ने लगती है।\n\niPhone की यह आवाज़ आपके पास मौजूद सबसे अच्छी आवाज़ है। इससे बेहतर आवाज़ें आप iPhone की अपनी सेटिंग्ज़ में, ऐक्सेसिबिलिटी के तहत मुफ़्त पा सकते हैं।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suara pria dan wanita masih beta. Jika salah satunya membuat app tertutup, suara iPhone yang membacakan lagi.\n\nSuara iPhone ini yang terbaik yang Anda punya. Anda bisa mendapat yang lebih bagus secara gratis di pengaturan iPhone sendiri, di bagian Aksesibilitas."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le voci maschile e femminile sono in beta. Se una fa chiudere l’app, torna a leggere la voce di iPhone.\n\nLa voce di iPhone è la migliore che hai. Puoi ottenerne di migliori gratis nelle impostazioni di iPhone, in Accessibilità."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "男性の声と女性の声はベータ版です。どちらかが原因でアプリが落ちた場合は、iPhoneの声での読み上げに戻ります。\n\nこのiPhoneの声は、お使いのiPhoneにある中でいちばん良いものです。さらに良い声は、iPhone本体の設定の「アクセシビリティ」で無料で入手できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "남성 음성과 여성 음성은 베타 버전입니다. 이 음성 때문에 앱이 꺼지면 다시 iPhone 음성이 읽어줍니다.\n\n지금의 iPhone 음성은 휴대전화에 있는 것 중 가장 좋은 음성입니다. 더 좋은 음성은 iPhone 자체 설정의 손쉬운 사용에서 무료로 받을 수 있습니다."
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suara lelaki dan wanita masih beta. Jika salah satu menyebabkan app tertutup, suara iPhone yang membaca semula.\n\nSuara iPhone ini yang terbaik yang anda ada. Anda boleh mendapatkan yang lebih baik secara percuma dalam seting iPhone sendiri, di bawah Kebolehcapaian."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manns- og kvinnestemmen er i beta. Hvis en av dem får appen til å krasje, leser iPhone-stemmen igjen.\n\niPhone-stemmen er den beste du har. Du kan få bedre stemmer gratis i iPhonens egne innstillinger, under Tilgjengelighet."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De mannenstem en vrouwenstem zijn in bèta. Als een van beide de app laat crashen, leest de iPhone-stem weer voor.\n\nDe iPhone-stem is de beste die je hebt. Je kunt gratis betere stemmen krijgen in de instellingen van de iPhone zelf, onder Toegankelijkheid."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Głos męski i żeński są w wersji beta. Jeśli któryś spowoduje zamknięcie aplikacji, znów czyta głos iPhone’a.\n\nGłos iPhone’a to najlepszy, jaki masz. Lepsze możesz pobrać za darmo w ustawieniach samego iPhone’a, w sekcji Dostępność."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As vozes masculina e feminina estão em beta. Se uma delas fizer o app fechar, a voz do iPhone volta a ler.\n\nA voz do iPhone é a melhor que você tem. Você pode obter vozes melhores de graça nos ajustes do próprio iPhone, em Acessibilidade."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As vozes masculina e feminina estão em beta. Se uma delas fizer a app fechar, a voz do iPhone volta a ler.\n\nA voz do iPhone é a melhor que tem. Pode obter vozes melhores gratuitamente nas definições do próprio iPhone, em Acessibilidade."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Мужской и женский голоса — в бета-версии. Если из-за одного из них приложение вылетит, снова будет читать голос iPhone.\n\nГолос iPhone — лучший из имеющихся у вас. Более качественные можно бесплатно загрузить в настройках самого iPhone, в разделе «Универсальный доступ»."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mans- och kvinnorösten är i beta. Om någon av dem får appen att krascha läser iPhone-rösten igen.\n\niPhone-rösten är den bästa du har. Du kan få bättre röster gratis i iPhones egna inställningar, under Hjälpmedel."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "เสียงผู้ชายและเสียงผู้หญิงยังเป็นเบต้า หากเสียงใดทำให้แอปเด้ง เสียง iPhone จะกลับมาอ่านแทน\n\nเสียง iPhone นี้คือเสียงที่ดีที่สุดที่คุณมี คุณรับเสียงที่ดีกว่านี้ได้ฟรีในการตั้งค่าของ iPhone เอง ที่การช่วยการเข้าถึง"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erkek ve kadın sesleri beta aşamasında. Biri uygulamanın kapanmasına yol açarsa yanıtları yine iPhone sesi okur.\n\niPhone sesi, sahip olduğunuz en iyi ses. iPhone’un kendi ayarlarında, Erişilebilirlik bölümünden daha iyilerini ücretsiz indirebilirsiniz."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Чоловічий і жіночий голоси — у бета-версії. Якщо через один із них програма вилетить, знову читатиме голос iPhone.\n\nГолос iPhone — найкращий із наявних у вас. Кращі можна безкоштовно завантажити в налаштуваннях самого iPhone, у розділі «Доступність»."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Giọng nam và giọng nữ đang ở bản beta. Nếu một giọng làm ứng dụng bị thoát, giọng iPhone sẽ đọc lại.\n\nGiọng iPhone này là giọng tốt nhất bạn đang có. Bạn có thể tải miễn phí giọng hay hơn trong phần cài đặt của chính iPhone, tại Trợ năng."
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "男聲和女聲仍在測試中。如果它們令 App 彈出，便改回用 iPhone 語音朗讀。\n\n這裡的 iPhone 語音已是你手機上最好的一個。你可以到 iPhone 本身的設定，在「輔助使用」中免費下載更好的語音。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "男声和女声还在测试中。如果它们让应用闪退，就改回用 iPhone 声音朗读。\n\n这里的 iPhone 声音已经是你手机上最好的一个。你可以在 iPhone 自己的设置里，到“辅助功能”中免费下载更好的。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "男聲和女聲仍在測試中。如果它們導致 App 當掉，就改回用 iPhone 語音朗讀。\n\n這裡的 iPhone 語音已經是你手機上最好的一個。你可以到 iPhone 本身的設定，在「輔助使用」裡免費取得更好的語音。"
           }
         }
       }
@@ -158914,6 +159087,179 @@
           }
         }
       }
+    },
+    "To help you, the AI has to hear you and see your screen. Nothing is sent until you start a call." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby vám AI mohla pomoct, musí vás slyšet a vidět vaši obrazovku. Dokud nezahájíte hovor, nic se neodesílá."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For at hjælpe dig skal AI’en kunne høre dig og se din skærm. Der sendes intet, før du starter et opkald."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um dir zu helfen, muss die KI dich hören und deinen Bildschirm sehen. Gesendet wird erst, wenn du einen Anruf startest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para ayudarte, la IA tiene que oírte y ver tu pantalla. No se envía nada hasta que inicias una llamada."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para ayudarte, la IA tiene que oírte y ver tu pantalla. No se envía nada hasta que inicias una llamada."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voidakseen auttaa sinua tekoälyn täytyy kuulla sinut ja nähdä näyttösi. Mitään ei lähetetä ennen kuin aloitat puhelun."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour vous aider, l’IA doit vous entendre et voir votre écran. Rien n’est envoyé avant que vous lanciez un appel."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour vous aider, l’IA doit vous entendre et voir votre écran. Rien n’est envoyé avant que vous lanciez un appel."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी मदद करने के लिए AI को आपको सुनना और आपकी स्क्रीन देखना होता है। जब तक आप कॉल शुरू न करें, कुछ नहीं भेजा जाता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untuk membantu Anda, AI perlu mendengar Anda dan melihat layar Anda. Tidak ada yang dikirim sampai Anda memulai panggilan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per aiutarti, l’IA deve sentirti e vedere il tuo schermo. Non viene inviato nulla finché non avvii una chiamata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お手伝いするために、AIはあなたの声を聞き、画面を見る必要があります。通話を開始するまで、何も送信されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "도움을 드리려면 AI가 말소리를 듣고 화면을 봐야 해요. 통화를 시작하기 전에는 아무것도 전송되지 않아요."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untuk membantu anda, AI perlu mendengar anda dan melihat skrin anda. Tiada apa-apa dihantar sehingga anda memulakan panggilan."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For å hjelpe deg må KI-en høre deg og se skjermen din. Ingenting sendes før du starter en samtale."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om je te helpen moet de AI je horen en je scherm zien. Er wordt niets verstuurd totdat je een gesprek start."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby Ci pomóc, AI musi Cię słyszeć i widzieć Twój ekran. Nic nie jest wysyłane, dopóki nie rozpoczniesz rozmowy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para ajudar você, a IA precisa ouvir você e ver a sua tela. Nada é enviado até você iniciar uma chamada."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para ajudar, a IA tem de o ouvir e de ver o seu ecrã. Nada é enviado até iniciar uma chamada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы помочь вам, ИИ должен слышать вас и видеть ваш экран. Пока вы не начнёте звонок, ничего не отправляется."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "För att kunna hjälpa dig behöver AI:n höra dig och se din skärm. Inget skickas förrän du startar ett samtal."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI ต้องได้ยินคุณและเห็นหน้าจอของคุณจึงจะช่วยคุณได้ จะไม่มีการส่งข้อมูลใดจนกว่าคุณจะเริ่มโทร"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size yardım edebilmesi için yapay zekânın sizi duyması ve ekranınızı görmesi gerekir. Siz bir arama başlatana kadar hiçbir şey gönderilmez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб допомогти вам, ШІ має чути вас і бачити ваш екран. Поки ви не почнете дзвінок, нічого не надсилається."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Để giúp bạn, AI cần nghe bạn nói và xem màn hình của bạn. Không có gì được gửi đi cho đến khi bạn bắt đầu cuộc gọi."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要幫到你，AI 需要聽到你說話、看到你的螢幕。在你開始通話之前，不會傳送任何內容。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要帮到你，AI 需要听到你说话、看到你的屏幕。在你开始通话之前，不会发送任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要幫上您的忙，AI 需要聽見您說話、看到您的螢幕。在您開始通話之前，不會傳送任何內容。"
+          }
+        }
+      },
+      "extractionState" : "manual"
     },
     "To let NiuDive open apps and tap for you, pair this iPhone once. iOS will ask for your approval in Settings." : {
       "extractionState" : "manual",
@@ -176388,6 +176734,352 @@
         }
       }
     },
+    "While it’s on, calls use TokenQiao instead of the AI you picked under Your AI. Picking one there turns this off." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokud je zapnutý, hovory používají TokenQiao místo AI, kterou jste vybrali v části Vaše AI. Když tam nějakou vyberete, tahle volba se vypne."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mens det er slået til, bruger opkald TokenQiao i stedet for den AI, du valgte under Din AI. Vælger du en dér, slås det fra."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solange er an ist, nutzen Anrufe TokenQiao statt der KI, die du unter „Deine KI“ gewählt hast. Wählst du dort eine aus, geht er aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras esté activado, las llamadas usan TokenQiao en lugar de la IA que elegiste en Tu IA. Si eliges una allí, esto se desactiva."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras esté activado, las llamadas usan TokenQiao en lugar de la IA que elegiste en Tu IA. Si eliges una allí, esto se desactiva."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun se on päällä, puhelut käyttävät TokenQiaoa kohdassa Tekoälysi valitsemasi tekoälyn sijaan. Jos valitset siellä tekoälyn, tämä menee pois päältä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tant que c’est activé, les appels utilisent TokenQiao au lieu de l’IA choisie dans Votre IA. Y choisir une IA désactive cette option."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tant que c’est activé, les appels utilisent TokenQiao au lieu de l’IA choisie dans Votre IA. Y choisir une IA désactive cette option."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसके चालू रहने पर कॉल में ‘आपका AI’ में चुने गए AI की जगह TokenQiao इस्तेमाल होता है। वहाँ कोई AI चुनने पर यह बंद हो जाता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selama nyala, panggilan memakai TokenQiao, bukan AI yang Anda pilih di AI Anda. Memilih AI di sana akan mematikannya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mentre è attivo, le chiamate usano TokenQiao invece dell’IA scelta in La tua IA. Se ne scegli una lì, questa opzione si disattiva."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オンの間、通話では「使用するAI」で選んだAIの代わりにTokenQiaoを使います。そこでAIを選ぶと、これはオフになります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "켜져 있는 동안 통화에는 ‘내 AI’에서 고른 AI 대신 TokenQiao를 사용해요. 거기에서 AI를 고르면 이 기능은 꺼져요."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semasa dihidupkan, panggilan menggunakan TokenQiao dan bukannya AI yang anda pilih di AI anda. Memilih AI di situ akan mematikannya."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mens det er på, bruker samtaler TokenQiao i stedet for KI-en du valgte under Din KI. Velger du en der, slås dette av."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zolang het aan staat, gebruiken gesprekken TokenQiao in plaats van de AI die je bij Jouw AI koos. Kies je daar een AI, dan gaat dit uit."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy jest włączony, rozmowy korzystają z TokenQiao zamiast AI wybranej w sekcji Twoja AI. Wybranie tam AI go wyłącza."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enquanto estiver ativado, as chamadas usam o TokenQiao em vez da IA escolhida em Sua IA. Escolher uma lá desativa esta opção."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enquanto estiver ativada, as chamadas usam o TokenQiao em vez da IA escolhida em A sua IA. Escolher uma aí desativa esta opção."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока он включён, в звонках вместо ИИ, выбранного в разделе «Ваш ИИ», работает TokenQiao. Если выбрать там ИИ, этот вариант выключится."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medan det är på använder samtalen TokenQiao i stället för den AI du valt under Din AI. Väljer du en där stängs det av."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ขณะเปิดอยู่ การโทรจะใช้ TokenQiao แทน AI ที่คุณเลือกไว้ใน AI ของคุณ ถ้าเลือก AI ที่นั่น ตัวเลือกนี้จะปิด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açıkken aramalar, Yapay zekânız bölümünde seçtiğiniz yapay zekâ yerine TokenQiao’yu kullanır. Orada birini seçmek bunu kapatır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поки він увімкнений, у викликах замість ШІ, вибраного в розділі «Ваш ШІ», працює TokenQiao. Якщо вибрати там ШІ, цей варіант вимкнеться."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi đang bật, cuộc gọi dùng TokenQiao thay cho AI bạn đã chọn trong AI của bạn. Chọn một AI ở đó sẽ tắt mục này."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟後，通話會使用 TokenQiao，而不是你在「你的 AI」中選的 AI。在那裡重新選一個，就會關閉它。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开后，通话会用 TokenQiao，而不是你在“你的 AI”里选的 AI。在那里重新选一个，就会关掉它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟後，通話會使用 TokenQiao，而不是您在「您的 AI」中選的 AI。在那裡重新選一個，就會關閉它。"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Who receives it" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kdo to dostane"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvem der modtager det"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wer es erhält"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quién lo recibe"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quién lo recibe"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuka saa tiedot"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qui le reçoit"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qui le reçoit"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह किसे मिलता है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siapa yang menerimanya"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chi lo riceve"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受け取る相手"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받는 곳"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siapa yang menerimanya"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvem som mottar det"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie het ontvangt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kto to otrzymuje"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quem recebe"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quem recebe"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кто это получает"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vem som får det"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใครได้รับ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kimler alır"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хто це отримує"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ai nhận được"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誰會收到"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "谁会收到"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誰會收到"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "With your ChatGPT plan. Easiest." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -181404,6 +182096,179 @@
           }
         }
       }
+    },
+    "Your whole screen" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celá vaše obrazovka"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hele din skærm"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein ganzer Bildschirm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toda tu pantalla"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toda tu pantalla"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koko näyttösi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout votre écran"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout votre écran"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी पूरी स्क्रीन"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seluruh layar Anda"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto il tuo schermo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画面全体"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 화면"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seluruh skrin anda"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hele skjermen din"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hele scherm"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cały Twój ekran"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua tela inteira"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo o seu ecrã"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Весь ваш экран"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hela din skärm"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ทั้งหน้าจอของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekranınızın tamamı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увесь ваш екран"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toàn bộ màn hình của bạn"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的整個螢幕"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的整个屏幕"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的整個螢幕"
+          }
+        }
+      },
+      "extractionState" : "manual"
     },
     "You’re all set" : {
       "extractionState" : "manual",

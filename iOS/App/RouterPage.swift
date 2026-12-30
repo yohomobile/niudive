@@ -13,7 +13,7 @@ struct RouterPage: View {
 }
 struct RouterWords: View {
     var body: some View {
-        FlightTitle(title: "Pick your own models", words: "No ChatGPT plan needed. Experimental.")
+        FlightTitle(title: "Pick your own models", words: "No ChatGPT plan needed.")
         FlightSection {
             FlightRow(title: "Pay as you go", note: "About 7¢ a request or 22¢ an hour. $1 is enough to start.", icon: "creditcard")
             FlightRow(title: "What is shared", note: "ElevenLabs hears you. Your model sees the screen.", icon: "eye")

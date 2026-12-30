@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tietosuoja · NiuDive</title>
-<meta name="description" content="NiuDive on itsenäinen iPhone-appi. Tämä sivu koskee erillistä betaversiota.">
+<meta name="description" content="NiuDive on itsenäinen iPhone-appi. Tällä sivulla kerrotaan, mitä appi käyttää, kuka saa tiedot ja miten poistat ne.">
 <link rel="canonical" href="https://niudive.com/fi/privacy">
 <link rel="alternate" hreflang="en" href="https://niudive.com/privacy">
 <link rel="alternate" hreflang="cs" href="https://niudive.com/cs/privacy">
@@ -41,7 +41,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NiuDive">
 <meta property="og:title" content="Tietosuoja · NiuDive">
-<meta property="og:description" content="NiuDive on itsenäinen iPhone-appi. Tämä sivu koskee erillistä betaversiota.">
+<meta property="og:description" content="NiuDive on itsenäinen iPhone-appi. Tällä sivulla kerrotaan, mitä appi käyttää, kuka saa tiedot ja miten poistat ne.">
 <meta property="og:url" content="https://niudive.com/fi/privacy">
 <meta property="og:image" content="https://niudive.com/card.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -79,12 +79,11 @@
 <a href="/fi/#questions">Kysymykset</a>
 <a href="https://github.com/yohomobile/niudive">GitHub</a>
 </nav>
-<a class="button" href="https://github.com/yohomobile/niudive">Hanki beta</a>
 </header>
 <main id="main">
 <div class="title">
 <h1>Tietosuoja</h1>
-<p class="lead">NiuDive on itsenäinen iPhone-appi. Tämä sivu koskee erillistä betaversiota.</p>
+<p class="lead">NiuDive on itsenäinen iPhone-appi. Tällä sivulla kerrotaan, mitä appi käyttää, kuka saa tiedot ja miten poistat ne.</p>
 </div>
 <div class="reading">
 <nav class="toc" aria-label="Tietosuoja">
@@ -100,16 +99,18 @@
 <article>
 <h2 id="before">Ennen kuin jaat</h2>
 <p>Appi säilyttää pariliitoksen ja kirjautumisen tunnistetiedot iPhonen avainnipussa. Paikallinen VPN yhdistää tämän iPhonen kehittäjäpalveluihin ja voi katkaista toisen VPN:n. Napautustesti toimii ilman kirjautumista ja lähettämättä näyttöäsi tai ääntäsi OpenAI:lle.</p>
-<p>Jos kehittäjätuen tiedostot puuttuvat, appi lataa ne käyttöönoton aikana GitHubissa olevasta yhteisön peilipalvelimelta. Käyttöönottonäyttö kertoo siitä ennen aloittamista. GitHub saa latauspyynnön. Jos GitHubiin ei saada yhteyttä, pyynnön saa sen sijaan saman peilin kopio jsDelivrissä. Appi tarkistaa tiedostot ja lähettää laitteen tunnisteet Applelle asennuksen valtuuttamiseksi.</p>
+<p>VPN on olemassa vain, jotta appi saa yhteyden tämän iPhonen kehittäjäpalveluihin. Se ei välitä selaustasi eikä muiden appien liikennettä. NiuDive ei myy, käytä eikä luovuta mitään VPN:stä saatavia tietoja kolmansille osapuolille mihinkään tarkoitukseen.</p>
+<p>Jos kehittäjätuki puuttuu, appi kysyy ennen kuin lataa sen GitHubissa olevasta yhteisön peilipalvelimesta. GitHub saa latauspyynnön. Jos GitHubiin ei saada yhteyttä, pyynnön saa sen sijaan saman peilin kopio jsDelivrissä. Appi tarkistaa tiedostot ja lähettää laitteen tunnisteet Applelle asennuksen valtuuttamiseksi.</p>
 <p>Kun Puhu vastaukset on päällä, iPhonen oma ääni lukee vastaukset. Jos valitset toisen äänen, appi lataa sen kerran Hugging Facesta, joka saa latauspyynnön. Sen jälkeen ääni toimii iPhonessasi, eikä sen puhetta lähetetä kenellekään.</p>
 <h2 id="during">Istunnon aikana</h2>
+<p>Ennen ensimmäistä puhelua kunkin tekoälyn kanssa appi näyttää, kuka saa äänesi ja näyttösi. Puhelu ei ala ennen kuin hyväksyt.</p>
 <p>Kun hyväksyt jakamisen, OpenAI saa äänesi, NiuDivelle kirjoittamasi vastaukset ja koko jaetun näytön, mukaan lukien ilmoitukset ja kaiken, mihin vaihdat. Jakaminen jatkuu, kun avaat NiuDiven, kunnes lopetat sen. Appi lähettää tietoa istunnosta ja toiminnoista ja saa ohjeet ja vastaukset suoraan. NiuDive ei ylläpidä median välityspalvelinta. Malli voi tehdä virheitä. Pysy paikalla, vältä arkaluonteisia näyttöjä ja lopeta jakaminen jakamisen merkkivalosta ennen kuin syötät yksityisiä tietoja.</p>
 <p>Itsenäinen kirjautuminen voi näkyä nimellä Codex. Tiliisi ja palvelun käyttöön sovelletaan <a href="https://openai.com/policies/privacy-policy/">OpenAI:n tietosuojakäytäntöä</a>. Katso myös <a href="https://www.apple.com/legal/privacy/">Applen tietosuojakäytäntö</a>, <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHubin tietosuojalausunto</a> ja <a href="https://www.jsdelivr.com/terms/privacy-policy">jsDelivrin tietosuojakäytäntö</a>.</p>
 <h2 id="openrouter">OpenRouterin kanssa</h2>
 <p>Voit käyttää ChatGPT:n sijaan OpenRouteria. Silloin puhelun aikana äänesi menee ElevenLabsille ja kuvat koko näytöstäsi valitsemaasi mallia pyörittävälle yritykselle, kuten Anthropicille, sen työstäessä pyyntöä. Sanasi ja tehdyt vaiheet menevät niiden mukana. Kaikki kulkee OpenRouterin kautta. NiuDive pyytää OpenRouteria käyttämään mallille vain palveluja, jotka eivät säilytä tietojasi, ellet muuta tätä kohdassa Lisäasetukset. Pyyntö ei koske puhetta. OpenRouter-avaimesi pysyy iPhonen avainnipussa ja lähetetään vain OpenRouterille. Katso <a href="https://openrouter.ai/privacy">OpenRouterin</a> ja <a href="https://elevenlabs.io/privacy-policy">ElevenLabsin tietosuojakäytännöt</a>.</p>
-<p>TokenQiao on Asetuksissa oleva kokeilu, ja se on oletuksena pois päältä. Kun se on päällä, iPhonesi muuttaa puheesi tekstiksi, yksi kieli kerrallaan. TokenQiao ja mallin tarjoaja saavat tämän tekstin, NiuDivelle kirjoittamasi viestit, tehdyt vaiheet ja kuvia koko näytöstäsi sillä aikaa, kun ne käsittelevät pyyntöä. Ne eivät koskaan saa ääntäsi eivätkä NiuMemo-muistiinpanojasi. TokenQiao-avaimesi pysyy iPhonen avainnipussa ja lähetetään vain TokenQiaoon.</p>
+<p>TokenQiao on Asetuksissa oleva vaihtoehto, ja se on oletuksena pois päältä. Kun se on päällä, iPhonesi muuttaa puheesi tekstiksi, yksi kieli kerrallaan. TokenQiao ja mallin tarjoaja saavat tämän tekstin, NiuDivelle kirjoittamasi viestit, tehdyt vaiheet ja kuvia koko näytöstäsi sillä aikaa, kun ne käsittelevät pyyntöä. Ne eivät koskaan saa ääntäsi eivätkä NiuMemo-muistiinpanojasi. TokenQiao-avaimesi pysyy iPhonen avainnipussa ja lähetetään vain TokenQiaoon.</p>
 <h2 id="local">Paikallisen kanssa</h2>
-<p>Voit käyttää Paikallista, iPhonessasi toimivaa kokeellista tekoälyä. Puhelun aikana äänesi, näyttösi ja sen toimet pysyvät iPhonessa. Jos pyydät verkkosivua tai hakua, Safari avaa sen tavalliseen tapaan. Malli ladataan kerran GitHubista, joka saa latauspyynnön. NiuDive pitää iPhonessasi lokia siitä, mitä tämä tekoäly kuuli, valitsi ja kirjoitti, jotta voit selvittää ongelmaa. Sitä ei lähetetä kenellekään. Voit kopioida sen vianetsintäraporttina kohdassa Asetukset › Tekoälysi › Paikallinen.</p>
+<p>Voit käyttää Paikallista, iPhonessasi toimivaa tekoälyä. Puhelun aikana äänesi, näyttösi ja sen toimet pysyvät iPhonessa. Jos pyydät verkkosivua tai hakua, Safari avaa sen tavalliseen tapaan. Malli ladataan kerran GitHubista, joka saa latauspyynnön. NiuDive pitää iPhonessasi lokia siitä, mitä tämä tekoäly kuuli, valitsi ja kirjoitti, jotta voit selvittää ongelmaa. Sitä ei lähetetä kenellekään. Voit kopioida sen vianetsintäraporttina kohdassa Asetukset › Tekoälysi › Paikallinen.</p>
 <h2 id="memo">NiuMemon kanssa</h2>
 <p>NiuMemo saa haut ja muistiinpanot, jotka pyydät tallentamaan. Puhelumuisti on oletuksena pois päältä. Kun puhelumuisti on päällä, OpenAI voi saada Skydive-puheluiden aikana joitakin muistiinpanoja valitsemastasi työtilasta. Koontiversiosta 58 alkaen puhelut toisen tekoälyn kanssa eivät käytä NiuMemoa. NiuDive yrittää jättää arkaluonteiset tiedot pois muistiinpanoja jakaessaan. Kaikki, mitä jaetulla näytölläsi näytetään tai kirjoitetaan, näkyy silti puhelun palveluntarjoajalle. Voit laittaa puhelumuistin pois päältä NiuMemossa.</p>
 <h2 id="notifications">Ilmoitukset</h2>
@@ -117,8 +118,7 @@
 <h2 id="phone">Puhelimessasi</h2>
 <p>NiuDive säilyttää laitteessa diagnostiikkatietoja, kuten yhteyden tilan, ajoitukset ja toimintojen määrät. Tiedot eivät sisällä mikrofonitallenteita, näyttökuvia eivätkä, edellä kuvattua Paikallisen lokia lukuun ottamatta, kirjoitettua tekstiä. Poista tallennettu istunto kirjautumalla ulos Asetuksissa. Poista pariliitos avaamalla Asetukset › Yhteys ja valitsemalla Poista pari. Peruuta luottamus erikseen Kehittäjätilassa ja poista VPN iPhonen Asetuksissa.</p>
 <h2 id="website">Verkkosivusto ja palaute</h2>
-<p>Tätä sivustoa ylläpidetään Cloudflare Pages -palvelussa, ja se käyttää Google Analyticsia käyntien ja viittaavien lähteiden mittaamiseen. Siinä ei ole mainosskriptejä. Jos olet aiemmin liittynyt jonotuslistalle, sähköpostiosoitteesi ja ilmoittautumisaikasi ovat yhä Firebasessa betan saatavuudesta tiedottamista varten. Pyydä poistoa vastaamalla kutsuun. Tietosuojakysymyksissä ja poistopyynnöissä käytä TestFlightissa olevaa kehittäjän yhteystietoa. Älä koskaan liitä mukaan kirjautumiskoodeja tai pariliitostietoja.</p>
-<p>Aiemmasta kumppaniapista kerrotaan <a href="https://github.com/yohomobile/niudive/blob/eaf5c9b/Website/public/privacy.html">aiemmassa tietosuojailmoituksessa</a>.</p>
+<p>Tätä sivustoa ylläpidetään Cloudflare Pages -palvelussa, ja se käyttää Google Analyticsia käyntien ja viittaavien lähteiden mittaamiseen. Siinä ei ole mainosskriptejä. Tietosuojakysymyksissä tai poistopyynnöissä kirjoita meille Tuki-sivun kautta. Älä koskaan liitä mukaan kirjautumiskoodeja tai pariliitostietoja.</p>
 </article>
 </div>
 </main>
@@ -128,11 +128,12 @@
 <div class="floor">
 <div class="ready">
 <h2>Valmiina, kun sinäkin olet.</h2>
-<p class="go"><a class="button white" href="https://github.com/yohomobile/niudive">Hanki beta</a><a class="more" href="https://github.com/yohomobile/niudive">Katso koodi</a></p>
+<p class="go"><a class="button white" href="/fi/#setup">Katso, miten se toimii</a><a class="more" href="https://github.com/yohomobile/niudive">Katso koodi</a></p>
 </div>
 <ul class="links">
 <li><a href="/fi/#setup">Käyttöönotto</a></li>
 <li><a href="/fi/#questions">Kysymykset</a></li>
+<li><a href="/fi/support">Tuki</a></li>
 <li><a href="/fi/privacy">Tietosuoja</a></li>
 <li><a href="https://github.com/yohomobile/niudive/blob/main/Docs/Troubleshooting.md">Korjaa ongelma</a></li>
 <li><a href="https://github.com/yohomobile/niudive">GitHub</a></li>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Soukromí · NiuDive</title>
-<meta name="description" content="NiuDive je nezávislá aplikace pro iPhone. Tato stránka se týká samostatné beta verze.">
+<meta name="description" content="NiuDive je nezávislá aplikace pro iPhone. Tato stránka popisuje, co aplikace používá, kdo to dostane a jak to odstranit.">
 <link rel="canonical" href="https://niudive.com/cs/privacy">
 <link rel="alternate" hreflang="en" href="https://niudive.com/privacy">
 <link rel="alternate" hreflang="cs" href="https://niudive.com/cs/privacy">
@@ -41,7 +41,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NiuDive">
 <meta property="og:title" content="Soukromí · NiuDive">
-<meta property="og:description" content="NiuDive je nezávislá aplikace pro iPhone. Tato stránka se týká samostatné beta verze.">
+<meta property="og:description" content="NiuDive je nezávislá aplikace pro iPhone. Tato stránka popisuje, co aplikace používá, kdo to dostane a jak to odstranit.">
 <meta property="og:url" content="https://niudive.com/cs/privacy">
 <meta property="og:image" content="https://niudive.com/card.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -79,12 +79,11 @@
 <a href="/cs/#questions">Otázky</a>
 <a href="https://github.com/yohomobile/niudive">GitHub</a>
 </nav>
-<a class="button" href="https://github.com/yohomobile/niudive">Získat betu</a>
 </header>
 <main id="main">
 <div class="title">
 <h1>Soukromí</h1>
-<p class="lead">NiuDive je nezávislá aplikace pro iPhone. Tato stránka se týká samostatné beta verze.</p>
+<p class="lead">NiuDive je nezávislá aplikace pro iPhone. Tato stránka popisuje, co aplikace používá, kdo to dostane a jak to odstranit.</p>
 </div>
 <div class="reading">
 <nav class="toc" aria-label="Soukromí">
@@ -100,16 +99,18 @@
 <article>
 <h2 id="before">Než začnete sdílet</h2>
 <p>Aplikace ukládá údaje o spárování a přihlášení do Klíčenky v iPhonu. Místní VPN se připojuje k vývojářským službám na tomto iPhonu a může odpojit jinou VPN. Test klepnutí funguje bez přihlášení a bez odesílání obrazovky nebo hlasu do OpenAI.</p>
-<p>Pokud chybí vývojářské podpůrné soubory, aplikace je během nastavení stáhne z komunitního zrcadla na GitHub. Obrazovka nastavení vás na to upozorní předem. GitHub dostane požadavek na stažení. Když GitHub není dostupný, dostane ho místo něj kopie stejného zrcadla na jsDelivr. Aplikace soubory zkontroluje a odešle do Applu identifikátory zařízení, aby instalaci autorizovala.</p>
+<p>VPN slouží jen k tomu, aby se aplikace dostala k vývojářským službám tohoto iPhonu. Nepřenáší vaše prohlížení ani provoz jiných aplikací. NiuDive neprodává, nepoužívá ani nesděluje třetím stranám žádná data z VPN, a to za žádným účelem.</p>
+<p>Pokud chybí podpora pro vývojáře, aplikace se zeptá, než ji stáhne z komunitního zrcadla na GitHubu. GitHub dostane požadavek na stažení. Když GitHub není dostupný, dostane ho místo něj kopie stejného zrcadla na jsDelivr. Aplikace soubory zkontroluje a odešle do Applu identifikátory zařízení, aby instalaci autorizovala.</p>
 <p>Když je zapnuté Číst odpovědi, čte odpovědi vlastní hlas iPhonu. Pokud si vyberete jiný hlas, aplikace ho jednou stáhne z Hugging Face, které dostane požadavek na stažení. Potom funguje ve vašem iPhonu a to, co říká, se nikomu neodesílá.</p>
 <h2 id="during">Během relace</h2>
+<p>Před prvním hovorem s každou AI aplikace ukáže, kdo dostane váš hlas a obrazovku. Žádný hovor nezačne, dokud nebudete souhlasit.</p>
 <p>Když schválíte sdílení, OpenAI dostává váš hlas, všechny odpovědi, které napíšete do NiuDive, a celou sdílenou obrazovku včetně oznámení a všeho, na co přepnete. Sdílení pokračuje i po otevření NiuDive, dokud ho nezastavíte. Aplikace odesílá informace o relaci a akcích a pokyny a odpovědi dostává přímo. NiuDive neprovozuje žádný server pro přeposílání médií. Model může chybovat. Buďte u toho, vyhýbejte se citlivým obrazovkám a před zadáváním soukromých údajů sdílení zastavte pomocí indikátoru.</p>
 <p>Nezávislé přihlášení se může zobrazit jako Codex. Váš účet a používání služby se řídí <a href="https://openai.com/policies/privacy-policy/">zásadami ochrany soukromí OpenAI</a>. Viz také <a href="https://www.apple.com/legal/privacy/">zásady ochrany soukromí Applu</a>, <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">prohlášení o ochraně soukromí GitHub</a> a <a href="https://www.jsdelivr.com/terms/privacy-policy">zásady ochrany soukromí jsDelivr</a>.</p>
 <h2 id="openrouter">S OpenRouter</h2>
 <p>Místo ChatGPT můžete používat OpenRouter. Během hovoru pak váš hlas jde do ElevenLabs a obrázky celé obrazovky jdou firmě, která provozuje zvolený model, například Anthropic, zatímco pracuje na požadavku. Spolu s nimi jdou vaše slova a provedené kroky. Všechno prochází přes OpenRouter. NiuDive žádá OpenRouter, aby pro model používal jen služby, které vaše data neuchovávají, pokud to nezměníte v Pokročilé. Tato žádost se nevztahuje na řeč. Váš klíč OpenRouter zůstává v Klíčence iPhonu a posílá se jen do OpenRouter. Viz <a href="https://openrouter.ai/privacy">zásady ochrany soukromí OpenRouter</a> a <a href="https://elevenlabs.io/privacy-policy">ElevenLabs</a>.</p>
-<p>TokenQiao je pokus v Nastavení a ve výchozím stavu je vypnutý. Dokud je zapnutý, váš iPhone převádí vaši řeč na text, vždy jen v jednom jazyce. TokenQiao a poskytovatel modelu dostávají tento text, to, co píšete do NiuDive, provedené kroky a snímky celé vaší obrazovky, dokud pracují na požadavku. Váš hlas ani poznámky NiuMemo nikdy nedostávají. Váš klíč TokenQiao zůstává v klíčence iPhonu a posílá se jen do TokenQiao.</p>
+<p>TokenQiao je volba v Nastavení a ve výchozím stavu je vypnutá. Dokud je zapnutý, váš iPhone převádí vaši řeč na text, vždy jen v jednom jazyce. TokenQiao a poskytovatel modelu dostávají tento text, to, co píšete do NiuDive, provedené kroky a snímky celé vaší obrazovky, dokud pracují na požadavku. Váš hlas ani poznámky NiuMemo nikdy nedostávají. Váš klíč TokenQiao zůstává v klíčence iPhonu a posílá se jen do TokenQiao.</p>
 <h2 id="local">S volbou Místní</h2>
-<p>Můžete používat volbu Místní, experimentální AI, která běží ve vašem iPhonu. Váš hlas, obrazovka a to, co AI dělá, zůstávají během hovoru v iPhonu. Když požádáte o web nebo vyhledávání, Safari ho otevře jako obvykle. Model se jednou stáhne z GitHub, který dostane požadavek na stažení. NiuDive vede ve vašem iPhonu záznam o tom, co tato AI slyšela, zvolila a napsala, abyste mohli prozkoumat problém. Nikomu se neposílá. Můžete ho zkopírovat jako ladicí zprávu v Nastavení › Vaše AI › Místní.</p>
+<p>Můžete používat volbu Místní, AI, která běží ve vašem iPhonu. Váš hlas, obrazovka a to, co AI dělá, zůstávají během hovoru v iPhonu. Když požádáte o web nebo vyhledávání, Safari ho otevře jako obvykle. Model se jednou stáhne z GitHub, který dostane požadavek na stažení. NiuDive vede ve vašem iPhonu záznam o tom, co tato AI slyšela, zvolila a napsala, abyste mohli prozkoumat problém. Nikomu se neposílá. Můžete ho zkopírovat jako ladicí zprávu v Nastavení › Vaše AI › Místní.</p>
 <h2 id="memo">S NiuMemo</h2>
 <p>NiuMemo dostává vyhledávání a poznámky, které necháte uložit. Paměť hovorů je ve výchozím nastavení vypnutá. Při zapnuté paměti hovorů může OpenAI během hovorů Skydive dostat některé poznámky z vybraného pracovního prostoru. Od sestavení 58 hovory s jinou AI službu NiuMemo nepoužívají. NiuDive se při sdílení poznámek snaží vynechat citlivé údaje. Vše, co se na sdílené obrazovce zobrazí nebo napíše, zůstává viditelné pro poskytovatele hovoru. Paměť hovorů můžete vypnout v NiuMemo.</p>
 <h2 id="notifications">Oznámení</h2>
@@ -117,8 +118,7 @@
 <h2 id="phone">Ve vašem telefonu</h2>
 <p>NiuDive uchovává v zařízení diagnostická data, například stav připojení, časy a počty akcí. Tyto záznamy neobsahují nahrávky z mikrofonu, snímky obrazovky a – kromě výše popsaného záznamu volby Místní – ani napsaný text. Uloženou relaci odstraníte odhlášením v Nastavení. Spárování smažete tak, že otevřete Nastavení › Připojení a zvolíte Odstranit spárování. Důvěru odvolejte zvlášť ve Vývojovém režimu a VPN odstraňte v Nastavení iPhonu.</p>
 <h2 id="website">Web a zpětná vazba</h2>
-<p>Tento web je hostován na Cloudflare Pages a pomocí Google Analytics měří návštěvy a jejich zdroje. Nemá žádné reklamní skripty. Pokud jste se dříve zapsali na čekací listinu, vaše e-mailová adresa a čas zápisu zůstávají ve Firebase kvůli informování o dostupnosti bety. O odstranění požádejte odpovědí na pozvánku. S dotazy k soukromí nebo žádostmi o smazání použijte kontakt na vývojáře v TestFlight. Nikdy neuvádějte přihlašovací kódy ani údaje o spárování.</p>
-<p>K předchozí doprovodné aplikaci viz <a href="https://github.com/yohomobile/niudive/blob/eaf5c9b/Website/public/privacy.html">dřívější oznámení o soukromí</a>.</p>
+<p>Tento web je hostován na Cloudflare Pages a pomocí Google Analytics měří návštěvy a jejich zdroje. Nemá žádné reklamní skripty. S dotazy k soukromí nebo žádostmi o smazání nám napište ze stránky Podpora. Nikdy neuvádějte přihlašovací kódy ani údaje o spárování.</p>
 </article>
 </div>
 </main>
@@ -128,11 +128,12 @@
 <div class="floor">
 <div class="ready">
 <h2>Můžeme začít.</h2>
-<p class="go"><a class="button white" href="https://github.com/yohomobile/niudive">Získat betu</a><a class="more" href="https://github.com/yohomobile/niudive">Zobrazit kód</a></p>
+<p class="go"><a class="button white" href="/cs/#setup">Podívejte se, jak to funguje</a><a class="more" href="https://github.com/yohomobile/niudive">Zobrazit kód</a></p>
 </div>
 <ul class="links">
 <li><a href="/cs/#setup">Instalace</a></li>
 <li><a href="/cs/#questions">Otázky</a></li>
+<li><a href="/cs/support">Podpora</a></li>
 <li><a href="/cs/privacy">Soukromí</a></li>
 <li><a href="https://github.com/yohomobile/niudive/blob/main/Docs/Troubleshooting.md">Vyřešit problém</a></li>
 <li><a href="https://github.com/yohomobile/niudive">GitHub</a></li>

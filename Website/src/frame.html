@@ -30,7 +30,7 @@
 <a href="{{/home}}#questions">{{nav_questions}}</a>
 <a href="{{/code}}">{{github}}</a>
 </nav>
-<a class="button" href="{{/code}}">{{get_beta}}</a>
+{{?store}}<a class="button" href="{{/store}}">{{get_app}}</a>
 </header>
 <main id="main">
 {{main}}
@@ -41,11 +41,13 @@
 <div class="floor">
 <div class="ready">
 <h2>{{ready}}</h2>
-<p class="go"><a class="button white" href="{{/code}}">{{get_beta}}</a><a class="more" href="{{/code}}">{{see_code}}</a></p>
+{{?store}}<p class="go"><a class="button white" href="{{/store}}">{{get_app}}</a><a class="more" href="{{/code}}">{{see_code}}</a></p>
+{{?soon}}<p class="go"><a class="button white" href="{{/home}}#setup">{{see_how}}</a><a class="more" href="{{/code}}">{{see_code}}</a></p>
 </div>
 <ul class="links">
 <li><a href="{{/home}}#setup">{{nav_setup}}</a></li>
 <li><a href="{{/home}}#questions">{{nav_questions}}</a></li>
+<li><a href="{{/support}}">{{support}}</a></li>
 <li><a href="{{/privacy}}">{{privacy}}</a></li>
 <li><a href="{{/fix}}">{{fix}}</a></li>
 <li><a href="{{/code}}">{{github}}</a></li>

@@ -152,8 +152,8 @@ footer { margin-top: 124px; }
 .floor :focus-visible { outline-color: #fff; }
 .floor .go { margin-top: 32px; }
 .links { display: flex; flex-wrap: wrap; gap: 12px 36px; margin-top: 104px; font-size: 15px; line-height: 22px; }
-.privacy .ready, .missing .ready { display: none; }
-.privacy .links, .missing .links { margin-top: 24px; }
+.privacy .ready, .support .ready, .missing .ready { display: none; }
+.privacy .links, .support .links, .missing .links { margin-top: 24px; }
 .missing { display: flex; flex-direction: column; min-height: 100vh; }
 .missing footer { margin-top: auto; }
 .missing .lost { padding-bottom: 60px; }
@@ -164,7 +164,7 @@ footer { margin-top: 124px; }
 .languages [aria-current] { font-weight: 700; }
 .legal { margin-top: 28px; max-width: 760px; font-size: 13px; line-height: 19px; }
 
-.privacy main { padding: 64px var(--side) 0; }
+:is(.privacy, .support) main { padding: 64px var(--side) 0; }
 .title { max-width: 760px; margin-left: 360px; }
 .title h1 { font-size: 80px; line-height: 1.075; letter-spacing: -.04em; }
 .title .lead { margin-top: 24px; }
@@ -173,7 +173,8 @@ footer { margin-top: 124px; }
 .toc a { display: block; padding: 10px 0; line-height: 24px; }
 article { max-width: 720px; min-width: 0; }
 article h2 { margin-top: 64px; font-size: 30px; line-height: 36px; letter-spacing: -.02em; }
-article p { margin-top: 16px; line-height: 27px; }
+article p, article li { margin-top: 16px; line-height: 27px; }
+article ol { padding-left: 24px; list-style: decimal; }
 .lost { display: flex; flex-direction: column; align-items: center; gap: 32px; padding: 96px var(--side) 0; text-align: center; }
 .lost h1 { font-size: 48px; line-height: 1.167; }
 
@@ -206,7 +207,7 @@ article p { margin-top: 16px; line-height: 27px; }
   .phones .phone { width: 260px; height: 563px; padding: 7px; border-radius: 43px; --scale: .6308; } .phones .glass { border-radius: 36px; }
   footer { margin-top: 52px; } .wide { display: none; } .narrow { display: block; }
   .floor { padding-bottom: 40px; } .ready { text-align: center; } .links { gap: 12px 20px; margin-top: 72px; }
-  .privacy main { padding-top: 32px; } .title h1 { font-size: 48px; line-height: 52px; }
+  :is(.privacy, .support) main { padding-top: 32px; } .title h1 { font-size: 48px; line-height: 52px; }
   .title .lead { margin-top: 16px; }
   .reading { flex-direction: column; } .toc { position: static; width: auto; margin: 0; padding: 32px 0 0; } .toc a { padding: 8px 0; }
   article h2 { margin-top: 48px; font-size: 24px; line-height: 30px; }

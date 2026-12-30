@@ -114,6 +114,10 @@ import XCTest
         button(app,"flight.repair")
         capture(app,"reconnect")
         button(app,"flight.repair").tap()
+        // Nothing downloads before its owner says so.
+        visible(app,"One small download")
+        XCTAssertFalse(app.staticTexts["You’re all set"].exists)
+        button(app,"flight.prepare").tap()
         visible(app,"You’re all set")
         button(app,"flight.finish")
         XCTAssertFalse(app.buttons["flight.start"].exists)
@@ -511,11 +515,23 @@ import XCTest
         visible(app,"Say it.\nIt taps.")
         button(app,"flight.start")
         capture(app,"ready")
+        // The first call asks who may hear and see it. No starts nothing.
         button(app,"flight.start").tap()
+        visible(app,"Before your first call")
+        capture(app,"agree")
+        button(app,"agree.no").tap()
+        button(app,"flight.start").tap()
+        XCTAssertFalse(app.staticTexts["Share your screen"].exists)
+        button(app,"agree.yes").tap()
         visible(app,"Share your screen")
         capture(app,"sharing")
         let settings = app.buttons["flight.settings"].firstMatch
         XCTAssertTrue(!settings.exists || !settings.isHittable)
+        button(app,"flight.stop").tap()
+        // Once is enough.
+        button(app,"flight.start").tap()
+        visible(app,"Share your screen")
+        XCTAssertFalse(app.buttons["agree.yes"].exists)
         button(app,"flight.stop").tap()
         button(app,"flight.start")
     }

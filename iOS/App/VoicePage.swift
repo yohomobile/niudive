@@ -29,11 +29,11 @@ struct VoicePage: View {
                 row("en.dive", title: "Dive voice", original, voice.english == .dive, "en", Self.english,
                     sound: { await voice.sample(Self.english, .dive) }, here: voice.installed.contains(.dive)) { voice.choose(EnglishVoice.dive) }
             }
-            FlightSection(title: "Chinese replies", footer: "The male and female voices are in beta. If one takes the app down, the iPhone voice reads again.\n\nThe iPhone voice is the best one you have. You can get better ones for free in the iPhone’s own settings, under Accessibility.") {
+            FlightSection(title: "Chinese replies", footer: "If the male or female voice stops working, the iPhone voice reads again.\n\nThe iPhone voice is the best one you have. You can get better ones for free in the iPhone’s own settings, under Accessibility.") {
                 row("zh.iphone", title: "iPhone voice", nil, voice.chinese == .iphone, "zh", Self.chinese) { voice.choose(ChineseVoice.iphone) }
-                row("zh.male", title: "Male voice · Beta", size(voice.missing(.iphone, .male)), voice.chinese == .male, "zh", Self.chinese,
+                row("zh.male", title: "Male voice", size(voice.missing(.iphone, .male)), voice.chinese == .male, "zh", Self.chinese,
                     sound: { await voice.sample(Self.chinese, .male) }, here: hasChinese) { voice.choose(ChineseVoice.male) }
-                row("zh.female", title: "Female voice · Beta", size(voice.missing(.iphone, .female)), voice.chinese == .female, "zh", Self.chinese,
+                row("zh.female", title: "Female voice", size(voice.missing(.iphone, .female)), voice.chinese == .female, "zh", Self.chinese,
                     sound: { await voice.sample(Self.chinese, .female) }, here: hasChinese) { voice.choose(ChineseVoice.female) }
             }
             if voice.stored {

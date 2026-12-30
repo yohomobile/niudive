@@ -35,7 +35,7 @@ private struct LocalOffer: View {
     private let mind = PhoneMind.shared
     var body: some View {
         ChoicePage(title: "Local") {
-            FlightTitle(title: "An AI that stays on your iPhone", words: "Free, without an account. Experimental.")
+            FlightTitle(title: "An AI that stays on your iPhone", words: "Free, without an account.")
             FlightSection {
                 FlightRow(title: "Good at", note: "Short requests that name what’s on screen, like “Go to Night Shift.”", icon: "checkmark")
                 FlightRow(title: "Not so good at", note: "Bigger tasks. It’s slower and can lose its way.", icon: "tortoise")
@@ -67,7 +67,7 @@ private struct Comparison: View {
     @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
-        FlightSection(title: "How they compare", footer: "Local and OpenRouter are experimental.") {
+        FlightSection(title: "How they compare") {
             if type.isAccessibilitySize {
                 // Columns would leave room for a few letters each.
                 ForEach(Self.ways) { way in
