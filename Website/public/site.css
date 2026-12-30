@@ -144,7 +144,7 @@ h3 + p { margin-top: 8px; color: var(--grey); }
 .ours .i { width: 34px; height: 34px; }
 
 footer { margin-top: 124px; }
-.sea { width: 100%; height: 140px; }
+.sea { width: 100%; height: 160px; }
 .narrow { display: none; }
 .floor { margin-top: -1px; padding: 8px var(--side) 56px; background: var(--sea); color: #fff; }
 .floor a { color: #fff; }
