@@ -4441,37 +4441,37 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Přemýšlení"
+            "value" : "Přemýšlí"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tænkning"
+            "value" : "Tænker"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nachdenken"
+            "value" : "Denkt nach"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Razonamiento"
+            "value" : "Pensando"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Razonamiento"
+            "value" : "Pensando"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajattelu"
+            "value" : "Miettii"
           }
         },
         "fr" : {
@@ -4489,121 +4489,121 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "सोचना"
+            "value" : "सोच रहा है"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pemikiran"
+            "value" : "Berpikir"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ragionamento"
+            "value" : "Sta pensando"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "考える深さ"
+            "value" : "考え中"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "생각 깊이"
+            "value" : "생각 중"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pemikiran"
+            "value" : "Berfikir"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tenking"
+            "value" : "Tenker"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nadenken"
+            "value" : "Denkt na"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Myślenie"
+            "value" : "Myśli"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Raciocínio"
+            "value" : "Pensando"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Raciocínio"
+            "value" : "A pensar"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Размышление"
+            "value" : "Думает"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tänkande"
+            "value" : "Tänker"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "การคิด"
+            "value" : "กำลังคิด"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Düşünme"
+            "value" : "Düşünüyor"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Міркування"
+            "value" : "Думає"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suy nghĩ"
+            "value" : "Đang nghĩ"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "思考深度"
+            "value" : "正在思考"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "思考深度"
+            "value" : "思考中"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "思考深度"
+            "value" : "思考中"
           }
         }
       }

@@ -9952,7 +9952,7 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Botón de Acción"
+            "value" : "Botón de acción"
           }
         },
         "es" : {
@@ -10042,7 +10042,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Botão de ação"
+            "value" : "Botão Ação"
           }
         },
         "ru" : {
@@ -10078,7 +10078,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nút tác vụ"
+            "value" : "Nút Tác vụ"
           }
         },
         "zh-Hans" : {
@@ -49239,13 +49239,13 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para los iPhone con botón de Acción, arriba de los botones de volumen."
+            "value" : "Para los iPhone con botón de acción, arriba de los botones de volumen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para los iPhone con botón de Acción, encima de los botones de volumen."
+            "value" : "Para los iPhone con botón de acción, encima de los botones de volumen."
           }
         },
         "fi" : {
@@ -49329,7 +49329,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para iPhones com botão de ação, por cima dos botões de volume."
+            "value" : "Para iPhones com botão Ação, por cima dos botões de volume."
           }
         },
         "ru" : {
@@ -49365,7 +49365,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dành cho iPhone có Nút tác vụ, nằm phía trên các nút âm lượng."
+            "value" : "Dành cho iPhone có Nút Tác vụ, nằm phía trên các nút âm lượng."
           }
         },
         "zh-Hans" : {
@@ -87126,13 +87126,13 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre **Configuración › Botón de Acción**."
+            "value" : "Abre **Configuración › Botón de acción**."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre **Ajustes › Botón de Acción**."
+            "value" : "Abre **Ajustes › Botón de acción**."
           }
         },
         "fi" : {
@@ -87216,7 +87216,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abra **Definições › Botão de ação**."
+            "value" : "Abra **Definições › Botão Ação**."
           }
         },
         "ru" : {
@@ -87252,7 +87252,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mở **Cài đặt › Nút tác vụ**."
+            "value" : "Mở **Cài đặt › Nút Tác vụ**."
           }
         },
         "zh-Hans" : {
@@ -112976,7 +112976,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Řekněte „**Hey Siri, spusť NiuDive**“."
+            "value" : "Řekněte anglicky „**Hey Siri, start NiuDive**“."
           }
         },
         "da" : {
@@ -112988,19 +112988,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sag „**Hey Siri, starte NiuDive**“."
+            "value" : "Sag „**Hey Siri, NiuDive starten**“."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di “**Oye Siri, inicia NiuDive**”."
+            "value" : "Di “**Oye Siri, iniciar NiuDive**”."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di “**Oye Siri, inicia NiuDive**”."
+            "value" : "Di “**Oye Siri, iniciar NiuDive**”."
           }
         },
         "fi" : {
@@ -113012,25 +113012,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dites « **Dis Siri, démarre NiuDive** »."
+            "value" : "Dites « **Dis Siri, lancer NiuDive** »."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dites « **Dis Siri, démarre NiuDive** »."
+            "value" : "Dites « **Dis Siri, lancer NiuDive** »."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "कहें “**Hey Siri, NiuDive शुरू करो**।”"
+            "value" : "अंग्रेज़ी में कहें “**Hey Siri, start NiuDive**”।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ucapkan “**Hai Siri, mulai NiuDive**.”"
+            "value" : "Ucapkan dalam bahasa Inggris “**Hey Siri, start NiuDive**.”"
           }
         },
         "it" : {
@@ -113042,13 +113042,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「**Hey Siri、NiuDiveを開始して**」と言います。"
+            "value" : "「**Hey Siri、NiuDiveを開始**」と言います。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“**Siri야, NiuDive 시작해 줘**”라고 말하세요."
+            "value" : "“**Siri야, NiuDive 시작**”라고 말하세요."
           }
         },
         "ms" : {
@@ -113066,25 +113066,25 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeg ‘**Hé Siri, start NiuDive**’."
+            "value" : "Zeg ‘**Hé, Siri, start NiuDive**’."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Powiedz „**Hej Siri, uruchom NiuDive**”."
+            "value" : "Powiedz po angielsku „**Hey Siri, start NiuDive**”."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diga “**E aí Siri, iniciar NiuDive**”."
+            "value" : "Diga “**E aí Siri, iniciar o NiuDive**”."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diga “**E aí Siri, iniciar NiuDive**”."
+            "value" : "Diga “**Ei Siri, iniciar o NiuDive**”."
           }
         },
         "ru" : {
@@ -113108,19 +113108,19 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“**Hey Siri, NiuDive’ı başlat**” deyin."
+            "value" : "“**Hey Siri, NiuDive başlat**” deyin."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скажіть «**Привіт, Siri, запусти NiuDive**»."
+            "value" : "Скажіть англійською «**Hey Siri, start NiuDive**»."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nói “**Hey Siri, bắt đầu NiuDive**.”"
+            "value" : "Nói “**Hey Siri, khởi động NiuDive**.”"
           }
         },
         "zh-Hans" : {
@@ -130121,13 +130121,13 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Empieza con el botón de Acción"
+            "value" : "Empieza con el botón de acción"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Empieza con el botón de Acción"
+            "value" : "Empieza con el botón de acción"
           }
         },
         "fi" : {
@@ -130211,7 +130211,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Começar com o botão de ação"
+            "value" : "Começar com o botão Ação"
           }
         },
         "ru" : {
@@ -130247,7 +130247,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bắt đầu bằng Nút tác vụ"
+            "value" : "Bắt đầu bằng Nút Tác vụ"
           }
         },
         "zh-Hans" : {
@@ -154937,6 +154937,179 @@
       }
     },
     "Thinking" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přemýšlí"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tænker"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denkt nach"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pensando"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pensando"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miettii"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réflexion"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réflexion"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सोच रहा है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berpikir"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sta pensando"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "考え中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "생각 중"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berfikir"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tenker"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denkt na"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Myśli"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pensando"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pensar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Думает"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tänker"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำลังคิด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Düşünüyor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Думає"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang nghĩ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在思考"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "思考中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "思考中"
+          }
+        }
+      }
+    },
+    "Thinking level" : {
       "extractionState" : "manual",
       "localizations" : {
         "cs" : {
@@ -192237,7 +192410,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Hey Siri, spusť NiuDive.“"
+            "value" : "„Hey Siri, start NiuDive.“"
           }
         },
         "da" : {
@@ -192249,19 +192422,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Hey Siri, starte NiuDive.“"
+            "value" : "„Hey Siri, NiuDive starten.“"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Oye Siri, inicia NiuDive.”"
+            "value" : "“Oye Siri, iniciar NiuDive.”"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Oye Siri, inicia NiuDive.”"
+            "value" : "“Oye Siri, iniciar NiuDive.”"
           }
         },
         "fi" : {
@@ -192273,25 +192446,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« Dis Siri, démarre NiuDive. »"
+            "value" : "« Dis Siri, lancer NiuDive. »"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« Dis Siri, démarre NiuDive. »"
+            "value" : "« Dis Siri, lancer NiuDive. »"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Hey Siri, NiuDive शुरू करो।”"
+            "value" : "“Hey Siri, start NiuDive.”"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Hai Siri, mulai NiuDive.”"
+            "value" : "“Hey Siri, start NiuDive.”"
           }
         },
         "it" : {
@@ -192303,13 +192476,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「Hey Siri、NiuDiveを開始して」"
+            "value" : "「Hey Siri、NiuDiveを開始」"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Siri야, NiuDive 시작해 줘.”"
+            "value" : "“Siri야, NiuDive 시작.”"
           }
         },
         "ms" : {
@@ -192327,25 +192500,25 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‘Hé Siri, start NiuDive.’"
+            "value" : "‘Hé, Siri, start NiuDive.’"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Hej Siri, uruchom NiuDive”."
+            "value" : "„Hey Siri, start NiuDive”."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“E aí Siri, iniciar NiuDive.”"
+            "value" : "“E aí Siri, iniciar o NiuDive.”"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“E aí Siri, iniciar NiuDive.”"
+            "value" : "“Ei Siri, iniciar o NiuDive.”"
           }
         },
         "ru" : {
@@ -192369,19 +192542,19 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Hey Siri, NiuDive’ı başlat.”"
+            "value" : "“Hey Siri, NiuDive başlat.”"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«Привіт, Siri, запусти NiuDive»."
+            "value" : "«Hey Siri, start NiuDive»."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Hey Siri, bắt đầu NiuDive.”"
+            "value" : "“Hey Siri, khởi động NiuDive.”"
           }
         },
         "zh-Hans" : {

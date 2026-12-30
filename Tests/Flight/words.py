@@ -80,6 +80,15 @@ app, widget = catalog(APP / "Localizable.xcstrings"), catalog(WIDGET / "Localiza
 layouts = json.loads((APP / "KeyboardLayouts.json").read_text())
 missing = {plain(layout["name"]) for layout in layouts} - catalog(APP / "Keyboards.xcstrings")
 problems += [f"iOS/App/Keyboards.xcstrings: no {name}" for name in sorted(missing)]
+# What the app and the website say to Siri has to be what the shortcut listens for.
+def words(path): return json.loads(path.read_text())["strings"]
+taught, heard = words(APP / "Localizable.xcstrings"), words(APP / "AppShortcuts.xcstrings")["Start ${applicationName}"]
+for language in LANGUAGES:
+    # Siri doesn't speak these, so its owner says it in English.
+    phrase = "Start ${applicationName}" if language in {"cs", "hi", "id", "pl", "uk"} else heard["localizations"][language]["stringUnit"]["value"]
+    page = json.loads(pathlib.Path(f"Website/text/{language}.json").read_text())["siri_quote"]
+    for said in [page] + [taught[key]["localizations"][language]["stringUnit"]["value"] for key in ("Say **“Hey Siri, start NiuDive.”**", "“Hey Siri, start NiuDive.”")]:
+        if phrase.replace("${applicationName}", "NiuDive").lower() not in said.lower(): problems.append(f"{language}: {said} is not what Siri listens for")
 shared = {"CallControl.swift", "CallStage.swift"}
 count = 0
 for file in sorted([*APP.glob("*.swift"), *WIDGET.glob("*.swift")]):

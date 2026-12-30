@@ -9,7 +9,7 @@ struct AdvancedPage: View {
         ChoicePage(title: "Advanced") {
             OwnModel(setup: $setup)
             FlightSection(title: "Parameters") {
-                Option(title: "Thinking", choice: $setup.tuning.thinking, choices: [(.off, "Off")] + [
+                Option(title: "Thinking level", choice: $setup.tuning.thinking, choices: [(.off, "Off")] + [
                     (.minimal, "Minimal"), (.low, "Low"), (.medium, "Medium"), (.high, "High")])
                 Option(title: "Picture size", choice: $setup.tuning.side, choices: [(768, "Small"), (1024, "Medium"), (1536, "Large")])
                 Option(title: "Tap positions", choice: $setup.tuning.pixels, choices: [(true, "Pixels"), (false, "Thousandths")])
