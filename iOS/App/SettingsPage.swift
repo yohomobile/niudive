@@ -94,7 +94,6 @@ struct SettingsPage: View {
             FlightSection(title: "About") {
                 Outside(title: "Privacy", icon: "hand.raised", link: URL(string: "https://niudive.com/privacy")!)
                 Outside(title: "GitHub", icon: "chevron.left.forwardslash.chevron.right", link: URL(string: "https://github.com/yohomobile/niudive")!)
-                Outside(title: "Follow on X", icon: "at", link: Maker.x)
                 Outside(title: "Buy me a coffee", icon: "cup.and.saucer", link: Maker.coffee)
                 Outside(title: "Acknowledgements", icon: "doc.text", link: URL(string: "https://github.com/yohomobile/niudive/blob/main/NOTICE")!)
                 FlightRow(title: "Version", icon: "info.circle") { Text(verbatim: Bundle.main.version).textSelection(.enabled) }
