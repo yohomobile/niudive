@@ -21,7 +21,7 @@ LINKS = {"openai": "https://openai.com/policies/privacy-policy/", "apple": "http
     "github": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement", "jsdelivr": "https://www.jsdelivr.com/terms/privacy-policy",
     "openrouter": "https://openrouter.ai/privacy", "elevenlabs": "https://elevenlabs.io/privacy-policy",
     "previous": CODE + "/blob/eaf5c9b/Website/public/privacy.html", "code": CODE, "compare": CODE + "#without-a-chatgpt-plan",
-    "fix": CODE + "/blob/main/Docs/Troubleshooting.md", "x": "https://x.com/xiongmaoasu", "coffee": "https://buy.stripe.com/28EeVdgx83lS7Z64haeZ201"}
+    "fix": CODE + "/blob/main/Docs/Troubleshooting.md", "coffee": "https://buy.stripe.com/28EeVdgx83lS7Z64haeZ201"}
 PAGES = {"home": "index.html", "privacy": "privacy.html", "missing": "404.html"}
 # The phones on the page say what the app says.
 APP = json.loads((HERE.parent / "iOS/App/Localizable.xcstrings").read_text())["strings"]
