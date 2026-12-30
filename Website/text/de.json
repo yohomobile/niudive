@@ -119,5 +119,18 @@
  "s_write_1": "Nenne uns dein iPhone-Modell, deine iOS-Version, was du gerade gemacht hast und was passiert ist. Wenn die App ein Problem angezeigt hat, tippe dort auf **Details**, um einen Bericht zu kopieren. Er enthält nie Namen, Kontodaten, Bildschirminhalte oder etwas, das du eingegeben hast.",
  "s_write_2": "Schicke niemals Passwörter, Anmeldecodes oder Kopplungsdaten.",
  "s_remove": "Deine Daten entfernen",
- "s_remove_1": "Melde dich in NiuDive unter Einstellungen ab, öffne dann **Einstellungen › Verbindung** und wähle **Kopplung entfernen**. Lösche danach die App. NiuDive hat weder ein Konto noch einen eigenen Server, es gibt also nichts weiter zu löschen."
+ "s_remove_1": "Melde dich in NiuDive unter Einstellungen ab, öffne dann **Einstellungen › Verbindung** und wähle **Kopplung entfernen**. Lösche danach die App. NiuDive hat kein eigenes Konto, es gibt also bei NiuDive nichts weiter zu löschen.",
+ "p_updated": "Zuletzt aktualisiert:",
+ "p_who_h": "Wer NiuDive betreibt",
+ "p_who": "NiuDive wird von YOHO MOBILE PTE. LTD. in Singapur entwickelt, auf dieser Seite „wir“ genannt. NiuDive hat kein eigenes Konto. Deine Stimme und dein Bildschirm gehen direkt von deinem iPhone an die KI, die du wählst, und wir erhalten sie nicht. Wir betreiben auch NiuMemo. Es bekommt nur dann etwas von dir, wenn du es verbindest.",
+ "p_keep_h": "Wie lange Daten gespeichert werden",
+ "p_keep": "Was NiuDive auf deinem iPhone speichert, bleibt dort, bis du es entfernst. Die Schritte stehen auf der Support-Seite. Wir speichern deine Anrufe nicht, weil wir sie nie erhalten. Notizen in NiuMemo bleiben dort, bis du sie löschst. Wenn du uns eine E-Mail schreibst, nutzen wir deine Nachricht nur, um dir zu helfen, und löschen sie, wenn du darum bittest.",
+ "p_others": "Die KI-Unternehmen speichern Daten nach ihren eigenen Datenschutzrichtlinien und verarbeiten sie möglicherweise in anderen Ländern, auch in den USA. Um zu sehen oder zu löschen, was sie gespeichert haben, nutze dein Konto bei ihnen oder schreib ihnen.",
+ "p_rights_h": "Deine Möglichkeiten",
+ "p_rights": "Du kannst einen Anruf jederzeit beenden, Lokal wählen oder dich abmelden. Je nachdem, wo du lebst, kannst du laut Gesetz auch deine Daten einsehen, berichtigen oder löschen lassen oder ihrer Nutzung widersprechen. Schreib uns über die Support-Seite, und wir helfen dir bei allem, was wir gespeichert haben.",
+ "p_children_h": "Kinder",
+ "p_children": "NiuDive ist nicht für Kinder unter 13 Jahren gedacht. Die KI-Unternehmen legen eigene Altersgrenzen fest, die höher sein können.",
+ "p_changes_h": "Änderungen an dieser Seite",
+ "p_changes": "Wenn sich diese Seite ändert, ändert sich auch das Datum oben.",
+ "s_remove_2": "Notizen, die du in NiuMemo gespeichert hast, bleiben in NiuMemo. Lösche sie dort."
 }

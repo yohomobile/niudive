@@ -119,5 +119,18 @@
  "s_write_1": "Dinos tu modelo de iPhone, tu versión de iOS, qué estabas haciendo y qué pasó. Si la app mostró un problema, toca **Detalles** ahí para copiar un informe. Nunca incluye nombres, datos de la cuenta, contenido de la pantalla ni nada que hayas escrito.",
  "s_write_2": "No envíes nunca contraseñas, códigos de inicio de sesión ni datos de enlace.",
  "s_remove": "Eliminar tus datos",
- "s_remove_1": "En NiuDive, cierra sesión en Configuración, luego abre **Configuración › Conexión** y elige **Eliminar enlace**. Después, elimina la app. NiuDive no tiene cuentas ni servidor propio, así que no hay nada más que borrar."
+ "s_remove_1": "En NiuDive, cierra sesión en Configuración, luego abre **Configuración › Conexión** y elige **Eliminar enlace**. Después, elimina la app. NiuDive no tiene cuentas propias, así que no hay nada más de NiuDive que borrar.",
+ "p_updated": "Última actualización:",
+ "p_who_h": "Quién está detrás de NiuDive",
+ "p_who": "NiuDive es una app de YOHO MOBILE PTE. LTD., de Singapur, a la que esta página llama “nosotros”. NiuDive no tiene cuentas propias. Tu voz y tu pantalla van directamente desde tu iPhone a la IA que elijas, y nosotros no las recibimos. También operamos NiuMemo. Solo recibe algo de ti si lo conectas.",
+ "p_keep_h": "Cuánto tiempo se guardan los datos",
+ "p_keep": "Lo que NiuDive guarda en tu iPhone permanece ahí hasta que lo elimines. Los pasos están en la página de Soporte. No conservamos tus llamadas, porque nunca las recibimos. Las notas de NiuMemo permanecen ahí hasta que las borres. Si nos envías un correo, usamos tu mensaje solo para ayudarte, y lo borramos si lo pides.",
+ "p_others": "Las empresas de IA conservan los datos según sus propias políticas de privacidad y pueden procesarlos en otros países, incluido Estados Unidos. Para ver o borrar lo que tienen, usa tu cuenta con ellas o escríbeles.",
+ "p_rights_h": "Tus opciones",
+ "p_rights": "Puedes detener una llamada en cualquier momento, elegir Local o cerrar sesión. Según dónde vivas, la ley también puede permitirte ver, corregir o borrar tus datos, u oponerte a cómo se usan. Escríbenos desde la página de Soporte y te ayudaremos con todo lo que tengamos.",
+ "p_children_h": "Menores",
+ "p_children": "NiuDive no está pensada para menores de 13 años. Las empresas de IA fijan sus propios límites de edad, que pueden ser más altos.",
+ "p_changes_h": "Cambios en esta página",
+ "p_changes": "Cuando esta página cambia, también cambia la fecha de arriba.",
+ "s_remove_2": "Las notas que guardaste en NiuMemo se quedan en NiuMemo. Bórralas ahí."
 }

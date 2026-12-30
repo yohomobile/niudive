@@ -119,5 +119,18 @@
  "s_write_1": "Dicci il modello del tuo iPhone, la versione di iOS, cosa stavi facendo e cosa è successo. Se l’app ha mostrato un problema, tocca **Dettagli** lì per copiare un resoconto. Non contiene mai nomi, dati dell’account, contenuti dello schermo o qualcosa che hai digitato.",
  "s_write_2": "Non inviare mai password, codici di accesso o dati di abbinamento.",
  "s_remove": "Rimuovi i tuoi dati",
- "s_remove_1": "In NiuDive, esci dall’account in Impostazioni, poi apri **Impostazioni › Connessione** e scegli **Rimuovi abbinamento**. Dopo, elimina l’app. NiuDive non ha account né un proprio server, quindi non c’è altro da eliminare."
+ "s_remove_1": "In NiuDive, esci dall’account in Impostazioni, poi apri **Impostazioni › Connessione** e scegli **Rimuovi abbinamento**. Dopo, elimina l’app. NiuDive non ha account propri, quindi non c’è altro di NiuDive da eliminare.",
+ "p_updated": "Ultimo aggiornamento:",
+ "p_who_h": "Chi gestisce NiuDive",
+ "p_who": "NiuDive è realizzata da YOHO MOBILE PTE. LTD., di Singapore, che in questa pagina chiamiamo “noi”. NiuDive non ha account propri. La tua voce e il tuo schermo vanno direttamente dal tuo iPhone all’IA che scegli, e noi non li riceviamo. Gestiamo anche NiuMemo. Riceve qualcosa da te solo se lo colleghi.",
+ "p_keep_h": "Per quanto tempo si conservano i dati",
+ "p_keep": "Ciò che NiuDive salva sul tuo iPhone resta lì finché non lo rimuovi. I passaggi sono nella pagina Supporto. Non conserviamo le tue chiamate, perché non le riceviamo mai. Le note in NiuMemo restano lì finché non le elimini. Se ci mandi un’email, usiamo il tuo messaggio solo per aiutarti e lo eliminiamo se lo chiedi.",
+ "p_others": "Le società di IA conservano i dati secondo le proprie informative sulla privacy e possono trattarli in altri Paesi, compresi gli Stati Uniti. Per vedere o eliminare ciò che conservano, usa il tuo account presso di loro o scrivi a loro.",
+ "p_rights_h": "Le tue scelte",
+ "p_rights": "Puoi interrompere una chiamata in qualsiasi momento, scegliere Locale o uscire dall’account. A seconda di dove vivi, la legge può anche permetterti di vedere, correggere o eliminare i tuoi dati, o di opporti al modo in cui vengono usati. Scrivici dalla pagina Supporto e ti aiuteremo con tutto ciò che conserviamo.",
+ "p_children_h": "Bambini",
+ "p_children": "NiuDive non è pensata per i minori di 13 anni. Le società di IA stabiliscono i propri limiti di età, che possono essere più alti.",
+ "p_changes_h": "Modifiche a questa pagina",
+ "p_changes": "Quando questa pagina cambia, cambia anche la data in alto.",
+ "s_remove_2": "Le note che hai salvato in NiuMemo restano in NiuMemo. Eliminale lì."
 }

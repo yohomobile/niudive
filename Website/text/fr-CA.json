@@ -119,5 +119,18 @@
  "s_write_1": "Indiquez-nous votre modèle d’iPhone, votre version d’iOS, ce que vous faisiez et ce qui s’est passé. Si l’app a affiché un problème, touchez **Détails** à cet endroit pour copier un rapport. Il ne contient jamais de noms, d’informations de compte, de contenu d’écran ni rien de ce que vous avez saisi.",
  "s_write_2": "N’envoyez jamais de mots de passe, de codes de connexion ni d’informations de jumelage.",
  "s_remove": "Supprimer vos données",
- "s_remove_1": "Dans NiuDive, déconnectez-vous dans Réglages, puis ouvrez **Réglages › Connexion** et choisissez **Supprimer le jumelage**. Supprimez ensuite l’app. NiuDive n’a ni compte ni serveur à lui, il n’y a donc rien d’autre à supprimer."
+ "s_remove_1": "Dans NiuDive, déconnectez-vous dans Réglages, puis ouvrez **Réglages › Connexion** et choisissez **Supprimer le jumelage**. Supprimez ensuite l’app. NiuDive n’a pas de compte à elle, il n’y a donc rien d’autre à supprimer du côté de NiuDive.",
+ "p_updated": "Dernière mise à jour :",
+ "p_who_h": "Qui gère NiuDive",
+ "p_who": "NiuDive est conçue par YOHO MOBILE PTE. LTD., à Singapour, que cette page appelle « nous ». NiuDive n’a pas de compte à elle. Votre voix et votre écran vont directement de votre iPhone à l’IA que vous choisissez, et nous ne les recevons pas. Nous gérons aussi NiuMemo. Il ne reçoit quelque chose de vous que si vous le connectez.",
+ "p_keep_h": "Durée de conservation des données",
+ "p_keep": "Ce que NiuDive enregistre sur votre iPhone y demeure jusqu’à ce que vous le supprimiez. Les étapes se trouvent sur la page Assistance. Nous ne conservons pas vos appels, car nous ne les recevons jamais. Les notes dans NiuMemo y demeurent jusqu’à ce que vous les supprimiez. Si vous nous envoyez un courriel, nous utilisons votre message seulement pour vous aider, et nous le supprimons si vous le demandez.",
+ "p_others": "Les entreprises d’IA conservent les données selon leurs propres politiques de confidentialité et peuvent les traiter dans d’autres pays, y compris aux États-Unis. Pour voir ou supprimer ce qu’elles détiennent, utilisez votre compte chez elles ou écrivez-leur.",
+ "p_rights_h": "Vos choix",
+ "p_rights": "Vous pouvez arrêter un appel à tout moment, choisir Local ou vous déconnecter. Selon l’endroit où vous vivez, la loi peut aussi vous permettre de consulter, de corriger ou de supprimer vos données, ou de vous opposer à leur utilisation. Écrivez-nous depuis la page Assistance et nous vous aiderons pour tout ce que nous détenons.",
+ "p_children_h": "Enfants",
+ "p_children": "NiuDive n’est pas destinée aux enfants de moins de 13 ans. Les entreprises d’IA fixent leurs propres limites d’âge, qui peuvent être plus élevées.",
+ "p_changes_h": "Modifications à cette page",
+ "p_changes": "Quand cette page change, la date en haut change aussi.",
+ "s_remove_2": "Les notes que vous avez enregistrées dans NiuMemo restent dans NiuMemo. Supprimez-les là."
 }

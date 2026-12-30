@@ -1,9 +1,11 @@
 <div class="title">
 <h1>{{privacy}}</h1>
 <p class="lead">{{p_intro}}</p>
+<p class="lead">{{p_updated}} <time datetime="2026-12-30">2026-12-30</time></p>
 </div>
 <div class="reading">
 <nav class="toc" aria-label="{{=privacy}}">
+<a href="#who">{{p_who_h}}</a>
 <a href="#before">{{p_before}}</a>
 <a href="#during">{{p_during}}</a>
 <a href="#openrouter">{{with_openrouter}}</a>
@@ -11,9 +13,15 @@
 <a href="#memo">{{p_memo_h}}</a>
 <a href="#notifications">{{p_notify_h}}</a>
 <a href="#phone">{{p_phone_h}}</a>
+<a href="#keep">{{p_keep_h}}</a>
+<a href="#choices">{{p_rights_h}}</a>
+<a href="#children">{{p_children_h}}</a>
 <a href="#website">{{p_web_h}}</a>
+<a href="#changes">{{p_changes_h}}</a>
 </nav>
 <article>
+<h2 id="who">{{p_who_h}}</h2>
+<p>{{p_who}}</p>
 <h2 id="before">{{p_before}}</h2>
 <p>{{p_before_1}}</p>
 <p>{{p_vpn}}</p>
@@ -34,7 +42,17 @@
 <p>{{p_notify}}</p>
 <h2 id="phone">{{p_phone_h}}</h2>
 <p>{{p_phone}}</p>
+<h2 id="keep">{{p_keep_h}}</h2>
+<p>{{p_keep}}</p>
+<p>{{p_others}}</p>
+<h2 id="choices">{{p_rights_h}}</h2>
+<p>{{p_rights}}</p>
+<h2 id="children">{{p_children_h}}</h2>
+<p>{{p_children}}</p>
 <h2 id="website">{{p_web_h}}</h2>
 <p>{{p_site}}</p>
+{{?mail}}<p><a href="{{/mail}}">{{=mail}}</a></p>
+<h2 id="changes">{{p_changes_h}}</h2>
+<p>{{p_changes}}</p>
 </article>
 </div>

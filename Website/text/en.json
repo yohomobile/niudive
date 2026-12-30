@@ -119,5 +119,18 @@
  "s_write_1": "Tell us your iPhone model, your iOS version, what you were doing and what happened. If the app showed a problem, tap **Details** there to copy a report. It never contains names, account details, screen contents or anything you typed.",
  "s_write_2": "Never send passwords, sign-in codes or pairing details.",
  "s_remove": "Remove your data",
- "s_remove_1": "In NiuDive, sign out in Settings, then open **Settings › Connection** and choose **Remove pairing**. After that, delete the app. NiuDive has no account and no server of its own, so there is nothing else to delete."
+ "s_remove_1": "In NiuDive, sign out in Settings, then open **Settings › Connection** and choose **Remove pairing**. After that, delete the app. NiuDive has no account of its own, so there is nothing else of NiuDive’s to delete.",
+ "p_updated": "Last updated:",
+ "p_who_h": "Who runs NiuDive",
+ "p_who": "NiuDive is made by YOHO MOBILE PTE. LTD. in Singapore, which this page calls “we”. NiuDive has no account of its own. Your voice and screen go straight from your iPhone to the AI you choose, and we don’t receive them. We also run NiuMemo. It gets something from you only if you connect it.",
+ "p_keep_h": "How long data is kept",
+ "p_keep": "What NiuDive saves on your iPhone stays there until you remove it. The steps are on the Support page. We don’t keep your calls, because we never receive them. Notes in NiuMemo stay there until you delete them. If you email us, we use your message only to help you, and we delete it if you ask.",
+ "p_others": "The AI companies keep data under their own privacy policies, and may process it in other countries, including the United States. To see or delete what they hold, use your account with them or write to them.",
+ "p_rights_h": "Your choices",
+ "p_rights": "You can stop a call at any time, choose Local, or sign out. Depending on where you live, the law may also let you see, correct or delete your data, or object to how it’s used. Write to us from the Support page and we’ll help with anything we hold.",
+ "p_children_h": "Children",
+ "p_children": "NiuDive isn’t meant for children under 13. The AI companies set their own age limits, which can be higher.",
+ "p_changes_h": "Changes to this page",
+ "p_changes": "When this page changes, the date at the top changes too.",
+ "s_remove_2": "Notes you saved in NiuMemo stay in NiuMemo. Delete them there."
 }

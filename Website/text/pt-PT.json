@@ -119,5 +119,18 @@
  "s_write_1": "Indique-nos o modelo do iPhone, a versão do iOS, o que estava a fazer e o que aconteceu. Se a app mostrou um problema, toque aí em **Detalhes** para copiar um relatório. Nunca contém nomes, dados da conta, conteúdo do ecrã nem nada que tenha escrito.",
  "s_write_2": "Nunca envie palavras-passe, códigos de início de sessão nem dados de emparelhamento.",
  "s_remove": "Remover os seus dados",
- "s_remove_1": "No NiuDive, termine a sessão nas Definições, depois abra **Definições › Ligação** e escolha **Remover emparelhamento**. A seguir, apague a app. O NiuDive não tem conta nem servidor próprio, pelo que não há mais nada para apagar."
+ "s_remove_1": "No NiuDive, termine a sessão nas Definições, depois abra **Definições › Ligação** e escolha **Remover emparelhamento**. A seguir, apague a app. O NiuDive não tem conta própria, pelo que não há mais nada do NiuDive para apagar.",
+ "p_updated": "Última atualização:",
+ "p_who_h": "Quem está por trás do NiuDive",
+ "p_who": "O NiuDive é feito pela YOHO MOBILE PTE. LTD., de Singapura, a que esta página chama “nós”. O NiuDive não tem conta própria. A sua voz e o seu ecrã vão diretamente do seu iPhone para a IA que escolher, e nós não os recebemos. Também gerimos o NiuMemo. Só recebe algo seu se o ligar.",
+ "p_keep_h": "Durante quanto tempo os dados são guardados",
+ "p_keep": "O que o NiuDive guarda no seu iPhone fica lá até o remover. Os passos estão na página de Suporte. Não guardamos as suas chamadas, porque nunca as recebemos. As notas no NiuMemo ficam lá até as apagar. Se nos enviar um e-mail, usamos a sua mensagem apenas para o ajudar e apagamo-la se o pedir.",
+ "p_others": "As empresas de IA guardam os dados de acordo com as suas próprias políticas de privacidade e podem tratá-los noutros países, incluindo os Estados Unidos. Para ver ou apagar o que guardam, use a sua conta nessas empresas ou escreva-lhes.",
+ "p_rights_h": "As suas escolhas",
+ "p_rights": "Pode terminar uma chamada a qualquer momento, escolher Local ou terminar a sessão. Consoante o local onde vive, a lei também pode permitir-lhe ver, corrigir ou apagar os seus dados, ou opor-se à forma como são usados. Escreva-nos através da página de Suporte e ajudamos com tudo o que tivermos.",
+ "p_children_h": "Crianças",
+ "p_children": "O NiuDive não se destina a crianças com menos de 13 anos. As empresas de IA definem os seus próprios limites de idade, que podem ser mais elevados.",
+ "p_changes_h": "Alterações a esta página",
+ "p_changes": "Quando esta página muda, a data no topo também muda.",
+ "s_remove_2": "As notas que guardou no NiuMemo ficam no NiuMemo. Apague-as lá."
 }

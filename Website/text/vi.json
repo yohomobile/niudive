@@ -119,5 +119,18 @@
  "s_write_1": "Cho chúng tôi biết kiểu iPhone, phiên bản iOS, bạn đang làm gì và chuyện gì đã xảy ra. Nếu ứng dụng hiện một sự cố, hãy chạm **Chi tiết** ở đó để sao chép báo cáo. Báo cáo không bao giờ chứa tên, thông tin tài khoản, nội dung màn hình hay bất cứ gì bạn đã nhập.",
  "s_write_2": "Đừng bao giờ gửi mật khẩu, mã đăng nhập hoặc thông tin ghép đôi.",
  "s_remove": "Xóa dữ liệu của bạn",
- "s_remove_1": "Trong NiuDive, đăng xuất trong Cài đặt, sau đó mở **Cài đặt › Kết nối** và chọn **Xóa ghép đôi**. Sau đó, xóa ứng dụng. NiuDive không có tài khoản và không có máy chủ riêng, nên không còn gì khác để xóa."
+ "s_remove_1": "Trong NiuDive, đăng xuất trong Cài đặt, sau đó mở **Cài đặt › Kết nối** và chọn **Xóa ghép đôi**. Sau đó, xóa ứng dụng. NiuDive không có tài khoản riêng, nên không còn gì khác của NiuDive để xóa.",
+ "p_updated": "Cập nhật lần cuối:",
+ "p_who_h": "Ai vận hành NiuDive",
+ "p_who": "NiuDive do YOHO MOBILE PTE. LTD. tại Singapore phát triển, trang này gọi là “chúng tôi”. NiuDive không có tài khoản riêng. Giọng nói và màn hình của bạn đi thẳng từ iPhone của bạn đến AI bạn chọn, và chúng tôi không nhận chúng. Chúng tôi cũng vận hành NiuMemo. NiuMemo chỉ nhận được gì đó từ bạn nếu bạn kết nối với nó.",
+ "p_keep_h": "Dữ liệu được lưu trong bao lâu",
+ "p_keep": "Những gì NiuDive lưu trên iPhone của bạn sẽ ở đó cho đến khi bạn xóa. Các bước nằm ở trang Hỗ trợ. Chúng tôi không giữ cuộc gọi của bạn, vì chúng tôi không bao giờ nhận được chúng. Ghi chú trong NiuMemo ở lại đó cho đến khi bạn xóa. Nếu bạn gửi email cho chúng tôi, chúng tôi chỉ dùng tin nhắn của bạn để giúp bạn, và sẽ xóa nếu bạn yêu cầu.",
+ "p_others": "Các công ty AI lưu dữ liệu theo chính sách quyền riêng tư của riêng họ, và có thể xử lý dữ liệu ở quốc gia khác, kể cả Hoa Kỳ. Để xem hoặc xóa những gì họ đang giữ, hãy dùng tài khoản của bạn với họ hoặc viết cho họ.",
+ "p_rights_h": "Lựa chọn của bạn",
+ "p_rights": "Bạn có thể dừng cuộc gọi bất cứ lúc nào, chọn Trên máy hoặc đăng xuất. Tùy nơi bạn sống, pháp luật cũng có thể cho phép bạn xem, sửa hoặc xóa dữ liệu của mình, hoặc phản đối cách dữ liệu được dùng. Hãy viết cho chúng tôi từ trang Hỗ trợ, chúng tôi sẽ giúp với mọi thứ chúng tôi đang giữ.",
+ "p_children_h": "Trẻ em",
+ "p_children": "NiuDive không dành cho trẻ em dưới 13 tuổi. Các công ty AI đặt giới hạn độ tuổi riêng, có thể cao hơn.",
+ "p_changes_h": "Thay đổi đối với trang này",
+ "p_changes": "Khi trang này thay đổi, ngày ở đầu trang cũng thay đổi.",
+ "s_remove_2": "Ghi chú bạn đã lưu trong NiuMemo vẫn ở trong NiuMemo. Hãy xóa chúng tại đó."
 }

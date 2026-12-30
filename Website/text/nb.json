@@ -119,5 +119,18 @@
  "s_write_1": "Fortell oss iPhone-modellen din, iOS-versjonen, hva du holdt på med og hva som skjedde. Hvis appen viste et problem, kan du trykke på **Detaljer** der for å kopiere en rapport. Den inneholder aldri navn, kontoopplysninger, skjerminnhold eller noe du har skrevet.",
  "s_write_2": "Send aldri passord, påloggingskoder eller paringsopplysninger.",
  "s_remove": "Fjern dataene dine",
- "s_remove_1": "Logg ut under Innstillinger i NiuDive, åpne deretter **Innstillinger › Tilkobling** og velg **Fjern paring**. Slett så appen. NiuDive har verken konto eller egen server, så det er ikke noe mer å slette."
+ "s_remove_1": "Logg ut under Innstillinger i NiuDive, åpne deretter **Innstillinger › Tilkobling** og velg **Fjern paring**. Slett så appen. NiuDive har ingen egen konto, så det er ikke noe mer hos NiuDive å slette.",
+ "p_updated": "Sist oppdatert:",
+ "p_who_h": "Hvem som står bak NiuDive",
+ "p_who": "NiuDive lages av YOHO MOBILE PTE. LTD. i Singapore, som denne siden kaller «vi». NiuDive har ingen egen konto. Stemmen og skjermen din går direkte fra iPhonen din til KI-en du velger, og vi mottar dem ikke. Vi driver også NiuMemo. Det får bare noe fra deg hvis du kobler det til.",
+ "p_keep_h": "Hvor lenge data lagres",
+ "p_keep": "Det NiuDive lagrer på iPhonen din, blir der til du fjerner det. Trinnene står på siden Kundestøtte. Vi lagrer ikke samtalene dine, for vi mottar dem aldri. Notater i NiuMemo blir der til du sletter dem. Hvis du sender oss en e-post, bruker vi meldingen bare til å hjelpe deg, og vi sletter den hvis du ber om det.",
+ "p_others": "KI-selskapene lagrer data etter sine egne personvernerklæringer og kan behandle dem i andre land, blant annet USA. Vil du se eller slette det de har, bruker du kontoen din hos dem eller skriver til dem.",
+ "p_rights_h": "Dine valg",
+ "p_rights": "Du kan når som helst stoppe en samtale, velge Lokal eller logge ut. Avhengig av hvor du bor, kan loven også gi deg rett til å se, rette eller slette dataene dine, eller protestere mot hvordan de brukes. Skriv til oss fra siden Kundestøtte, så hjelper vi med alt vi har.",
+ "p_children_h": "Barn",
+ "p_children": "NiuDive er ikke beregnet på barn under 13 år. KI-selskapene har sine egne aldersgrenser, som kan være høyere.",
+ "p_changes_h": "Endringer på denne siden",
+ "p_changes": "Når denne siden endres, endres også datoen øverst.",
+ "s_remove_2": "Notater du har lagret i NiuMemo, blir liggende i NiuMemo. Slett dem der."
 }

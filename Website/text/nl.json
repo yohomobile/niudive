@@ -119,5 +119,18 @@
  "s_write_1": "Vertel ons je iPhone-model, je iOS-versie, wat je aan het doen was en wat er gebeurde. Als de app een probleem liet zien, tik daar dan op **Details** om een rapport te kopiëren. Daarin staan nooit namen, accountgegevens, scherminhoud of iets wat je hebt getypt.",
  "s_write_2": "Stuur nooit wachtwoorden, inlogcodes of koppelingsgegevens.",
  "s_remove": "Je gegevens verwijderen",
- "s_remove_1": "Log in NiuDive uit in Instellingen, open daarna **Instellingen › Verbinding** en kies **Verwijder koppeling**. Verwijder daarna de app. NiuDive heeft geen account en geen eigen server, dus er is verder niets te verwijderen."
+ "s_remove_1": "Log in NiuDive uit in Instellingen, open daarna **Instellingen › Verbinding** en kies **Verwijder koppeling**. Verwijder daarna de app. NiuDive heeft geen eigen account, dus er is bij NiuDive verder niets te verwijderen.",
+ "p_updated": "Laatst bijgewerkt:",
+ "p_who_h": "Wie achter NiuDive zit",
+ "p_who": "NiuDive wordt gemaakt door YOHO MOBILE PTE. LTD. in Singapore, op deze pagina ‘wij’ genoemd. NiuDive heeft geen eigen account. Je stem en scherm gaan rechtstreeks van je iPhone naar de AI die je kiest, en wij ontvangen ze niet. Wij beheren ook NiuMemo. Dat krijgt alleen iets van je als je het koppelt.",
+ "p_keep_h": "Hoe lang gegevens worden bewaard",
+ "p_keep": "Wat NiuDive op je iPhone bewaart, blijft daar tot je het verwijdert. De stappen staan op de Support-pagina. We bewaren je gesprekken niet, omdat we ze nooit ontvangen. Notities in NiuMemo blijven daar tot je ze verwijdert. Als je ons mailt, gebruiken we je bericht alleen om je te helpen, en we verwijderen het als je dat vraagt.",
+ "p_others": "De AI-bedrijven bewaren gegevens volgens hun eigen privacybeleid en kunnen ze in andere landen verwerken, ook in de Verenigde Staten. Wil je zien of verwijderen wat ze bewaren, gebruik dan je account bij hen of schrijf ze.",
+ "p_rights_h": "Jouw keuzes",
+ "p_rights": "Je kunt een gesprek op elk moment stoppen, Lokaal kiezen of uitloggen. Afhankelijk van waar je woont, mag je volgens de wet ook je gegevens inzien, verbeteren of laten verwijderen, of bezwaar maken tegen het gebruik ervan. Schrijf ons via de Support-pagina en we helpen met alles wat wij bewaren.",
+ "p_children_h": "Kinderen",
+ "p_children": "NiuDive is niet bedoeld voor kinderen jonger dan 13 jaar. De AI-bedrijven stellen hun eigen leeftijdsgrenzen, die hoger kunnen zijn.",
+ "p_changes_h": "Wijzigingen aan deze pagina",
+ "p_changes": "Als deze pagina verandert, verandert de datum bovenaan ook.",
+ "s_remove_2": "Notities die je in NiuMemo hebt bewaard, blijven in NiuMemo. Verwijder ze daar."
 }

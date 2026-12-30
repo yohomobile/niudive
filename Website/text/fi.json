@@ -119,5 +119,18 @@
  "s_write_1": "Kerro iPhonesi malli, iOS-versio, mitä olit tekemässä ja mitä tapahtui. Jos appi näytti ongelman, napauta siinä **Lisätiedot**, niin voit kopioida raportin. Siinä ei koskaan ole nimiä, tilitietoja, näytön sisältöä eikä mitään kirjoittamaasi.",
  "s_write_2": "Älä koskaan lähetä salasanoja, kirjautumiskoodeja tai parinmuodostustietoja.",
  "s_remove": "Poista tietosi",
- "s_remove_1": "Kirjaudu NiuDivessa ulos kohdassa Asetukset, avaa sitten **Asetukset › Yhteys** ja valitse **Poista pari**. Poista sen jälkeen appi. NiuDivella ei ole tiliä eikä omaa palvelinta, joten muuta poistettavaa ei ole."
+ "s_remove_1": "Kirjaudu NiuDivessa ulos kohdassa Asetukset, avaa sitten **Asetukset › Yhteys** ja valitse **Poista pari**. Poista sen jälkeen appi. NiuDivella ei ole omaa tiliä, joten NiuDivesta ei ole muuta poistettavaa.",
+ "p_updated": "Päivitetty viimeksi:",
+ "p_who_h": "Kuka NiuDiven takana on",
+ "p_who": "NiuDiven tekee singaporelainen YOHO MOBILE PTE. LTD., josta tällä sivulla käytetään sanaa ”me”. NiuDivella ei ole omaa tiliä. Äänesi ja näyttösi menevät iPhonestasi suoraan valitsemallesi tekoälylle, emmekä me saa niitä. Ylläpidämme myös NiuMemoa. Se saa sinulta jotain vain, jos yhdistät sen.",
+ "p_keep_h": "Kuinka kauan tietoja säilytetään",
+ "p_keep": "Se, mitä NiuDive tallentaa iPhoneesi, pysyy siellä, kunnes poistat sen. Ohjeet ovat Tuki-sivulla. Emme säilytä puheluitasi, koska emme koskaan saa niitä. NiuMemon muistiinpanot pysyvät siellä, kunnes poistat ne. Jos lähetät meille sähköpostia, käytämme viestiäsi vain auttaaksemme sinua, ja poistamme sen, jos pyydät.",
+ "p_others": "Tekoälyyhtiöt säilyttävät tietoja omien tietosuojakäytäntöjensä mukaisesti ja voivat käsitellä niitä muissa maissa, myös Yhdysvalloissa. Jos haluat nähdä tai poistaa niiden hallussa olevat tiedot, käytä niillä olevaa tiliäsi tai kirjoita niille.",
+ "p_rights_h": "Valintasi",
+ "p_rights": "Voit lopettaa puhelun milloin tahansa, valita vaihtoehdon Paikallinen tai kirjautua ulos. Asuinpaikastasi riippuen laki voi antaa sinulle myös oikeuden nähdä, korjata tai poistaa tietosi tai vastustaa niiden käyttötapaa. Kirjoita meille Tuki-sivun kautta, niin autamme kaikessa, mikä koskee hallussamme olevia tietoja.",
+ "p_children_h": "Lapset",
+ "p_children": "NiuDive ei ole tarkoitettu alle 13-vuotiaille lapsille. Tekoälyyhtiöillä on omat ikärajansa, jotka voivat olla korkeampia.",
+ "p_changes_h": "Muutokset tähän sivuun",
+ "p_changes": "Kun tämä sivu muuttuu, myös yläosan päivämäärä muuttuu.",
+ "s_remove_2": "NiuMemoon tallentamasi muistiinpanot säilyvät NiuMemossa. Poista ne siellä."
 }

@@ -119,5 +119,18 @@
  "s_write_1": "iPhone modelinizi, iOS sürümünüzü, ne yaptığınızı ve ne olduğunu yazın. Uygulama bir sorun gösterdiyse rapor kopyalamak için orada **Ayrıntılar** seçeneğine dokunun. Raporda hiçbir zaman adlar, hesap bilgileri, ekran içeriği veya yazdığınız herhangi bir şey bulunmaz.",
  "s_write_2": "Parola, giriş kodu veya eşleme bilgisi asla göndermeyin.",
  "s_remove": "Verilerinizi kaldırın",
- "s_remove_1": "NiuDive’da Ayarlar bölümünden çıkış yapın, sonra **Ayarlar › Bağlantı** bölümünü açıp **Eşlemeyi kaldır** seçeneğini seçin. Ardından uygulamayı silin. NiuDive’ın hesap sistemi ve kendi sunucusu yoktur, bu yüzden silinecek başka bir şey yok."
+ "s_remove_1": "NiuDive’da Ayarlar bölümünden çıkış yapın, sonra **Ayarlar › Bağlantı** bölümünü açıp **Eşlemeyi kaldır** seçeneğini seçin. Ardından uygulamayı silin. NiuDive’ın kendi hesap sistemi yoktur, bu yüzden NiuDive tarafında silinecek başka bir şey yok.",
+ "p_updated": "Son güncelleme:",
+ "p_who_h": "NiuDive’ı kim işletiyor",
+ "p_who": "NiuDive’ı, bu sayfada “biz” diye anılan Singapur merkezli YOHO MOBILE PTE. LTD. geliştirir. NiuDive’ın kendi hesap sistemi yoktur. Sesiniz ve ekranınız iPhone’unuzdan doğrudan seçtiğiniz yapay zekâya gider ve biz bunları almayız. NiuMemo’yu da biz işletiyoruz. NiuMemo sizden yalnızca onu bağlarsanız bir şey alır.",
+ "p_keep_h": "Veriler ne kadar süre saklanır",
+ "p_keep": "NiuDive’ın iPhone’unuza kaydettikleri, siz kaldırana kadar orada kalır. Adımlar Destek sayfasındadır. Aramalarınızı saklamıyoruz, çünkü onları hiç almıyoruz. NiuMemo’daki notlar, siz silene kadar orada kalır. Bize e-posta gönderirseniz, mesajınızı yalnızca size yardım etmek için kullanırız ve isterseniz sileriz.",
+ "p_others": "Yapay zekâ şirketleri verileri kendi gizlilik politikalarına göre saklar ve bunları Amerika Birleşik Devletleri dahil başka ülkelerde işleyebilir. Ellerindekileri görmek veya silmek için onlardaki hesabınızı kullanın ya da onlara yazın.",
+ "p_rights_h": "Seçenekleriniz",
+ "p_rights": "Bir aramayı istediğiniz zaman durdurabilir, Yerel seçeneğini seçebilir veya çıkış yapabilirsiniz. Yaşadığınız yere bağlı olarak yasalar verilerinizi görmenize, düzeltmenize veya silmenize ya da kullanılma biçimine itiraz etmenize de izin verebilir. Destek sayfasından bize yazın; elimizde olan her şey için yardımcı oluruz.",
+ "p_children_h": "Çocuklar",
+ "p_children": "NiuDive 13 yaşından küçük çocuklara yönelik değildir. Yapay zekâ şirketleri kendi yaş sınırlarını belirler; bunlar daha yüksek olabilir.",
+ "p_changes_h": "Bu sayfadaki değişiklikler",
+ "p_changes": "Bu sayfa değiştiğinde, en üstteki tarih de değişir.",
+ "s_remove_2": "NiuMemo’ya kaydettiğiniz notlar NiuMemo’da kalır. Onları oradan silin."
 }

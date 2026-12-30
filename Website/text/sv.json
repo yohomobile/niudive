@@ -119,5 +119,18 @@
  "s_write_1": "Berätta vilken iPhone-modell och iOS-version du har, vad du höll på med och vad som hände. Om appen visade ett problem kan du trycka på **Detaljer** där för att kopiera en rapport. Den innehåller aldrig namn, kontouppgifter, skärminnehåll eller något du har skrivit.",
  "s_write_2": "Skicka aldrig lösenord, inloggningskoder eller parkopplingsuppgifter.",
  "s_remove": "Ta bort dina data",
- "s_remove_1": "Logga ut under Inställningar i NiuDive, öppna sedan **Inställningar › Anslutning** och välj **Ta bort parkoppling**. Radera därefter appen. NiuDive har varken konto eller egen server, så det finns inget mer att radera."
+ "s_remove_1": "Logga ut under Inställningar i NiuDive, öppna sedan **Inställningar › Anslutning** och välj **Ta bort parkoppling**. Radera därefter appen. NiuDive har inget eget konto, så det finns inget mer hos NiuDive att radera.",
+ "p_updated": "Senast uppdaterad:",
+ "p_who_h": "Vem som står bakom NiuDive",
+ "p_who": "NiuDive görs av YOHO MOBILE PTE. LTD. i Singapore, som på den här sidan kallas ”vi”. NiuDive har inget eget konto. Din röst och din skärm går direkt från din iPhone till den AI du väljer, och vi tar inte emot dem. Vi driver också NiuMemo. Det får bara något från dig om du ansluter det.",
+ "p_keep_h": "Hur länge data sparas",
+ "p_keep": "Det som NiuDive sparar på din iPhone ligger kvar där tills du tar bort det. Stegen finns på sidan Support. Vi sparar inte dina samtal, eftersom vi aldrig får dem. Anteckningar i NiuMemo ligger kvar där tills du raderar dem. Om du mejlar oss använder vi bara ditt meddelande för att hjälpa dig, och vi raderar det om du ber om det.",
+ "p_others": "AI-företagen sparar data enligt sina egna integritetspolicyer och kan behandla dem i andra länder, bland annat i USA. Vill du se eller radera det de har, använd ditt konto hos dem eller skriv till dem.",
+ "p_rights_h": "Dina val",
+ "p_rights": "Du kan när som helst avsluta ett samtal, välja Lokal eller logga ut. Beroende på var du bor kan lagen också ge dig rätt att se, rätta eller radera dina data, eller invända mot hur de används. Skriv till oss från sidan Support så hjälper vi till med allt vi har.",
+ "p_children_h": "Barn",
+ "p_children": "NiuDive är inte avsett för barn under 13 år. AI-företagen har egna åldersgränser, som kan vara högre.",
+ "p_changes_h": "Ändringar på den här sidan",
+ "p_changes": "När den här sidan ändras, ändras också datumet högst upp.",
+ "s_remove_2": "Anteckningar som du har sparat i NiuMemo finns kvar i NiuMemo. Radera dem där."
 }

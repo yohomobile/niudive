@@ -119,5 +119,18 @@
  "s_write_1": "Napište nám model iPhonu, verzi iOS, co jste zrovna dělali a co se stalo. Pokud aplikace ukázala problém, klepněte tam na **Podrobnosti** a zkopírujte hlášení. Nikdy neobsahuje jména, údaje o účtu, obsah obrazovky ani nic, co jste napsali.",
  "s_write_2": "Nikdy neposílejte hesla, přihlašovací kódy ani údaje o párování.",
  "s_remove": "Odstraňte svá data",
- "s_remove_1": "V NiuDive se odhlaste v části Nastavení, potom otevřete **Nastavení › Připojení** a vyberte **Odstranit spárování**. Pak aplikaci smažte. NiuDive nemá účty ani vlastní server, takže nic dalšího mazat nemusíte."
+ "s_remove_1": "V NiuDive se odhlaste v části Nastavení, potom otevřete **Nastavení › Připojení** a vyberte **Odstranit spárování**. Pak aplikaci smažte. NiuDive nemá vlastní účty, takže v NiuDive už není co dalšího mazat.",
+ "p_updated": "Naposledy aktualizováno:",
+ "p_who_h": "Kdo provozuje NiuDive",
+ "p_who": "NiuDive vytváří společnost YOHO MOBILE PTE. LTD. ze Singapuru, kterou tato stránka označuje jako „my“. NiuDive nemá vlastní účty. Váš hlas a obrazovka jdou z iPhonu přímo do AI, kterou si vyberete, a my je nedostáváme. Provozujeme také NiuMemo. To od vás něco dostane, jen když ho připojíte.",
+ "p_keep_h": "Jak dlouho se údaje uchovávají",
+ "p_keep": "Co NiuDive uloží ve vašem iPhonu, tam zůstane, dokud to neodstraníte. Postup najdete na stránce Podpora. Vaše hovory neuchováváme, protože je nikdy nedostáváme. Poznámky v NiuMemo tam zůstanou, dokud je nesmažete. Když nám pošlete e-mail, použijeme vaši zprávu jen k tomu, abychom vám pomohli, a na požádání ji smažeme.",
+ "p_others": "Společnosti provozující AI uchovávají údaje podle vlastních zásad ochrany soukromí a mohou je zpracovávat v jiných zemích, včetně Spojených států. Chcete-li zobrazit nebo smazat, co o vás mají, použijte svůj účet u nich nebo jim napište.",
+ "p_rights_h": "Vaše možnosti",
+ "p_rights": "Hovor můžete kdykoli ukončit, zvolit možnost Místní nebo se odhlásit. Podle toho, kde žijete, vám zákon může dávat také právo své údaje zobrazit, opravit nebo smazat, případně vznést námitku proti způsobu jejich použití. Napište nám ze stránky Podpora a pomůžeme se vším, co máme.",
+ "p_children_h": "Děti",
+ "p_children": "NiuDive není určeno dětem mladším 13 let. Společnosti provozující AI mají vlastní věkové hranice, které mohou být vyšší.",
+ "p_changes_h": "Změny této stránky",
+ "p_changes": "Když se tato stránka změní, změní se i datum nahoře.",
+ "s_remove_2": "Poznámky uložené v NiuMemo zůstávají v NiuMemo. Smažte je tam."
 }

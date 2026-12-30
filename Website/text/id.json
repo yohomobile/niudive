@@ -119,5 +119,18 @@
  "s_write_1": "Beri tahu kami model iPhone Anda, versi iOS, apa yang sedang Anda lakukan, dan apa yang terjadi. Jika app menampilkan masalah, ketuk **Detail** di sana untuk menyalin laporan. Laporan tidak pernah berisi nama, detail akun, isi layar, atau apa pun yang Anda ketik.",
  "s_write_2": "Jangan pernah mengirim kata sandi, kode masuk, atau detail pemasangan.",
  "s_remove": "Hapus data Anda",
- "s_remove_1": "Di NiuDive, keluar dari akun di Pengaturan, lalu buka **Pengaturan › Koneksi** dan pilih **Hapus pemasangan**. Setelah itu, hapus app. NiuDive tidak punya akun maupun server sendiri, jadi tidak ada lagi yang perlu dihapus."
+ "s_remove_1": "Di NiuDive, keluar dari akun di Pengaturan, lalu buka **Pengaturan › Koneksi** dan pilih **Hapus pemasangan**. Setelah itu, hapus app. NiuDive tidak punya akun sendiri, jadi tidak ada lagi milik NiuDive yang perlu dihapus.",
+ "p_updated": "Terakhir diperbarui:",
+ "p_who_h": "Siapa yang menjalankan NiuDive",
+ "p_who": "NiuDive dibuat oleh YOHO MOBILE PTE. LTD. di Singapura, yang di halaman ini disebut “kami”. NiuDive tidak punya akun sendiri. Suara dan layar Anda dikirim langsung dari iPhone Anda ke AI yang Anda pilih, dan kami tidak menerimanya. Kami juga menjalankan NiuMemo. NiuMemo hanya mendapat sesuatu dari Anda jika Anda menghubungkannya.",
+ "p_keep_h": "Berapa lama data disimpan",
+ "p_keep": "Apa yang disimpan NiuDive di iPhone Anda tetap ada di sana sampai Anda menghapusnya. Langkah-langkahnya ada di halaman Dukungan. Kami tidak menyimpan panggilan Anda, karena kami tidak pernah menerimanya. Catatan di NiuMemo tetap ada di sana sampai Anda menghapusnya. Jika Anda mengirim email kepada kami, pesan Anda hanya kami pakai untuk membantu Anda, dan kami hapus jika Anda memintanya.",
+ "p_others": "Perusahaan AI menyimpan data sesuai kebijakan privasi mereka sendiri, dan mungkin memprosesnya di negara lain, termasuk Amerika Serikat. Untuk melihat atau menghapus data yang mereka simpan, gunakan akun Anda pada mereka atau tulis kepada mereka.",
+ "p_rights_h": "Pilihan Anda",
+ "p_rights": "Anda dapat menghentikan panggilan kapan saja, memilih Lokal, atau keluar dari akun. Tergantung tempat tinggal Anda, hukum mungkin juga membolehkan Anda melihat, memperbaiki, atau menghapus data Anda, atau menolak cara data itu digunakan. Tulis kepada kami dari halaman Dukungan dan kami akan membantu untuk apa pun yang kami simpan.",
+ "p_children_h": "Anak-anak",
+ "p_children": "NiuDive tidak ditujukan untuk anak di bawah 13 tahun. Perusahaan AI menetapkan batas usia mereka sendiri, yang bisa lebih tinggi.",
+ "p_changes_h": "Perubahan pada halaman ini",
+ "p_changes": "Saat halaman ini berubah, tanggal di bagian atas juga berubah.",
+ "s_remove_2": "Catatan yang Anda simpan di NiuMemo tetap ada di NiuMemo. Hapus di sana."
 }
