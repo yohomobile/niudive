@@ -30,7 +30,7 @@ echo "Flight UI logs and screenshots in $d"
 # account client, WebRTC, developer services or the native input library.
 mkdir "$d/App" "$d/Checks"
 cp Tests/Flight/Check.swift "$d/Checks/"
-cp iOS/App/{App,Agreement,Brain,TokenQiao,TokenQiaoPage,OnPhonePage,RouterSetup,RouterModels,YourAIPage,AdvancedPage,RouterPage,MoreOptions,TapReceipt,LiveView,Page,SettingsPage,NiuMemoPage,HelpPage,BetterVoice,Leftovers,StartAction,FlightGuide,FlightOpening,FlightFault,FaultView,FlightSupport,FlightStyle,OwnerAsk,ScreenPose,StartGate}.swift Tests/Flight/{LiveDouble,NiuMemoDouble,TokenQiaoDouble}.swift "$d/App/"
+cp iOS/App/{App,Agreement,Brain,OnPhonePage,RouterSetup,RouterModels,YourAIPage,AdvancedPage,RouterPage,MoreOptions,TapReceipt,LiveView,Page,SettingsPage,NiuMemoPage,HelpPage,BetterVoice,Leftovers,StartAction,FlightGuide,FlightOpening,FlightFault,FaultView,FlightSupport,FlightStyle,OwnerAsk,ScreenPose,StartGate}.swift Tests/Flight/{LiveDouble,NiuMemoDouble}.swift "$d/App/"
 cp iOS/App/{CallControl.swift,CallStage.swift,TypingLayout.swift,KeyboardLayouts.json,Voice*.swift} "$d/App/"
 sed -n '/^enum SoloPhase /p' iOS/App/Consent.swift > "$d/App/Phase.swift"
 grep -q 'enum SoloPhase' "$d/App/Phase.swift"

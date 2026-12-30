@@ -70,9 +70,11 @@ import AVFAudio
     private var tunnel:RecoveryTunnel?
     private var capture:PhoneCapture?
     private var session:(any PhoneCall)?
+#if DIVE_TOKENQIAO
     /// Set while a call goes to TokenQiao. Fixed for the whole call, so one that
     /// dropped is never dialled again somewhere else.
     private var tokenQiao:TokenQiao.Access?
+#endif
     private var callMemo: MemoConversation?
     @Published private(set) var memoryStatus = ""
     var hasMemoDraft: Bool { NiuMemoClient.shared.pendingCallDraft != nil }
@@ -105,7 +107,11 @@ import AVFAudio
     /// Who runs the phone. Changed between calls only.
     @Published private(set) var brain=Brain.chosen
     /// TokenQiao has its own switch, and goes before the choice above.
+#if DIVE_TOKENQIAO
     @Published private(set) var usesTokenQiao=TokenQiao.active
+#else
+    var usesTokenQiao:Bool {false}
+#endif
     /// The model on this phone runs the calls.
     private var local:Bool {brain == .phone && !usesTokenQiao}
     private var connected:Bool {usesTokenQiao || hasAccount}
@@ -121,18 +127,28 @@ import AVFAudio
     func mindChanged(){if phase == .idle,!signingIn {signedIn=connected}}
     func use(_ next:Brain){
         guard phase == .idle,!signingIn,next != brain || usesTokenQiao else {return}
+#if DIVE_TOKENQIAO
         TokenQiao.on=false;usesTokenQiao=false
+#endif
         Brain.chosen=next;brain=next;signedIn=connected;lastAnswer=nil;dismissError()
     }
-    /// Its owner changed something about TokenQiao.
-    func tokenQiaoChanged(){
+    /// Its owner changed something about who takes the calls.
+    func accountChanged(){
         guard phase == .idle,!signingIn else {return}
-        usesTokenQiao=TokenQiao.active;signedIn=connected;lastAnswer=nil;dismissError()
+        readAccount();lastAnswer=nil;dismissError()
+    }
+    private func readAccount(){
+#if DIVE_TOKENQIAO
+        usesTokenQiao=TokenQiao.active
+#endif
+        signedIn=connected
     }
     /// The owner's voice goes to Skydive as it is, and their notes go with the
     /// call. This phone only listens along for "记住…".
     private func dial()->any PhoneCall {
+#if DIVE_TOKENQIAO
         if let tokenQiao {return TokenQiaoCall(access:tokenQiao,makeEars:TokenQiaoSpeech.ears)}
+#endif
         switch brain {
         case .skydive:break
         case .mix:return RouterCall(setup:.saved)
@@ -168,7 +184,7 @@ import AVFAudio
         // The owner may be here to answer. The call goes on until they stop it.
         if phase == .live {voice.begin(systemSpeech:capture?.systemSpeech ?? false)}
         guard phase == .idle,!signingIn else {return}
-        account.restoreIfNeeded();usesTokenQiao=TokenQiao.active;signedIn=connected
+        account.restoreIfNeeded();readAccount()
         if let fault,fault.awaitsReturn,!(fault == .panelOpen && tries>2) {again(fault)}
     }
     /// The phone locked. iOS closes its controls and the screen with it.
@@ -247,14 +263,22 @@ import AVFAudio
     /// sign-in page goes back to the one before.
     func signIn(_ next:Brain?=nil){
         guard phase == .idle,!signingIn else {return}
-        let before=brain,relayed=TokenQiao.on
+        let before=brain
+#if DIVE_TOKENQIAO
+        let relayed=TokenQiao.on
+#endif
         if let next {use(next)}
         guard !signedIn,brain != .phone else {return}
         signingIn=true;dismissError()
         auth=Task{
             defer {signingIn=false;signedIn=connected;auth=nil}
             do { if brain.routed {try await account.routerLogin()} else {try await account.browserLogin()} }
-            catch is CancellationError {Brain.chosen=before;brain=before;TokenQiao.on=relayed;usesTokenQiao=TokenQiao.active}
+            catch is CancellationError {
+                Brain.chosen=before;brain=before
+#if DIVE_TOKENQIAO
+                TokenQiao.on=relayed;usesTokenQiao=TokenQiao.active
+#endif
+            }
             catch { explain(.account((error as? GlideError)?.message ?? "Couldn’t sign in. Check your internet connection and try again.",at:brain.account)) }
         }
     }
@@ -651,7 +675,9 @@ import AVFAudio
         if let glide=e as? GlideError {return glide.account ? .account(glide.message,at:brain.account) : .service(glide.message,by:routed ? "OpenRouter" : "Skydive")}
         let code=e as NSError
         if local {return .session("The AI on this iPhone stopped.").traced("\(code.domain) \(code.code) \(code.localizedDescription.prefix(160))")}
+#if DIVE_TOKENQIAO
         if usesTokenQiao {return .service(String(localized: "Couldn’t reach \("TokenQiao")."),by:TokenQiao.name).traced("\(code.domain) \(code.code)")}
+#endif
         return .service(String(localized: "Couldn’t reach \(routed ? "OpenRouter" : "OpenAI")."),by:routed ? "OpenRouter" : "Skydive").traced("\(code.domain) \(code.code)")
     }
     private func check(_ id:UUID)throws {
@@ -671,11 +697,13 @@ import AVFAudio
     private func present(_ id:UUID,fromControl:Bool=false){
         let memory = MemoConversation(client: .shared)
         memory.playing = Self.playing
+#if DIVE_TOKENQIAO
         tokenQiao = usesTokenQiao ? TokenQiao.access : nil
         // Never quietly somewhere else.
         guard !usesTokenQiao || tokenQiao != nil else {
             finish(TokenQiaoCall.fault("The TokenQiao key couldn’t be read. Unlock this iPhone and try again."),code:"no-key");return
         }
+#endif
         // Notes go with Skydive only.
         let skydive = brain == .skydive && !usesTokenQiao
         callMemo = skydive && memory.enabled ? memory : nil
@@ -810,7 +838,9 @@ import AVFAudio
         service.onError={ [weak self,weak service] reason in
             if let self,let service {self.dropped(id,service,reason,code:"service-end")}
         }
+#if DIVE_TOKENQIAO
         (service as? TokenQiaoCall)?.talking={ [weak self] in self?.voice.talking==true }
+#endif
         (service as? RouterCall)?.controls={ [weak self] in await self?.driver?.controls() }
         (service as? RouterCall)?.onStage={ [weak self] in if self?.ticket==id {self?.activity.show($0)} }
         service.onHangup={ [weak self] in if self?.ticket==id {self?.finish(nil,code:"hangup")} }
@@ -1136,7 +1166,9 @@ import AVFAudio
     func stop(){retrying=false;tries=9;finish(nil,code:"stopped")}
     private func finish(_ reason:FlightFault?,code:String){
         guard phase != .idle && phase != .stopping else {return}
+#if DIVE_TOKENQIAO
         let reason=usesTokenQiao && reason == .noMedia ? TokenQiaoCall.noMedia : reason
+#endif
         let grace=app.beginBackgroundTask(withName:"Close local control")
         endPickerTime()
         frontWatch?.cancel()
@@ -1154,7 +1186,11 @@ import AVFAudio
         phase = .stopping
         let path=link
         if started>0 {
-            path?.fact("Call","\(Int(now-started)) s · \(taps) taps · \(switches) app switches · \(session?.errors ?? 0) \(usesTokenQiao ? TokenQiao.name : "Skydive") errors")
+            var service="Skydive"
+#if DIVE_TOKENQIAO
+            if usesTokenQiao {service=TokenQiao.name}
+#endif
+            path?.fact("Call","\(Int(now-started)) s · \(taps) taps · \(switches) app switches · \(session?.errors ?? 0) \(service) errors")
         }
         if let shared=capture?.note {path?.fact("Shared picture",shared)}
         path?.mark(code,note:reason?.label)
@@ -1171,7 +1207,10 @@ import AVFAudio
         call=nil;monitor=nil;watchdog=nil
         audit(code)
         if local {MindLog.add("closing: \(code) \(reason?.label ?? "") \(reason?.message ?? "")")}
-        session?.close();session=nil;tokenQiao=nil
+        session?.close();session=nil
+#if DIVE_TOKENQIAO
+        tokenQiao=nil
+#endif
         if !retry {PhoneMind.shared.sleep()}
         screen?.onReady=nil;screen?.onEnd=nil
         let cleanup = Task { @MainActor in
@@ -1283,7 +1322,7 @@ import AVFAudio
 extension FlightLive {
     fileprivate func tell(_ words:String){notices.finish(words)}
     fileprivate var missing:FlightFault? {
-        account.restoreIfNeeded();usesTokenQiao=TokenQiao.active;signedIn=connected
+        account.restoreIfNeeded();readAccount()
         guard PairStore.present,!needsPairing else {return .pairSaved}
         guard signedIn,supportStep == .idle,UserDefaults.standard.bool(forKey:"flight.completedSetup") else {return .session("Finish setup first.")}
         guard recipient?.agreed != false else {return .session("Finish setup first.")}

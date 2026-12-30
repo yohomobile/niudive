@@ -3,12 +3,17 @@ import SwiftUI
 /// Someone who receives a call: the owner says yes to each of them once,
 /// before their first call. The AI on this iPhone needs none of this.
 enum Recipient: String {
-    case openAI, openRouter, tokenQiao
+    case openAI, openRouter
+#if DIVE_TOKENQIAO
+    case tokenQiao
+#endif
     private static let slot = "flight.agreed"
 
     /// Who the next call goes to.
     static func next(brain: Brain, tokenQiao: Bool) -> Self? {
+#if DIVE_TOKENQIAO
         if tokenQiao { return .tokenQiao }
+#endif
         return switch brain {
         case .skydive: .openAI
         case .mix: .openRouter
@@ -26,7 +31,9 @@ enum Recipient: String {
         switch self {
         case .openAI: "OpenAI receives your voice and shared screen. With call memory on, it may also receive some NiuMemo notes."
         case .openRouter: "OpenRouter and your chosen model provider receive your screen and requests. ElevenLabs may receive your voice."
+#if DIVE_TOKENQIAO
         case .tokenQiao: "This iPhone writes down what you say. TokenQiao and the model’s provider receive that text and your shared screen."
+#endif
         }
     }
 }

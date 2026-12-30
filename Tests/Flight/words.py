@@ -3,6 +3,8 @@ import json, pathlib, re, sys
 
 LANGUAGES = "cs da de es es-419 fi fr fr-CA hi id it ja ko ms nb nl pl pt-BR pt-PT ru sv th tr uk vi zh-HK zh-Hans zh-Hant".split()
 APP, WIDGET = pathlib.Path("iOS/App"), pathlib.Path("iOS/Controls")
+# Kept, but not built into the app. Its words stay ready beside it.
+SHELF = pathlib.Path("iOS/TokenQiao")
 # Names and samples that read the same everywhere.
 SAME = {"NiuDive", "NiuMemo", "GitHub", "OpenRouter", "OpenAI", "ChatGPT", "ElevenLabs", "Skydive", "TokenQiao", "USD", "%@", "%lld", "%@ %@"}
 # For the AI or a report, never on screen.
@@ -77,6 +79,7 @@ def catalog(path):
 
 for name in ("InfoPlist", "AppShortcuts"): catalog(APP / f"{name}.xcstrings")
 app, widget = catalog(APP / "Localizable.xcstrings"), catalog(WIDGET / "Localizable.xcstrings")
+shelf = app | catalog(SHELF / "Words.xcstrings")
 layouts = json.loads((APP / "KeyboardLayouts.json").read_text())
 missing = {plain(layout["name"]) for layout in layouts} - catalog(APP / "Keyboards.xcstrings")
 problems += [f"iOS/App/Keyboards.xcstrings: no {name}" for name in sorted(missing)]
@@ -91,14 +94,14 @@ for language in LANGUAGES:
         if phrase.replace("${applicationName}", "NiuDive").lower() not in said.lower(): problems.append(f"{language}: {said} is not what Siri listens for")
 shared = {"CallControl.swift", "CallStage.swift"}
 count = 0
-for file in sorted([*APP.glob("*.swift"), *WIDGET.glob("*.swift")]):
+for file in sorted([*APP.glob("*.swift"), *WIDGET.glob("*.swift"), *SHELF.glob("*.swift")]):
     source = file.read_text()
     texts = literals(source)
     lists = listed(source, texts)
     for start, words in texts:
         if start not in lists and not SHOWN.search(source[max(0, start - 80):start]) or not re.search("[A-Za-z]{2}", words) or words in HIDDEN | {plain(s) for s in SAME}: continue
         count += 1
-        places = ([app] if file.parent == APP else []) + ([widget] if file.parent == WIDGET or file.name in shared else [])
+        places = ([app] if file.parent == APP else []) + ([shelf] if file.parent == SHELF else []) + ([widget] if file.parent == WIDGET or file.name in shared else [])
         if any(words not in place for place in places): problems.append(f"{file}:{source.count(chr(10), 0, start) + 1}: “{words[:80]}” is in no catalog".replace("\0", "…"))
 print("\n".join(problems[:40]))
 if problems: sys.exit(f"{len(problems)} texts need work. See Docs/Development.md, Languages.")

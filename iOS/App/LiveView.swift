@@ -164,7 +164,7 @@ struct LiveView: View {
                     SettingsPage(
                         paired: setup.paired, signedIn: model.signedIn, canSignIn: setup.paired && (model.readyForLogin || model.brain.own),
                         canOpenMemo: model.phase == .idle, brain: model.brain, use: model.use,
-                        hasAccount: model.hasAccount, tokenQiaoChanged: model.tokenQiaoChanged, go: { step in
+                        hasAccount: model.hasAccount, accountChanged: model.accountChanged, go: { step in
                             afterSheet = step
                             sheet = nil
                         }, signOut: model.signOut, close: { sheet = nil })

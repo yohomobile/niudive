@@ -338,7 +338,7 @@ cat >> "$swiftfile" <<'SWIFT'
     }
 }
 SWIFT
-swiftc -swift-version 5 -parse-as-library iOS/App/{Brain,TokenQiao,FlightOpening,FlightFault,FlightSupport,FlightConnector,ScreenPose}.swift "$swiftfile" -o "$work/start-check"
+swiftc -swift-version 5 -parse-as-library iOS/App/{Brain,FlightOpening,FlightFault,FlightSupport,FlightConnector,ScreenPose}.swift "$swiftfile" -o "$work/start-check"
 # Most of the time is spent in real waits, so run the scenarios side by side.
 "$work/start-check" --list > "$work/list"
 xargs -P 12 -I{} sh -c '"$1" "$2" 2>&1 || echo "FAIL $2"' _ "$work/start-check" {} < "$work/list" > "$work/results"

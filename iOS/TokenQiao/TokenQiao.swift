@@ -3,10 +3,9 @@ import Security
 
 /// TokenQiao, an experiment beside Skydive: an OpenAI-compatible relay that the
 /// owner pays with their own key. It has its own page, key and call, and is off
-/// until they turn it on. Skydive's call knows nothing of it.
+/// until they turn it on. Skydive's call knows nothing of it. The app is built
+/// without this folder for now. See Docs/Architecture.md, TokenQiao.
 enum TokenQiao {
-    /// Not in the app for now: no row in Settings, and no call can use it.
-    static let offered = false
     static let name = "TokenQiao"
     static let home = "https://api.tokenqiao.com/v1"
     static let usual = "gpt-6.1-sol"
@@ -42,7 +41,7 @@ enum TokenQiao {
         set { store.set(newValue, forKey: pixelSlot) }
     }
     /// Whether the next call goes to TokenQiao. Without a key it can't.
-    static var active: Bool { offered && on && access != nil }
+    static var active: Bool { on && access != nil }
     static var access: Access? { TokenQiaoKey.read().map { Access(key: $0, model: model, pixels: pixels) } }
     /// What TokenQiao wrote when the last call failed. Gone with the app.
     @MainActor static var said = ""

@@ -114,7 +114,7 @@ extension SessionNotices {
             case .answer(let value):
                 key = "answer"
                 let question = value.hasSuffix("?") || value.hasSuffix("？")
-                content.title = question ? String(localized: "Reply to continue") : TokenQiao.active ? TokenQiao.name : Brain.chosen.name
+                content.title = question ? String(localized: "Reply to continue") : Brain.chosen.caller
                 content.body = value
                 content.categoryIdentifier = NoticeDesk.reply
                 if question { desk.asked() }

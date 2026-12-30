@@ -53,7 +53,9 @@ struct SelfCheckView: View {
         switch kind {
         case "connection": ConnectionPage(paired: true) { _ in }
         case "voice": VoicePage(available: true)
+#if DIVE_TOKENQIAO
         case "tokenqiao": TokenQiaoPage(available: true) {}
+#endif
         case "keyboard": KeyboardPage(selected: .constant(TypingLayout.defaultID))
         case "ai": YourAIPage(brain: .skydive) { _ in }
         case "mix": YourAIPage(brain: .mix) { _ in }
@@ -139,7 +141,7 @@ enum MindLog { static func add(_ words: String) {}; static func woke() {} }
     let usesTokenQiao = false
     @Published var asksAgreement = false
     var recipient: Recipient? { Recipient.next(brain: brain, tokenQiao: usesTokenQiao) }
-    func tokenQiaoChanged() {}
+    func accountChanged() {}
     @Published var signingIn = false
     @Published var fault: FlightFault? = ProcessInfo.processInfo.arguments.contains("--test-error") ? .vpnLost : nil
     var report: String { FlightPath.sample(fault) }

@@ -22,7 +22,7 @@ struct SettingsPage: View {
     let use: (Brain) -> Void
     /// The account of `brain` is connected, whatever the next call uses.
     var hasAccount = true
-    var tokenQiaoChanged: () -> Void = {}
+    var accountChanged: () -> Void = {}
     let go: (SettingsStep) -> Void
     let signOut: () -> Void
     let close: () -> Void
@@ -39,6 +39,12 @@ struct SettingsPage: View {
         if case .loading = BetterVoice.shared.state { return "\(BetterVoice.shared.percent)%" }
         return nil
     }
+    private var service: String {
+#if DIVE_TOKENQIAO
+        if TokenQiao.active { return TokenQiao.name }
+#endif
+        return brain.title
+    }
     private var silent: Bool { !unknown && alerts != .authorized }
 
     var body: some View {
@@ -48,28 +54,28 @@ struct SettingsPage: View {
                 FlightSection(title: "To do") {
                     if !paired { Fix(title: "Pair this iPhone", note: "About 2 minutes, with pictures.", icon: "iphone", id: "settings.pair") { go(.pair) } }
                     if !signedIn { Fix(title: LocalizedStringKey(brain.missing), note: "Needed before your first call", icon: brain == .phone ? "iphone" : "person", id: "account") { go(canSignIn ? .signIn : paired ? .guide : .pair) } }
-                    if muted { Fix(title: "Turn on the microphone", note: "So \((TokenQiao.active ? TokenQiao.name : brain.name)) can hear you", icon: "mic", leaves: true, id: "settings.mic", action: AppSettings.open) }
+                    if muted { Fix(title: "Turn on the microphone", note: "So \(brain.caller) can hear you", icon: "mic", leaves: true, id: "settings.mic", action: AppSettings.open) }
                     if silent {
-                        Fix(title: "Turn on notifications", note: "So \((TokenQiao.active ? TokenQiao.name : brain.name)) can ask you things", icon: "bell", leaves: true, id: "notifications",
+                        Fix(title: "Turn on notifications", note: "So \(brain.caller) can ask you things", icon: "bell", leaves: true, id: "notifications",
                             action: AppSettings.notifications)
                     }
                 }
             }
             FlightSection {
                 NavigationLink { YourAIPage(brain: brain, use: use) } label: {
-                    FlightRow(title: "Your AI", icon: "sparkles") { RowValue(value: TokenQiao.active ? "TokenQiao" : LocalizedStringKey(brain.title)) }
+                    FlightRow(title: "Your AI", icon: "sparkles") { RowValue(value: LocalizedStringKey(service)) }
                 }
                 .accessibilityIdentifier("settings.brain")
                 NavigationLink { NiuMemoPage(available: canOpenMemo) } label: {
                     FlightRow(title: "NiuMemo", icon: "books.vertical") { RowValue() }
                 }
                 .disabled(!canOpenMemo).accessibilityIdentifier("settings.memo")
-                if TokenQiao.offered {
-                    NavigationLink { TokenQiaoPage(available: canOpenMemo, changed: tokenQiaoChanged) } label: {
-                        FlightRow(title: "TokenQiao", icon: "arrow.triangle.branch") { RowValue(value: TokenQiao.active ? "On" : "Off") }
-                    }
-                    .disabled(!canOpenMemo).accessibilityIdentifier("settings.tokenqiao")
+#if DIVE_TOKENQIAO
+                NavigationLink { TokenQiaoPage(available: canOpenMemo, changed: accountChanged) } label: {
+                    FlightRow(title: "TokenQiao", icon: "arrow.triangle.branch") { RowValue(value: TokenQiao.active ? "On" : "Off") }
                 }
+                .disabled(!canOpenMemo).accessibilityIdentifier("settings.tokenqiao")
+#endif
                 KeyboardChoice()
                 Switch(title: "Speak replies", icon: "speaker.wave.2", on: $speaks).accessibilityIdentifier("flight.speak")
                 if speaks {

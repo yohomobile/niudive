@@ -186,175 +186,175 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spárujte tento iPhone, abyste ho mohli ovládat přímo na zařízení, zatímco sdílíte obrazovku se Skydive."
+            "value" : "NiuDive používá místní síť ke spárování s tímto iPhonem samotným, aby za vás během hovoru mohl klepat a psát."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dan par med denne iPhone for at styre den på enheden, mens du deler skærm med Skydive."
+            "value" : "NiuDive bruger det lokale netværk til at danne par med selve denne iPhone, så den kan trykke og skrive for dig under et opkald."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kopple dieses iPhone, um es auf dem Gerät zu steuern, während du deinen Bildschirm mit Skydive teilst."
+            "value" : "NiuDive nutzt das lokale Netzwerk, um sich mit diesem iPhone selbst zu koppeln, damit es während eines Anrufs für dich tippen und schreiben kann."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enlaza este iPhone para controlarlo en el dispositivo mientras compartes tu pantalla con Skydive."
+            "value" : "NiuDive usa la red local para enlazarse con este mismo iPhone, y así poder tocar y escribir por ti durante una llamada."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enlaza este iPhone para controlarlo desde el dispositivo mientras compartes tu pantalla con Skydive."
+            "value" : "NiuDive usa la red local para enlazarse con este mismo iPhone, y así poder tocar y escribir por ti durante una llamada."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muodosta pari tämän iPhonen kanssa, jotta sitä voi ohjata laitteella, kun jaat näytön Skydivelle."
+            "value" : "NiuDive käyttää lähiverkkoa muodostaakseen parin tämän saman iPhonen kanssa, jotta se voi napauttaa ja kirjoittaa puolestasi puhelun aikana."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jumelez cet iPhone pour le contrôler sur l’appareil pendant le partage d’écran avec Skydive."
+            "value" : "NiuDive utilise le réseau local pour se jumeler avec cet iPhone lui-même, afin de pouvoir toucher et écrire à votre place pendant un appel."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jumelez cet iPhone pour le contrôler sur l’appareil pendant le partage d’écran avec Skydive."
+            "value" : "NiuDive utilise le réseau local pour se jumeler avec cet iPhone lui-même, afin de pouvoir toucher et écrire à votre place pendant un appel."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skydive के साथ स्क्रीन शेयर करते समय डिवाइस पर ही नियंत्रण के लिए इस iPhone को पेयर करें।"
+            "value" : "NiuDive स्थानीय नेटवर्क का उपयोग करके इसी iPhone से पेयर करता है, ताकि कॉल के दौरान वह आपके लिए टैप और टाइप कर सके।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pasangkan iPhone ini agar bisa dikontrol di perangkat saat Anda berbagi layar dengan Skydive."
+            "value" : "NiuDive memakai jaringan lokal untuk dipasangkan dengan iPhone ini sendiri, agar bisa mengetuk dan mengetik untuk Anda selama panggilan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abbina questo iPhone per controllarlo sul dispositivo mentre condividi lo schermo con Skydive."
+            "value" : "NiuDive usa la rete locale per abbinarsi a questo stesso iPhone, così può toccare e scrivere al posto tuo durante una chiamata."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skydiveと画面を共有している間、このiPhone上で操作できるようにペアリングします。"
+            "value" : "NiuDiveはローカルネットワークを使ってこのiPhone自体とペアリングし、通話中にあなたの代わりにタップや入力ができるようにします。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skydive와 화면을 공유하는 동안 기기에서 제어할 수 있도록 이 iPhone을 페어링해요."
+            "value" : "NiuDive는 로컬 네트워크를 사용해 이 iPhone 자체와 페어링해요. 그래야 통화 중에 대신 탭하고 입력할 수 있어요."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gandingkan iPhone ini untuk kawalan pada peranti semasa anda berkongsi skrin dengan Skydive."
+            "value" : "NiuDive menggunakan rangkaian setempat untuk bergandingan dengan iPhone ini sendiri, supaya ia boleh mengetik dan menaip untuk anda semasa panggilan."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Par denne iPhonen for styring på enheten mens du deler skjermen med Skydive."
+            "value" : "NiuDive bruker det lokale nettverket til å pare med selve denne iPhonen, slik at den kan trykke og skrive for deg under en samtale."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Koppel deze iPhone voor bediening op het apparaat terwijl je je scherm deelt met Skydive."
+            "value" : "NiuDive gebruikt het lokale netwerk om te koppelen met deze iPhone zelf, zodat het tijdens een gesprek voor je kan tikken en typen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sparuj tego iPhone’a, aby sterować nim na urządzeniu, gdy udostępniasz ekran Skydive."
+            "value" : "NiuDive używa sieci lokalnej, aby sparować się z tym samym iPhone’em, na którym działa, i móc stukać i pisać za Ciebie w trakcie rozmowy."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Emparelhe este iPhone para controle no próprio aparelho enquanto compartilha a tela com o Skydive."
+            "value" : "O NiuDive usa a rede local para se emparelhar com este próprio iPhone, para poder tocar e digitar por você durante uma chamada."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Emparelhe este iPhone para o controlar no próprio dispositivo enquanto partilha o ecrã com o Skydive."
+            "value" : "O NiuDive usa a rede local para emparelhar com este próprio iPhone, para poder tocar e escrever por si durante uma chamada."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Создайте пару с этим iPhone для управления на самом устройстве, пока экран передаётся в Skydive."
+            "value" : "NiuDive использует локальную сеть, чтобы создать пару с этим же iPhone и во время звонка нажимать и печатать за вас."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parkoppla den här iPhonen för styrning på enheten medan du delar skärmen med Skydive."
+            "value" : "NiuDive använder det lokala nätverket för att parkoppla med just den här iPhonen, så att det kan trycka och skriva åt dig under ett samtal."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "จับคู่ iPhone เครื่องนี้เพื่อควบคุมในตัวเครื่องขณะที่คุณแชร์หน้าจอกับ Skydive"
+            "value" : "NiuDive ใช้เครือข่ายในพื้นที่เพื่อจับคู่กับ iPhone เครื่องนี้เอง จะได้แตะและพิมพ์แทนคุณระหว่างการโทร"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skydive ile ekranınızı paylaşırken aygıt üzerinde denetim için bu iPhone’u eşleyin."
+            "value" : "NiuDive, arama sırasında sizin yerinize dokunup yazabilmek için yerel ağı kullanarak bu iPhone’un kendisiyle eşleşir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Створіть пару з цим iPhone для керування на самому пристрої, поки екран поширюється в Skydive."
+            "value" : "NiuDive використовує локальну мережу, щоб створити пару з цим самим iPhone і під час виклику торкатися й друкувати за вас."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ghép đôi iPhone này để điều khiển ngay trên máy khi bạn chia sẻ màn hình với Skydive."
+            "value" : "NiuDive dùng mạng cục bộ để ghép đôi với chính iPhone này, nhờ đó có thể chạm và gõ thay bạn trong cuộc gọi."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "配对这部 iPhone，以便在你向 Skydive 共享屏幕时在本机进行控制。"
+            "value" : "NiuDive 使用本地网络与这部 iPhone 本身配对，以便在通话中替你点按和打字。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請配對這部 iPhone，讓你與 Skydive 分享螢幕時可以在裝置上進行控制。"
+            "value" : "NiuDive 使用本地網絡與這部 iPhone 本身配對，以便在通話期間代你點按和打字。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請配對這支 iPhone，讓您與 Skydive 分享螢幕畫面時可以在裝置上進行控制。"
+            "value" : "NiuDive 使用區域網路與這支 iPhone 本身配對，以便在通話中替你點按和打字。"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pair this iPhone for on-device control while you share your screen with Skydive."
+            "value" : "NiuDive uses the local network to pair with this iPhone itself, so it can tap and type for you during a call."
           }
         }
       }

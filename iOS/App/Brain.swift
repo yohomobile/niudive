@@ -17,6 +17,13 @@ enum Brain: String, CaseIterable, Sendable {
     var own: Bool { self != .skydive }
     /// What the app calls it in a sentence or on a button.
     var name: String { own ? "NiuDive" : "Skydive" }
+    /// Who takes the calls, by the name the owner knows.
+    var caller: String {
+#if DIVE_TOKENQIAO
+        if TokenQiao.active { return TokenQiao.name }
+#endif
+        return name
+    }
     /// What a call needs first: an account, or the model made ready.
     var account: String {
         switch self {
