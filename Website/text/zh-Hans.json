@@ -84,7 +84,6 @@
  "p_during_1": "你同意共享后，OpenAI 会收到你的声音、你写给 NiuDive 的回复，以及整个共享画面，包括通知和你切换到的任何内容。打开 NiuDive 时共享仍继续，直到你停止。应用直接发送会话和操作反馈，并接收指令和回答。NiuDive 不运营媒体中转服务。模型可能出错。请留在手机旁，避开敏感画面，输入私密信息前用共享指示标停止。",
  "p_during_2": "独立登录页可能显示为 Codex。你的账号和服务使用适用 [OpenAI 的隐私政策](openai)。另见[苹果](apple)、[GitHub](github) 和 [jsDelivr](jsdelivr) 的隐私政策。",
  "p_openrouter": "可以用 OpenRouter 代替 ChatGPT。通话时你的声音发给 ElevenLabs；处理请求期间，整个屏幕的画面发给运行你所选模型的公司（如 Anthropic），你说的话和执行的步骤一起发送。这些都经过 OpenRouter。NiuDive 要求 OpenRouter 只用不保留你数据的模型服务，除非你在“高级”里改动。该要求不包括语音。OpenRouter 密钥只保存在钥匙串中，只发给 OpenRouter。参见 [OpenRouter](openrouter) 和 [ElevenLabs](elevenlabs) 的隐私政策。",
- "p_tokenqiao": "TokenQiao 是“设置”里的一个选项，默认关闭。打开后，你的 iPhone 会把你说的话转成文字，一次只识别一种语言。TokenQiao 和模型提供方在处理你的请求时，会收到这些文字、你打给 NiuDive 的内容、已经做过的操作，以及你整个屏幕的画面。它们永远收不到你的声音和 NiuMemo 笔记。你的 TokenQiao 密钥只存在 iPhone 的钥匙串里，并且只会发给 TokenQiao。",
  "p_local": "可以用本机模式：一个在 iPhone 上运行的 AI。通话中你的声音、屏幕和它的操作都留在手机上。要打开网站或搜索时，照常由 Safari 打开。模型从 GitHub 下载一次，GitHub 会收到下载请求。NiuDive 在手机上记录它听到、选择和输入了什么，方便你排查问题，不发给任何人。可在 设置 › 你的 AI › 本机 里拷贝调试报告。",
  "p_notify": "可以允许本地通知，用于回答和连接问题。回答预览可能在锁定屏幕上露出私密信息，或出现在共享画面中。可在 iPhone 设置 › 通知 › NiuDive 中修改预览或关闭。NiuDive 不使用推送服务器。",
  "p_phone": "NiuDive 在本机保存诊断数据，如连接状态、用时和操作次数。这些记录不含录音、截图和输入的文字（上述本机模式日志除外）。在设置里退出登录可删除已保存的会话。清除配对：打开 设置 › 连接，选择“移除配对”。信任关系需在开发者模式里另行撤销，VPN 在 iPhone 设置里删除。",

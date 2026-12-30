@@ -64,10 +64,12 @@ struct SettingsPage: View {
                     FlightRow(title: "NiuMemo", icon: "books.vertical") { RowValue() }
                 }
                 .disabled(!canOpenMemo).accessibilityIdentifier("settings.memo")
-                NavigationLink { TokenQiaoPage(available: canOpenMemo, changed: tokenQiaoChanged) } label: {
-                    FlightRow(title: "TokenQiao", icon: "arrow.triangle.branch") { RowValue(value: TokenQiao.active ? "On" : "Off") }
+                if TokenQiao.offered {
+                    NavigationLink { TokenQiaoPage(available: canOpenMemo, changed: tokenQiaoChanged) } label: {
+                        FlightRow(title: "TokenQiao", icon: "arrow.triangle.branch") { RowValue(value: TokenQiao.active ? "On" : "Off") }
+                    }
+                    .disabled(!canOpenMemo).accessibilityIdentifier("settings.tokenqiao")
                 }
-                .disabled(!canOpenMemo).accessibilityIdentifier("settings.tokenqiao")
                 KeyboardChoice()
                 Switch(title: "Speak replies", icon: "speaker.wave.2", on: $speaks).accessibilityIdentifier("flight.speak")
                 if speaks {
